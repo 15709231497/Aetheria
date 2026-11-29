@@ -47,10 +47,10 @@
   </g>
   <g transform="translate(30,344)">
     <text x="0" y="16" class="name">简体中文</text>
-    <text x="380" y="16" class="pct part" text-anchor="end">10%</text>
+    <text x="380" y="16" class="pct part" text-anchor="end">98%</text>
     <text x="0" y="33" class="sub">Chinese</text>
     <rect x="0" y="40" width="380" height="9" rx="4.5" fill="#e8dec9"/>
-    <rect x="0" y="40" width="38.0" height="9" rx="4.5" fill="url(#gPart)"><animate attributeName="width" from="0" to="38.0" dur="1.2s" begin="0.42s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.2 1" keyTimes="0;1"/></rect>
+    <rect x="0" y="40" width="372.4" height="9" rx="4.5" fill="url(#gPart)"><animate attributeName="width" from="0" to="372.4" dur="1.2s" begin="0.42s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.2 1" keyTimes="0;1"/></rect>
   </g>
   <g transform="translate(430,96)">
     <text x="0" y="16" class="name">Português (Brasil)</text>
