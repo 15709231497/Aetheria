@@ -346,7 +346,7 @@ export default {
   },
 
   speedSrc: { rooms: 'Tu casa', agility: 'Agilidad', prestige: 'Prestigio', blessings: 'Bendiciones', tools: 'Herramienta', race: 'Tu pueblo', drink: 'Bebida y gracia', pets: 'Mascotas', ascension: 'Renacimiento', sets: 'Conjuntos de equipo', bestiary: 'Bestiario', festival: 'Festival', omens: 'Prodigios', weather: 'El cielo', streak: 'Racha', guild: 'Gremio', codex: 'Compendio', crown: 'Corona', technique: 'Técnica', echoes: 'Ecos', trials: 'Pruebas', mythic: 'Objetos míticos', company: 'Compañeros', home: 'Trofeos', hero: 'Clase, atributos y talentos' },
-  prestige: {
+  prestige: { legacy: 'Legado {n}', legacyTip: 'Tu mejor prestigio en esta habilidad, {n}, se conserva al renacer: +{xp}% de experiencia y +{speed}% de velocidad en todas tus vidas.', legacyNote: 'Además, tu mejor prestigio en cada habilidad se conserva al renacer, a +{xp}% de experiencia y +{speed}% de velocidad por nivel, en todas tus vidas.',
     title: 'Prestigio de {skill}', confirm: 'Hacer prestigio',
     message: 'Tu nivel vuelve a {lvl}. A cambio obtienes para siempre +{xp}% XP y +{speed}% velocidad en esta habilidad, y +{global}% XP en todas las demás.',
     done: '<b>{skill}</b> ahora tiene prestigio {n}', badge: 'Prestigio {n} de {max}', button: 'Prestigio', max: 'Prestigio máximo', maxTip: 'Esta habilidad ya tiene sus {n} prestigios: su bono queda para siempre.', left: 'Quedan {n} prestigios en esta habilidad',
@@ -363,7 +363,7 @@ export default {
 
   gain: { caught: '¡Te pillan! Recibes {dmg} de daño', burnt: '¡Quemado!', item: '+{n} {item}', gold: '+{n} de oro', xp: '+{n} XP', double: '¡Doble!' },
 
-  log: {
+  log: { guildRetire: "Te retiraste de {guild} con honores.", guildAbdicate: "Dejaste el liderazgo de {guild}.", guildRejoin: "Volviste a {guild}.", guildChallenge: "Retaste al líder de {guild}.", guildLeader: "Ganaste el liderazgo de {guild}.",
     mythic: "¡Un hallazgo ultrarraro: {item}!",
     trialDone: "Superaste la prueba de {trial}.",
     echoFirst: "Venciste para siempre a {monster}.",
@@ -560,7 +560,7 @@ export default {
 
   chart: { notEnough: 'Aún no hay datos suficientes. Se guarda una muestra cada 5 minutos de juego.', asTable: 'Ver como tabla', time: 'Hora' },
 
-  inventory: {
+  inventory: { openN: 'Abrir {n}', openHowMany: 'Cuántos abrir', openAll: 'Abrir todos ({n})', openedMany: 'Abiertos {n}: <b>{items}</b>', andMore: 'y {n} más',
     groups: { festival: "Festivales", all: 'Todo', gear: 'Equipo', supplies: 'Provisiones', resources: 'Recursos', other: 'Otros' },
     cats: { festival: "Recuerdos de festival",
       weapons: 'Armas', armour: 'Armaduras', accessories: 'Amuletos y capas', ammo: 'Munición', tools: 'Herramientas',
@@ -573,7 +573,7 @@ export default {
       wearing: 'Es lo que llevas puesto.', noTool: 'No llevas ninguna herramienta de este tipo', emptySlot: 'No llevas nada en {slot}',
       twoHandedNote: 'Un arma a dos manos y un escudo no se pueden llevar juntos, así que se comparan ambos.',
     },
-    from: { tip: "Se consigue en: {list}", anyAction: "Cualquier acción de {skill}", title: "Dónde conseguirlo", always: "Siempre", boss: "Jefe", echo: "Eco", weekly: "Jefe semanal", expedition: "Expedición", shop: "Tienda", slayerShop: "Tienda del cazador", towerShop: "Tienda de la torre", grace: "Recompensas de gracia", gold: "{n} de oro", points: "{n} puntos de cazador", tokens: "{n} fichas", marks: "{n} marcas de gracia", stolen: "Se roba de vez en cuando al robar", harvest: "Cualquier cosecha, de vez en cuando", burnt: "Quemar comida al cocinar", harvestOf: "Cosechar {crop}", cross: "Cultivar {a} junto a {b}", chest: "Dentro de {item}", dungeonChest: "{name}: cofre final", less: "Mostrar menos" }, usedIn: 'Se usa en', moreUses: 'y {n} más', displaceTitle: 'Cambiar equipo', displaceMessage: 'Al equipar {item} te quitarás {other}.',
+    from: { guildLeader: 'Ganar el liderazgo de un gremio', tip: "Se consigue en: {list}", anyAction: "Cualquier acción de {skill}", title: "Dónde conseguirlo", always: "Siempre", boss: "Jefe", echo: "Eco", weekly: "Jefe semanal", expedition: "Expedición", shop: "Tienda", slayerShop: "Tienda del cazador", towerShop: "Tienda de la torre", grace: "Recompensas de gracia", gold: "{n} de oro", points: "{n} puntos de cazador", tokens: "{n} fichas", marks: "{n} marcas de gracia", stolen: "Se roba de vez en cuando al robar", harvest: "Cualquier cosecha, de vez en cuando", burnt: "Quemar comida al cocinar", harvestOf: "Cosechar {crop}", cross: "Cultivar {a} junto a {b}", chest: "Dentro de {item}", dungeonChest: "{name}: cofre final", less: "Mostrar menos" }, usedIn: 'Se usa en', moreUses: 'y {n} más', displaceTitle: 'Cambiar equipo', displaceMessage: 'Al equipar {item} te quitarás {other}.',
     equippedToast: 'Equipado: {item}', cannotEquip: 'Necesitas {req} para equiparlo.', sellAtShop: 'Vender en la tienda',
     sold: 'Vendido por <b>{gold}</b> de oro', goldAmount: '{n} de oro', opened: 'Obtienes: <b>{items}</b>', sellShownTitle: 'Vender lo que ves',
     sellShownMessage: 'Se venderán {n} tipos de objeto por {gold} de oro. Los objetos protegidos no se venden.', sell: 'Vender', junkSold: 'Basura vendida por <b>{gold}</b> de oro',
@@ -699,7 +699,7 @@ export default {
 
   achievements: { progress: 'Progreso de logros' },
 
-  ach: {
+  ach: { guildLeader: { name: "Cabeza del gremio", desc: "Gana el liderazgo de un gremio." }, guildSeals: { name: "Sellos de honor {n}", desc: "Retírate con honores de {n} gremios." }, grandMaster: { name: "Gran Maestre del Reino", desc: "Ten 6 sellos de honor y lidera el primer gremio del reino." },
     mythFirst: { name: "Un milagro", desc: "Encuentra tu primer objeto ultrarraro." },
     mythLegendary: { name: "Elegido por el destino", desc: "Encuentra un objeto legendario." },
     mythMythic: { name: "Uno entre un millón", desc: "Encuentra un objeto mítico." },
@@ -1571,7 +1571,7 @@ export default {
     titled: '{name}, {title}', titledOf: '{name} {title}',
     fromOmen: 'Presencia {name} {n}×', fromCreature: 'Derrota {n}× a {name}', fromWishes: 'Recibe {n} deseos', fromUnknownOmen: 'Oculto en un prodigio aún no presenciado',
     fromAch: 'Logro: {name}', fromFestival: 'Tienda del festival: {name}', unlockedToast: 'nueva apariencia desbloqueada',
-    titles: {
+    titles: { many_banners: "de los Mil Estandartes", grand_master: "Gran Maestre del Reino",
       unbroken: "el Inquebrantable",
       echo_hunter: "Cazador de Ecos",
       reveller: "el Juerguista", festival_champion: "Campeón del Festival", frostbane: "Azote de la Escarcha", frost_crowned: "de la Corona de Escarcha", lightbringer: "el Portador de la Luz", kings_shield: "el Escudo del Rey", one_who_remembers: "el que Recuerda", shieldbearer: "el Portaescudos", of_frost_and_flame: "de Hielo y Fuego", of_four_seasons: "de las Cuatro Estaciones",
@@ -2077,7 +2077,7 @@ export default {
     entries: {
       b15: {
         title: "Coreano, japonés, cincuenta canciones y una bienvenida nueva",
-        new: "Aetheria en coreano: todos los textos del juego, con tipografías hechas para el hangul. Elige 한국어 en el menú de idioma.\nAetheria en japonés, con tipografías propias: elige 日本語 en el menú de idioma. Vienen más idiomas, y el README muestra cuánto lleva cada uno.\nCincuenta canciones: la música ya no cambia con la pantalla. Cincuenta temas suenan en orden aleatorio, cada uno unos minutos y acabando en una frase, y los combates avivan lo que esté sonando. Los ajustes de sonido muestran qué suena y permiten saltar a la siguiente canción.\nTodo el juego funciona sin conexión desde la primera visita, en todas las pantallas y en todos los idiomas.\nUna bienvenida nueva: un reloj que se llena hasta tu límite sin conexión, totales que van subiendo, lo más destacado de tu ausencia (hallazgos, logros, mascotas, expediciones, páginas del diario) en un solo sitio en vez de una lluvia de avisos, los niveles subidos, la experiencia de cada habilidad y lo que trajiste a casa.\nOpciones de visión en Accesibilidad: colores aptos para daltónicos (azul y naranja en vez de verde y rojo), alto contraste y letra sencilla, con vista previa en vivo.",
+        new: "Aetheria en coreano: todos los textos del juego, con tipografías hechas para el hangul. Elige 한국어 en el menú de idioma.\nAetheria en japonés, con tipografías propias: elige 日本語 en el menú de idioma. Vienen más idiomas, y el README muestra cuánto lleva cada uno.\nCincuenta canciones: la música ya no cambia con la pantalla. Cincuenta temas suenan en orden aleatorio, cada uno unos minutos y acabando en una frase, y los combates avivan lo que esté sonando. Los ajustes de sonido muestran qué suena y permiten saltar a la siguiente canción.\nTodo el juego funciona sin conexión desde la primera visita, en todas las pantallas y en todos los idiomas.\nUna bienvenida nueva: un reloj que se llena hasta tu límite sin conexión, totales que van subiendo, lo más destacado de tu ausencia (hallazgos, logros, mascotas, expediciones, páginas del diario) en un solo sitio en vez de una lluvia de avisos, los niveles subidos, la experiencia de cada habilidad y lo que trajiste a casa.\nOpciones de visión en Accesibilidad: colores aptos para daltónicos (azul y naranja en vez de verde y rojo), alto contraste y letra sencilla, con vista previa en vivo.\nEl camino del maestro: al llegar a maestro de un gremio llegas a una encrucijada. Reta al líder (un gran encargo, el enigma del gremio en su versión más difícil y un duelo, o un duelo de forja para los artesanos) para liderar el gremio, con su ventaja la mitad más fuerte, contratos mejor pagados y el manto del maestro del gremio. O retírate con honores: un sello conserva una cuarta parte de la ventaja de maestro del gremio para siempre, en todas tus vidas, y puedes ir a dominar otro gremio. Los gremios readmiten a sus maestros retirados como veteranos, y hay logros y títulos nuevos para quien colecciona sellos.\nAbrir todos: los contenedores como bolsas de semillas, nidos, geodas y cofrecitos se pueden abrir todos a la vez o en la cantidad que elijas, con un solo mensaje de resumen.\nEl prestigio deja un legado: tu mejor prestigio en cada habilidad se conserva al renacer y sigue dando parte de su bonificación en todas tus vidas. Tres mejoras nuevas coronan el árbol de renacer, con muchos rangos, para que los fragmentos sigan sirviendo con el árbol completo.",
         changed: "Los ajustes de sonido giran en torno a un escenario en vivo que muestra qué suena y cómo se oye cada parte de la mezcla.\nLos efectos de sonido se tocan con instrumentos reales (campanas, arpas, cristal, madera), con un diseño propio en cada paquete de sonidos.\nLas voces cantan con vocales y consonantes reales, y la garganta de cada personaje le da un timbre propio.\nMejoras en el sistema de partidas: las partidas, las copias y los archivos se guardan de forma más segura, y tus partidas de antes pasan sin perder nada. Los archivos de partida ahora terminan en .aetheria; las copias .json antiguas se pueden seguir importando.\nPara borrar una partida hay que escribir un código que aparece en pantalla, y se borran también sus copias automáticas.\nAdiós a las barras de desplazamiento: las pantallas se desplazan igual que antes, y las filas que se desplazan de lado se difuminan en el borde donde hay más y siguen la rueda y el arrastre del ratón.\nAcerca de incluye los créditos del juego.",
         fixed: "Una pestaña abierta durante una actualización sigue funcionando sin conexión en vez de fallar al cargar sus archivos.\nEl aviso de copias encontradas en la pantalla de título ya no vuelve por una partida que borraste, y las copias que no quieras se pueden descartar.",
       },
@@ -2191,7 +2191,7 @@ export default {
   thief: { heatTitle: "La mirada de la guardia", heat: { calm: "Calles tranquilas", wary: "La guardia sospecha", alert: "En alerta: si te pillan, a la cárcel", alarm: "¡Alarma! Todos los guardias te buscan" }, heatEffect: "+{fail} de probabilidad de fallo · el perista paga un {fence}%", jailed: "En la cárcel", jailLeft: "Libre en {time}", bribe: "Sobornar · {n} de oro", informant: "Pagar a un soplón · {n} de oro", informantTip: "Los rumores falsos mandan a la guardia a otra parte: la alerta baja a la mitad.", inJail: "Estás en la cárcel. Espera a salir o soborna al guardia.", jailedStop: "¡Te han pillado! La guardia te lleva a la cárcel.", bribed: "El guardia mira hacia otro lado. Eres libre.", informed: "Los rumores corren: la alerta baja a la mitad.", fenceTitle: "El perista", fenceText: "Objetos de valor que caen a veces al robar. El perista los paga bien, mejor aún si las calles están tranquilas.", noGoods: "Aún no tienes nada que vender.", sell: "Vender todo", fenced: "El perista te pagó {gold} de oro", findable: "Puede aparecer:", fromLevel: "Desde Robo nivel {n}", heistsTitle: "Golpes", lockpickTier: "Ganzúa nivel {n}", startHeist: "Dar el golpe", cooldown: "Pasar desapercibido · {time}", gearChance: "Puede venir con el golpe", stages: { plan: "Planear", slip: "Colarse", crack: "Abrir", escape: "Escapar" }, stageText: { plan: { ok: "las rondas de la guardia, aprendidas", bad: "el plan tiene un fallo: lo dejas" }, slip: { ok: "dentro sin un ruido", bad: "ladra un perro: te retiras" }, crack: { ok: "la cerradura cede", bad: "la cerradura aguanta: coges lo que hay a mano" }, escape: { ok: "te pierdes en la noche", bad: "la guardia espera en la puerta" } }, heistOkLine: "¡Un golpe limpio! +{gold} de oro", caughtLine: "¡Te han pillado! Pierdes el botín y vas a la cárcel.", failLine: "Ha salido mal. +{gold} de oro", heistOk: "{heist}: golpe limpio, +{gold} de oro", heistCaught: "{heist}: ¡te pillaron al salir!", heistFail: "{heist}: ha salido mal", heists: { merchant_vault: { name: "El almacén del mercader", desc: "Un mercader de especias que confía demasiado en sus cerraduras." }, bishop_reliquary: { name: "El relicario del obispo", desc: "Reliquias, anillos y agua bendita detrás del altar." }, guild_vault: { name: "La cámara del gremio", desc: "Donde un gremio rico guarda lo que nunca enseña." }, royal_treasury: { name: "El tesoro real", desc: "El oro de la corona. Nadie lo ha hecho dos veces." } } },
   waters: { sunlit_bay: "Bahía Soleada", dawn_river: "Río del Alba", mirror_lake: "Lago Espejo", coral_coast: "Costa de Coral", deep_sea: "Mar Profundo", abyssal_trench: "Fosa Abisal", starfall_shoals: "Bajíos Estelares" },
   angling: { waters: "Aguas de pesca", needsRod: "Requiere {tool} de nivel {n}", fishing: "Pescando", biting: "¡Algo está picando!", baitPower: "Peces mejores un {n}% más probables", casting: "Sedal en el agua…", idle: "Elige un cebo y lanza", cast: "Lanzar", reel: "Recoger", catchTitle: "Qué pica aquí", mastery: "Maestría en estas aguas {n}", speed: "{s} s por lance", baitTitle: "Cebo", baitOn: "Se gasta un cebo por lance.", baitOut: "Te quedaste sin este cebo: pescas sin él.", noBait: "Sin cebo: pican sobre todo los peces comunes.", recent: "Últimas capturas" },
-  guilds: {
+  guilds: { master: { crossTitle: "La encrucijada", crossIntro: "Eres maestro de {guild}. Pocos llegan más lejos, y quienes lo hacen eligen uno de dos caminos.", challengeTitle: "Retar al líder", challengeText: "Enfréntate a {name} por el liderazgo del gremio: un gran encargo, el enigma del gremio en su versión más difícil y un duelo.", gainPerk: "La ventaja del gremio ×{x} mientras lo lideres", gainPay: "Los contratos pagan un {n}% más de marcas y oro", gainMantle: "El manto del maestro del gremio", bound: "Mientras lo lideres te quedas ligado a este gremio", challenge: "Retar a {name}", leadsOther: "Ya lideras otro gremio: deja ese puesto primero.", retireTitle: "Retirarse con honores", retireText: "Vete como leyenda del gremio y ve a dominar otro.", gainSeal: "Su sello: el {share}% de su ventaja de maestro, para siempre y en todas tus vidas", gainFree: "Únete a otro gremio enseguida", gainBack: "El gremio te readmite cuando quieras, como veterano", retire: "Retirarse con honores", retireConfirm: "Dejas {guild} con su sello: el {share}% de su ventaja de maestro se queda contigo para siempre. El gremio te readmitirá cuando quieras.", giveUp: "Abandonar el desafío", giveUpConfirm: "El desafío termina aquí. Puedes volver a empezarlo cuando quieras.", abdicate: "Dejar el liderazgo", abdicateConfirm: "Dejas de liderar {guild} y te retiras con su sello. Puedes volver y retarlo de nuevo.", challengeAgain: "{name} sigue liderando el gremio del que te retiraste. Puedes retarle por el puesto.", challengeFor: "El desafío por el liderazgo · {name}", steps: { task: "Un gran encargo", wit: "El enigma del gremio", duel: "El duelo", forge: "El duelo de forja" }, forgeOn: "{name} ya está trabajando. Iguala su trabajo antes de que se acabe el tiempo:", forgeText: "{name} se pone a trabajar en la forja. Tienes que igualar su trabajo contrarreloj.", duelText: "{name} lucha a la manera del gremio, con técnicas propias. Caer no cuesta oro.", duelRetry: "{name} aceptará otro duelo dentro de {time}.", startForge: "Empezar el duelo de forja", startDuel: "Batirse con {name}", duelLocked: "Termina primero el encargo y resuelve el enigma.", duelBegins: "¡{name} acepta tu desafío!", duelLost: "{name} conserva el liderazgo. Vuelve a intentarlo mañana.", duelClosed: "El duelo aún no está abierto.", youLead: "Lideras {guild}", leadPerks: "La ventaja del gremio ×{x} y los contratos un {n}% mejor pagados.", leaderBoost: "Como líder: ×{x}", sealsTitle: "Sellos de honor ({n})", sealHere: "Aquí ahora", sealsGive: "Entre todos tus sellos dan:", rejoin: "Volver", rejoinTip: "El gremio te readmite como veterano, y la reputación llega el doble de rápido hasta que vuelvas a ser maestro.", rejoined: "¡{guild} te da la bienvenida de vuelta!", nowLeader: "¡Ahora lideras {guild}!", sealToast: "Te retiras de {guild} con honores. Sellos: {n}" }, masterPerks: "Al llegar a maestro llegas a una encrucijada: retar al líder por el gremio, o retirarte con honores y quedarte para siempre con parte de su ventaja.",
     nameTpl: "{group} {emblem}",
     groups: {
       order: "La Orden",
@@ -2281,7 +2281,7 @@ export default {
       mine: "Para mi rol",
       ready: "Puedo solicitar",
     },
-    status: {
+    status: { alumni: "Retirado con honores: puedes volver",
       member: "Tu gremio",
       trial: "Prueba en curso",
       busy: "Ya perteneces a un gremio",
@@ -3935,7 +3935,7 @@ export default {
   },
   gems: { sapphire: 'Zafiro', emerald: 'Esmeralda', ruby: 'Rubí', diamond: 'Diamante' },
 
-  items: {
+  items: { guild_mantle: 'Manto del maestro del gremio',
     worldheart_pickaxe: "Pico del Corazón del Mundo",
     evergreen_axe: "Hacha Siempreverde",
     moontide_rod: "Caña de la Marea Lunar",
@@ -4027,7 +4027,7 @@ export default {
     eclipse_staff: 'Bastón del eclipse', celestial_aegis: 'Égida celestial', crown_of_ages: 'Corona de las Eras', sovereign_cape: 'Capa del Soberano', eternity_amulet: 'Amuleto de la Eternidad',
     colossus_bulwark: 'Baluarte del Coloso', hydra_heart: 'Corazón de la Hidra', lich_shroud: 'Sudario de la Reina Liche', wyrm_crown: 'Corona de Ceniza', abyssal_mantle: 'Manto Abisal', rime_locket: 'Relicario de Escarcha',
   },
-  itemDesc: {
+  itemDesc: { guild_mantle: "Se entrega a quien gana el liderazgo de un gremio. +5% de experiencia en todas las habilidades.",
     worldheart_pickaxe: "Forjado, dicen, con una astilla del núcleo del mundo. La roca cede antes de tocarla.",
     evergreen_axe: "Su filo nunca se mella y el mango aún echa hojas en primavera.",
     moontide_rod: "Bajo cualquier cielo, atrae la marea, y los peces, hacia ella.",
@@ -4215,7 +4215,7 @@ export default {
       unrecorded: "{n} vidas anteriores se vivieron antes de que existiera este registro.",
     },
     branches: { wisdom: 'Sabiduría', fortune: 'Fortuna', war: 'Guerra' },
-    upgrades: {
+    upgrades: { starlit_mind: 'Mente estrellada', golden_age: 'Edad dorada', endless_war: 'Guerra sin fin',
       echoes: 'Ecos del saber', memory: 'Memoria muscular', ancestry: 'Linaje', dreams: 'Sueños eternos', quickened: 'Alma acelerada',
       gilded: 'Alma dorada', keen_eye: 'Ojo avizor', inheritance: 'Herencia', beast_bond: 'Vínculo animal', bountiful: 'Abundancia',
       battle_echo: 'Eco de batalla', ironbound: 'Espíritu de hierro', undying: 'Inmortal', forgemaster: 'Maestro forjador', war_banner: 'Estandarte de guerra', warlord: 'Señor de la guerra eterno',

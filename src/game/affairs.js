@@ -101,14 +101,15 @@ export const affairs = {
 
   /* ---------- where an enigma is: a guild affair, or the entry trial of a guild ---------- */
   enigmaHolder(where = 'affair') {
+    if (where === 'challenge') { const c = this.s.guilds?.challenge; return c?.enigma ? c : null }
     if (where !== 'trial') return this.affair()
     const tr = this.s.guilds?.trial
     return tr?.enigma ? tr : null
   },
   // Whether its enigma can be worked on now: an affair once its leads are followed, a trial until solved
   enigmaOpen(where = 'affair') {
-    if (where !== 'trial') return this.affairReady()
-    const tr = this.enigmaHolder('trial')
+    if (where !== 'trial' && where !== 'challenge') return this.affairReady()
+    const tr = this.enigmaHolder(where)
     return !!tr && !tr.solved
   },
 
@@ -116,7 +117,7 @@ export const affairs = {
   // The share of the enigma's secrets known so far, from 0 to 1. Some are known from the start;
   // everything about a trial's is known
   affairKnown(where = 'affair') {
-    if (where === 'trial') return 1
+    if (where === 'trial' || where === 'challenge') return 1
     const a = this.affair()
     if (!a) return 0
     const total = a.leads.length + 1
@@ -205,7 +206,7 @@ export const affairs = {
   },
   affairWeigh(left, right, where = 'affair') {
     const a = this.enigmaHolder(where)
-    const waiting = where === 'trial' ? this.puzzleWait() > 0 : this.affairWait() > 0
+    const waiting = where === 'trial' ? this.puzzleWait() > 0 : where === 'challenge' ? this.challengeWait() > 0 : this.affairWait() > 0
     if (!this.enigmaOpen(where) || a.enigma.kind !== 'balance' || waiting) return null
     return weigh(a.enigma, left, right)
   },
@@ -246,10 +247,10 @@ export const affairs = {
   },
   /* ---------- the entry trial ---------- */
   // Every guild sets the same kind of enigma to those who would join it, one notch easier than its affairs
-  trialEnigma(g, rng) {
+  // level: how hard (the entry trial's is a step below the guild's usual, the leader's the hardest)
+  trialEnigma(g, rng, level = Math.max(0, this.enigmaLevel(g) - 1)) {
     const pool = g.focus === 'open' || g.focus === 'multi' ? Object.keys(AFFAIRS) : AFFAIRS_BY[g.focus]
     const kind = pool[g.seed % pool.length]
-    const level = Math.max(0, this.enigmaLevel(g) - 1)
     const enigma = makeEnigma(AFFAIRS[kind].enigma, seeded(Math.floor(rng() * 1e9)), level)
     const ctx = {}
     if (enigma.kind === 'deduction') {
@@ -260,9 +261,12 @@ export const affairs = {
     return { kind, level, enigma, ctx }
   },
   // Returns 'right', 'wrong' (after a wait the enigma can be tried again) or null
-  answerTrial(answer) {
-    const tr = this.enigmaHolder('trial')
-    if (!tr || tr.solved || this.puzzleWait() > 0) return null
+  answerTrial(answer) { return this.answerEnigmaOf('trial', answer) },
+  // The same for a trial's enigma or a challenge's
+  answerEnigmaOf(where, answer) {
+    const tr = this.enigmaHolder(where)
+    const wait = where === 'challenge' ? this.challengeWait() : this.puzzleWait()
+    if (!tr || tr.solved || wait > 0) return null
     const e = tr.enigma
     if (enigmaRight(e, answer)) { tr.solved = true; return 'right' }
     if (e.kind === 'beam' || e.kind === 'astrolabe') return 'wrong'

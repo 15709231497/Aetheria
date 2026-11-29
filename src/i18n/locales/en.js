@@ -346,7 +346,7 @@ export default {
   },
 
   speedSrc: { rooms: 'Your house', agility: 'Agility', prestige: 'Prestige', blessings: 'Blessings', tools: 'Tool', race: 'Your people', drink: 'Drink and grace', pets: 'Pets', ascension: 'Rebirth', sets: 'Gear sets', bestiary: 'Bestiary', festival: 'Festival', omens: 'Omens', weather: 'The sky', streak: 'Streak', guild: 'Guild', codex: 'Codex', crown: 'Crown', technique: 'Technique', echoes: 'Echoes', trials: 'Trials', mythic: 'Mythic items', company: 'Companions', home: 'Trophies', hero: 'Role, attributes and talents' },
-  prestige: {
+  prestige: { legacy: 'Legacy {n}', legacyTip: 'Your best prestige in this skill, {n}, stays through rebirth: +{xp}% XP and +{speed}% speed in every life.', legacyNote: 'Your best prestige in each skill also stays through rebirth, at +{xp}% XP and +{speed}% speed per level, in every life.',
     title: 'Prestige {skill}', confirm: 'Prestige',
     message: 'Your level drops back to {lvl}. In return you get +{xp}% XP and +{speed}% speed in this skill for good, plus +{global}% XP in every skill.',
     done: '<b>{skill}</b> is now prestige {n}', badge: 'Prestige {n} of {max}', button: 'Prestige', max: 'Prestige maxed', maxTip: 'This skill has all {n} of its prestiges: its bonus stays for good.', left: '{n} prestiges left in this skill',
@@ -363,7 +363,7 @@ export default {
 
   gain: { caught: 'Caught! You take {dmg} damage', burnt: 'Burnt!', item: '+{n} {item}', gold: '+{n} gold', xp: '+{n} XP', double: 'Double!' },
 
-  log: {
+  log: { guildRetire: "You retired from {guild} with honours.", guildAbdicate: "You stepped down as leader of {guild}.", guildRejoin: "You came back to {guild}.", guildChallenge: "You challenged the leader of {guild}.", guildLeader: "You won the leadership of {guild}.",
     mythic: "An ultra rare find: {item}!",
     trialDone: "You completed the trial of {trial}.",
     echoFirst: "You beat {monster} for good.",
@@ -560,7 +560,7 @@ export default {
 
   chart: { notEnough: 'Not enough data yet. A sample is saved every 5 minutes of play.', asTable: 'View as table', time: 'Time' },
 
-  inventory: {
+  inventory: { openN: 'Open {n}', openHowMany: 'How many to open', openAll: 'Open all ({n})', openedMany: 'Opened {n}: <b>{items}</b>', andMore: 'and {n} more',
     groups: { festival: "Festivals", all: 'All', gear: 'Gear', supplies: 'Supplies', resources: 'Resources', other: 'Other' },
     cats: { festival: "Festival keepsakes",
       weapons: 'Weapons', armour: 'Armour', accessories: 'Amulets and capes', ammo: 'Ammunition', tools: 'Tools',
@@ -573,7 +573,7 @@ export default {
       wearing: 'You are wearing this one.', noTool: 'No tool of this kind equipped', emptySlot: 'Nothing in the {slot} slot',
       twoHandedNote: 'A two-handed weapon and a shield cannot be worn together, so both are compared.',
     },
-    from: { tip: "From: {list}", anyAction: "Any {skill} action", title: "Where to get it", always: "Always", boss: "Boss", echo: "Echo", weekly: "Weekly boss", expedition: "Expedition", shop: "General store", slayerShop: "Slayer shop", towerShop: "Tower shop", grace: "Grace rewards", gold: "{n} gold", points: "{n} slayer points", tokens: "{n} tokens", marks: "{n} marks of grace", stolen: "Lifted now and then while thieving", harvest: "Any harvest, now and then", burnt: "Burning food while cooking", harvestOf: "Harvest {crop}", cross: "Grow {a} next to {b}", chest: "Inside {item}", dungeonChest: "{name}: final chest", less: "Show fewer" }, usedIn: 'Used in', moreUses: 'and {n} more', displaceTitle: 'Swap equipment', displaceMessage: 'Equipping {item} will take off {other}.',
+    from: { guildLeader: "Winning a guild's leadership", tip: "From: {list}", anyAction: "Any {skill} action", title: "Where to get it", always: "Always", boss: "Boss", echo: "Echo", weekly: "Weekly boss", expedition: "Expedition", shop: "General store", slayerShop: "Slayer shop", towerShop: "Tower shop", grace: "Grace rewards", gold: "{n} gold", points: "{n} slayer points", tokens: "{n} tokens", marks: "{n} marks of grace", stolen: "Lifted now and then while thieving", harvest: "Any harvest, now and then", burnt: "Burning food while cooking", harvestOf: "Harvest {crop}", cross: "Grow {a} next to {b}", chest: "Inside {item}", dungeonChest: "{name}: final chest", less: "Show fewer" }, usedIn: 'Used in', moreUses: 'and {n} more', displaceTitle: 'Swap equipment', displaceMessage: 'Equipping {item} will take off {other}.',
     equippedToast: 'Equipped {item}', cannotEquip: 'Requires {req} to equip.', sellAtShop: 'Sell at the shop',
     sold: 'Sold for <b>{gold}</b> gold', goldAmount: '{n} gold', opened: 'You get: <b>{items}</b>', sellShownTitle: 'Sell what you see',
     sellShownMessage: '{n} item types will be sold for {gold} gold. Locked items are kept.', sell: 'Sell', junkSold: 'Junk sold for <b>{gold}</b> gold',
@@ -699,7 +699,7 @@ export default {
 
   achievements: { progress: 'Achievement progress' },
 
-  ach: {
+  ach: { guildLeader: { name: "Head of the Guild", desc: "Win the leadership of a guild." }, guildSeals: { name: "Seals of Honour {n}", desc: "Retire with honours from {n} guilds." }, grandMaster: { name: "Grand Master of the Realm", desc: "Hold 6 seals of honour and lead the first guild of the realm." },
     mythFirst: { name: "A Miracle", desc: "Find your first ultra rare item." },
     mythLegendary: { name: "Chosen by Fate", desc: "Find a legendary item." },
     mythMythic: { name: "One in a Million", desc: "Find a mythic item." },
@@ -1571,7 +1571,7 @@ export default {
     titled: '{name}, {title}', titledOf: '{name} {title}',
     fromOmen: 'Witness {name} {n}×', fromCreature: 'Defeat {name} {n}×', fromWishes: 'Receive {n} wishes', fromUnknownOmen: 'Hidden in an omen not yet witnessed',
     fromAch: 'Achievement: {name}', fromFestival: 'Festival shop: {name}', unlockedToast: 'new appearance unlocked',
-    titles: {
+    titles: { many_banners: "of Many Banners", grand_master: "Grand Master of the Realm",
       unbroken: "the Unbroken",
       echo_hunter: "the Echo Hunter",
       reveller: "the Reveller", festival_champion: "Festival Champion", frostbane: "Frostbane", frost_crowned: "of the Frost Crown", lightbringer: "the Lightbringer", kings_shield: "the King's Shield", one_who_remembers: "the One Who Remembers", shieldbearer: "the Shield-bearer", of_frost_and_flame: "of Frost and Flame", of_four_seasons: "of the Four Seasons",
@@ -2077,7 +2077,7 @@ export default {
     entries: {
       b15: {
         title: "Korean, Japanese, fifty songs and a new welcome back",
-        new: "Aetheria in Korean: every text of the game, with fonts made for Hangul. Pick 한국어 in the language menu.\nAetheria in Japanese, with fonts of its own: pick 日本語 in the language menu. More languages are on the way, and the README shows how far each one has come.\nFifty songs: the music no longer changes with the screen. Fifty themes play in a shuffle, each for a few minutes and ending on a phrase, and fights lift whatever is playing. The sound settings show what is on and let you skip to the next song.\nThe whole game plays offline after the first visit, on every screen and in every language.\nA new welcome back: a clock that fills up to your offline limit, totals that count up, the highlights of your time away (finds, achievements, pets, expeditions, journal pages) in one place instead of a burst of pop-ups, the levels you climbed, the experience of each skill and what you brought home.\nVision options in Accessibility: colour-blind friendly colours (blue and orange instead of green and red), high contrast and plain letters, with a live preview.",
+        new: "Aetheria in Korean: every text of the game, with fonts made for Hangul. Pick 한국어 in the language menu.\nAetheria in Japanese, with fonts of its own: pick 日本語 in the language menu. More languages are on the way, and the README shows how far each one has come.\nFifty songs: the music no longer changes with the screen. Fifty themes play in a shuffle, each for a few minutes and ending on a phrase, and fights lift whatever is playing. The sound settings show what is on and let you skip to the next song.\nThe whole game plays offline after the first visit, on every screen and in every language.\nA new welcome back: a clock that fills up to your offline limit, totals that count up, the highlights of your time away (finds, achievements, pets, expeditions, journal pages) in one place instead of a burst of pop-ups, the levels you climbed, the experience of each skill and what you brought home.\nVision options in Accessibility: colour-blind friendly colours (blue and orange instead of green and red), high contrast and plain letters, with a live preview.\nThe master's path: reaching master in a guild brings you to a crossroads. Challenge the leader (a great task, the guild's enigma at its hardest, then a duel, or a forge duel for artisans) to lead the guild, with its perk half as strong again, better paid contracts and the guildmaster's mantle. Or retire with honours: a seal keeps a quarter of the guild's master perk for good, in every life, and you can go on to master another guild. Guilds take retired masters back as veterans, and new achievements and titles wait for those who collect seals.\nOpen all: containers like seed pouches, nests, geodes and caskets can be opened all at once or by the number you choose, with a single summary message.\nPrestige leaves a legacy: your best prestige in each skill stays through rebirth and keeps giving part of its bonus in every life. Three new upgrades crown the rebirth tree, with many ranks, so shards keep their use once the tree is full.",
         changed: "The sound settings are built around a live stage that shows what is playing and how each part of the mix sounds.\nSound effects are played on real instruments (bells, harps, glass, wood), with their own design in each sound pack.\nVoices sing on real vowels and consonants, and each character's throat gives them a timbre of their own.\nImprovements to the save system: games, backups and files are kept more safely, and your existing games carry over without losing anything. Saved files now end in .aetheria; old .json backups can still be imported.\nDeleting a game asks you to type a code shown on screen, and takes its automatic backups with it.\nNo more scrollbars: screens scroll as before, and rows that scroll sideways fade at the edge where there is more and follow the mouse wheel and a mouse drag.\nAbout credits the maker of the game.",
         fixed: "A tab left open during an update kept working offline instead of failing to load its files.\nThe notice about found copies on the title screen no longer comes back for a game you deleted, and copies you do not want can be discarded.",
       },
@@ -2191,7 +2191,7 @@ export default {
   thief: { heatTitle: "The guard's eye", heat: { calm: "Calm streets", wary: "The guard is wary", alert: "On alert: getting caught means jail", alarm: "Alarm! Every guard is looking for you" }, heatEffect: "+{fail} failure chance · the fence pays {fence}%", jailed: "In jail", jailLeft: "Free in {time}", bribe: "Bribe · {n} gold", informant: "Pay an informant · {n} gold", informantTip: "False rumours send the guard elsewhere: the heat halves.", inJail: "You are in jail. Wait it out or bribe the guard.", jailedStop: "Caught! The guard drags you off to jail.", bribed: "The guard looks the other way. You are free.", informed: "The rumours spread: the heat halves.", fenceTitle: "The fence", fenceText: "Valuables lifted now and then while thieving. The fence pays well for them, best while the streets are calm.", noGoods: "Nothing to sell yet.", sell: "Sell all", fenced: "The fence paid {gold} gold", findable: "Can turn up:", fromLevel: "From Thieving level {n}", heistsTitle: "Heists", lockpickTier: "Lockpick tier {n}", startHeist: "Pull the heist", cooldown: "Lie low · {time}", gearChance: "May come with the job", stages: { plan: "Plan", slip: "Slip in", crack: "Crack", escape: "Get away" }, stageText: { plan: { ok: "the guard rounds are learned", bad: "the plan has a hole: you call it off" }, slip: { ok: "in without a sound", bad: "a dog barks: you back off" }, crack: { ok: "the lock gives", bad: "the lock holds: you grab what is at hand" }, escape: { ok: "gone into the night", bad: "the guard is waiting at the door" } }, heistOkLine: "A clean job! +{gold} gold", caughtLine: "Caught! The loot is lost and you are in jail.", failLine: "It went wrong. +{gold} gold", heistOk: "{heist}: clean job, +{gold} gold", heistCaught: "{heist}: caught on the way out!", heistFail: "{heist}: it went wrong", heists: { merchant_vault: { name: "The merchant's vault", desc: "A spice merchant who trusts his locks too much." }, bishop_reliquary: { name: "The bishop's reliquary", desc: "Relics, rings and holy water behind the altar." }, guild_vault: { name: "The guild vault", desc: "Where a rich guild keeps what it never shows." }, royal_treasury: { name: "The royal treasury", desc: "The crown's own gold. Nobody has done it twice." } } },
   waters: { sunlit_bay: "Sunlit Bay", dawn_river: "Dawn River", mirror_lake: "Mirror Lake", coral_coast: "Coral Coast", deep_sea: "Deep Sea", abyssal_trench: "Abyssal Trench", starfall_shoals: "Starfall Shoals" },
   angling: { waters: "Fishing waters", needsRod: "Needs a {tool} of tier {n}", fishing: "Fishing", biting: "Something is biting!", baitPower: "Finer fish {n}% likelier", casting: "Line in the water…", idle: "Choose a bait and cast", cast: "Cast", reel: "Reel in", catchTitle: "What bites here", mastery: "Mastery of this water {n}", speed: "{s} s per cast", baitTitle: "Bait", baitOn: "One bait is used per cast.", baitOut: "Out of this bait: casting without it.", noBait: "No bait: the common fish bite most.", recent: "Latest catches" },
-  guilds: {
+  guilds: { master: { crossTitle: "The crossroads", crossIntro: "You are a master of {guild}. Few go further, and those who do choose one of two roads.", challengeTitle: "Challenge the leader", challengeText: "Face {name} for the leadership of the guild: a great task, the guild's enigma at its hardest, then a duel.", gainPerk: "The guild's perk ×{x} while you lead", gainPay: "Contracts pay {n}% more marks and gold", gainMantle: "The guildmaster's mantle", bound: "You stay bound to this guild while you lead it", challenge: "Challenge {name}", leadsOther: "You already lead another guild: step down there first.", retireTitle: "Retire with honours", retireText: "Leave as a legend of the guild and go on to master another.", gainSeal: "Its seal: {share}% of its master perk, kept for good, in every life", gainFree: "Join any other guild at once", gainBack: "The guild takes you back any time, as a veteran", retire: "Retire with honours", retireConfirm: "You leave {guild} with its seal: {share}% of its master perk stays with you for good. The guild will take you back any time.", giveUp: "Give up the challenge", giveUpConfirm: "The challenge ends here. You can start it again whenever you like.", abdicate: "Step down", abdicateConfirm: "You step down as leader of {guild} and retire with its seal. You can come back and challenge for it again.", challengeAgain: "{name} still leads the guild you once retired from. You can challenge for it.", challengeFor: "The challenge for the leadership · {name}", steps: { task: "A great task", wit: "The guild's enigma", duel: "The duel", forge: "The forge duel" }, forgeOn: "{name} is already at work. Match their work before the time runs out:", forgeText: "{name} sets to work at the forge. You have to match their work against the clock.", duelText: "{name} fights in the guild's own way, with moves of their own. Falling costs no gold.", duelRetry: "{name} will accept another duel in {time}.", startForge: "Start the forge duel", startDuel: "Duel {name}", duelLocked: "Finish the task and solve the enigma first.", duelBegins: "{name} accepts your challenge!", duelLost: "{name} holds on to the leadership. Try again tomorrow.", duelClosed: "The duel is not open yet.", youLead: "You lead {guild}", leadPerks: "The guild's perk ×{x} and contracts {n}% better paid.", leaderBoost: "As leader: ×{x}", sealsTitle: "Seals of honour ({n})", sealHere: "Here now", sealsGive: "Together your seals give:", rejoin: "Come back", rejoinTip: "The guild takes you back as a veteran, and reputation comes twice as fast until you are a master again.", rejoined: "{guild} welcomes you back!", nowLeader: "You now lead {guild}!", sealToast: "You retire from {guild} with honours. Seals: {n}" }, masterPerks: "At master you reach a crossroads: challenge the leader for the guild, or retire with honours and keep a share of its perk for good.",
     nameTpl: "{group} of {emblem}",
     groups: {
       order: "Order",
@@ -2281,7 +2281,7 @@ export default {
       mine: "For my role",
       ready: "Can apply",
     },
-    status: {
+    status: { alumni: "Retired with honours: you can come back",
       member: "Your guild",
       trial: "Trial under way",
       busy: "You already belong to a guild",
@@ -3935,7 +3935,7 @@ export default {
   },
   gems: { sapphire: 'Sapphire', emerald: 'Emerald', ruby: 'Ruby', diamond: 'Diamond' },
 
-  items: {
+  items: { guild_mantle: "Guildmaster's mantle",
     worldheart_pickaxe: "Worldheart Pickaxe",
     evergreen_axe: "Evergreen Axe",
     moontide_rod: "Moontide Rod",
@@ -4027,7 +4027,7 @@ export default {
     eclipse_staff: 'Eclipse staff', celestial_aegis: 'Celestial aegis', crown_of_ages: 'Crown of Ages', sovereign_cape: "Sovereign's cape", eternity_amulet: 'Amulet of Eternity',
     colossus_bulwark: 'Colossus Bulwark', hydra_heart: 'Heart of the Hydra', lich_shroud: 'Shroud of the Lich Queen', wyrm_crown: 'Ashen Crown', abyssal_mantle: 'Abyssal Mantle', rime_locket: 'Rime Locket',
   },
-  itemDesc: {
+  itemDesc: { guild_mantle: "Given to whoever wins a guild's leadership. +5% XP in every skill.",
     worldheart_pickaxe: "Forged, they say, from a splinter of the world's own core. Rock gives way before it touches.",
     evergreen_axe: "Its edge never dulls and its handle still puts out leaves in spring.",
     moontide_rod: "Cast under any sky, it pulls the tide, and the fish, towards it.",
@@ -4215,7 +4215,7 @@ export default {
       unrecorded: "{n} earlier lives were lived before this record began.",
     },
     branches: { wisdom: 'Wisdom', fortune: 'Fortune', war: 'War' },
-    upgrades: {
+    upgrades: { starlit_mind: 'Starlit Mind', golden_age: 'Golden Age', endless_war: 'Endless War',
       echoes: 'Echoes of Knowledge', memory: 'Muscle Memory', ancestry: 'Ancestry', dreams: 'Timeless Dreams', quickened: 'Quickened Soul',
       gilded: 'Gilded Soul', keen_eye: 'Keen Eye', inheritance: 'Inheritance', beast_bond: 'Beast Bond', bountiful: 'Bountiful',
       battle_echo: 'Battle Echo', ironbound: 'Ironbound Spirit', undying: 'Undying', forgemaster: 'Forgemaster', war_banner: 'War Banner', warlord: 'Eternal Warlord',

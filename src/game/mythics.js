@@ -20,11 +20,12 @@ const streaks = id => ITEMS[id].myth !== 'mythic'
 export const mythics = {
   mythicFound(id) { return !!this.s.mythics?.[id] },
   mythicsFound() { return MYTHIC_IDS.filter(id => this.mythicFound(id)).length },
-  // Bonuses of the finds: worn gear and tools, and charms in the bag
+  // Bonuses of the finds and of the few other pieces that carry one (the guildmaster's mantle): worn
+  // gear and tools, and charms in the bag
   mythicMods(key) {
     let v = 0
     const eq = this.s.equipment, tools = this.s.tools
-    for (const slot in eq) v += ITEMS[eq[slot]]?.myth ? ITEMS[eq[slot]].mods?.[key] || 0 : 0
+    for (const slot in eq) v += ITEMS[eq[slot]]?.mods?.[key] || 0
     for (const type in tools) v += ITEMS[tools[type]]?.myth ? ITEMS[tools[type]].mods?.[key] || 0 : 0
     for (const id of CHARM_IDS) if (this.s.inventory[id] > 0) v += ITEMS[id].mods[key] || 0
     return v

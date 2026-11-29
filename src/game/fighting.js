@@ -73,6 +73,12 @@ export const fighting = {
   hasFoodLeft() { return !!this.s.food && (this.qty(this.s.food) > 0 || !!this.bestFood()) },
   retreat(m) {
     this.s.stats.retreats = (this.s.stats.retreats || 0) + 1
+    // Pulling out of a duel for a guild's leadership counts as losing it
+    if (this.s.activity?.kind === 'guildDuel') {
+      this.guildDuelFell()
+      this.stop(msg('guilds.master.duelLost', { name: m.name }))
+      return
+    }
     this.log('run', 'log.retreat', { monster: '@monster:' + m.id })
     this.stop(msg('tactics.retreated', { monster: '@monster:' + m.id }))
     this.emit('retreat', m)
@@ -347,7 +353,7 @@ export const fighting = {
     if (act?.mech?.braceFrom) { this.s.combatStyle = act.mech.braceFrom; act.mech.braceFrom = null }
   },
   // An echo uses its boss's big moves
-  bossMechs(m) { return m?.boss ? BOSS_MECHS[m.echoOf || m.id] || [] : [] },
+  bossMechs(m) { return m?.boss ? m.mechs || BOSS_MECHS[m.echoOf || m.id] || [] : [] },
   // A boss's big moves, or a creature's own move and its elite's (only out in the regions and dungeons).
   // act: the fight it is in, or null for the creature as it is listed
   monsterMechs(m, act = this.s.activity) {

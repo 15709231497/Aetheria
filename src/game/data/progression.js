@@ -170,6 +170,9 @@ export const ACHIEVEMENTS = [
   ach('guild_join', 'guildJoin', 1, 'swords-emblem', G => !!G.s.guilds?.member || Object.keys(G.s.guilds?.best || {}).length > 0, 1000),
   ach('guild_rank_3', 'guildVeteran', 3, 'star-medal', G => G.bestGuildRank() >= 3, 20000),
   ach('guild_rank_5', 'guildMaster', 5, 'star-medal', G => G.bestGuildRank() >= 5, 150000),
+  ach('guild_leader', 'guildLeader', 1, 'crowned-skull', G => Object.keys(G.s.guilds?.led || {}).length > 0, 250000),
+  ...tiers('guildSeals', [[1, 50000], [3, 150000], [6, 400000], [12, 1500000]], 'laurel-crown', (G, n) => G.sealCount() >= n),
+  ach('grand_master', 'grandMaster', 'all', 'laurel-crown', G => G.sealCount() >= 6 && !!G.leaderOf() && G.guildPlace(G.leaderOf()) === 1, 2000000),
   ...tiers('contracts', [[10, 3000], [100, 40000]], 'scroll-unfurled', (G, n) => (G.s.stats.contracts || 0) >= n),
   ...tiers('affairs', [[1, 2000], [10, 25000], [50, 120000]], 'all-seeing-eye', (G, n) => (G.s.stats.affairs || 0) >= n),
   ach('affairs_alone', 'affairsAlone', 5, 'eclipse', G => (G.s.stats.affairsAlone || 0) >= 5, 60000),
@@ -271,4 +274,5 @@ SHOP.forEach(c => named(c, `shop.cats.${c.cat}`))
 
 /* ---------------- Prestige ---------------- */
 // max: prestiges a skill can take; past that its level stays at the top for good
-export const PRESTIGE = { xpPerLevel: 0.10, speedPerLevel: 0.05, globalXp: 0.01, max: 10 }
+// legacyXp / legacySpeed: what the highest prestige ever reached in a skill keeps giving in every later life
+export const PRESTIGE = { xpPerLevel: 0.10, speedPerLevel: 0.05, globalXp: 0.01, max: 10, legacyXp: 0.03, legacySpeed: 0.015 }

@@ -9,6 +9,8 @@ import { FRAIL_HP } from './data/trials.js'
 
 const ELIXIR_DURATION = 1800
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
+// The most containers opened with one press of Open all, so a huge pile never stalls the page
+const OPEN_MAX = 5000
 
 export const inventory = {
   /* ================= inventory ================= */
@@ -99,6 +101,14 @@ export const inventory = {
       }
     }
     return got
+  },
+  // Opens up to `n` of a container at once and adds up what came out (null when there was none)
+  openChests(id, n = Infinity) {
+    const count = Math.min(n, this.qty(id), OPEN_MAX)
+    if (count <= 0) return null
+    const got = {}
+    for (let i = 0; i < count; i++) for (const [k, v] of Object.entries(this.openChest(id) || {})) got[k] = (got[k] || 0) + v
+    return { opened: count, got }
   },
 
   /* ================= equipment and tools ================= */

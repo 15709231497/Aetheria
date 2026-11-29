@@ -99,6 +99,39 @@ const ROLE_PERKS = {
 }
 const OPEN_PERK = { xp: 0.05, gold: 0.06 }
 const TIER_PERK = [0, 0.6, 0.8, 1, 1.2, 1.4]
+export const isMaster = rank => rank === RANKS.length - 1
+
+/* ---------------- the master's path ----------------
+   A master stands at a crossroads: challenge the guild's leader for the guild, or retire with
+   honours and go on to master another. Leading makes the perk half as strong again and pays more
+   for contracts; retiring keeps a share of the guild's master perk for good, in a seal. */
+export const LEADER_PERK = 1.5
+export const LEADER_PAY = 1.25
+export const SEAL_SHARE = 0.25
+// No stat gathered from seals goes past the full master perk of the best guild that can give it
+export const SEAL_CAP = (() => {
+  const cap = {}
+  for (const mods of [...Object.values(ROLE_PERKS), OPEN_PERK]) for (const [k, v] of Object.entries(mods)) cap[k] = Math.max(cap[k] || 0, v * TIER_PERK[5])
+  return cap
+})()
+// The challenge: a big task in the guild's line, the guild's enigma at its hardest, then a duel
+// (a forge duel against the clock for a guild of artisans)
+export const CHALLENGE_TASK = [0, 30, 45, 60, 80, 100] // minutes of work, by tier
+export const DUEL_RETRY = 24 * 3600e3
+export const FORGE_MINUTES = 20 // the work the master does in a forge duel…
+export const FORGE_LIMIT = 25 * 60e3 // …and the time the hero has to match it
+// A guild that comes back to a retired master: it starts them as a veteran and reputation comes twice as fast
+export const REJOIN_REP = 800
+export const REJOIN_REP_MULT = 2
+// How the leader fights: their moves follow the guild's line
+export const DUEL_MOVES = { warrior: ['slam'], ranger: ['breath'], mage: ['nova', 'mend'], rogue: ['spray'], paladin: ['mend', 'slam'], open: ['slam', 'mend'] }
+export const duelStats = (cl, tier) => ({
+  hp: Math.round((8 + cl * 1.6) * (2.4 + tier * 0.4)),
+  att: Math.round((2 + cl * 0.7) * (1 + tier * 0.04)),
+  def: Math.round((2 + cl * 0.7) * (1 + tier * 0.04)),
+  maxHit: Math.max(2, Math.round((1 + cl * 0.12) * (1.1 + tier * 0.06))),
+  speed: 2.4,
+})
 export function guildPerk(g, rank) {
   const base = {}
   if (g.focus === 'open') Object.assign(base, OPEN_PERK)
@@ -276,10 +309,11 @@ export const CONTRACT_SIZES_LIST = [10, 18, 30] // minutes of play: quick, norma
 
 export function contractReward(G, g, size) {
   const f = size / 15
+  const pay = G.s?.guilds?.leader === g.id ? LEADER_PAY : 1
   return {
-    marks: Math.round((3 + g.tier * 2) * f),
+    marks: Math.round((3 + g.tier * 2) * f * pay),
     rep: Math.round((15 + g.tier * 4) * f),
-    gold: Math.round((150 + G.heroLevel() * 60) * g.tier * f),
+    gold: Math.round((150 + G.heroLevel() * 60) * g.tier * f * pay),
   }
 }
 

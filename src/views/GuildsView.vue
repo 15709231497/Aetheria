@@ -18,6 +18,7 @@ import ItemTile from '../components/ItemTile.vue'
 import HelpTip from '../components/HelpTip.vue'
 import GuildPuzzle from '../components/GuildPuzzle.vue'
 import AffairPanel from '../components/AffairPanel.vue'
+import MasterPath from '../components/MasterPath.vue'
 
 const { t } = useI18n()
 const confirm = useConfirm()
@@ -46,7 +47,7 @@ const statusText = g => {
   const st = G.guildStatus(g)
   return t(`guilds.status.${st}`, st === 'cooldown' ? { time: fmtTime(Math.ceil((now.value, G.guildCooldown()) / 1000)) } : {})
 }
-const statusKind = st => ({ member: 'gold', trial: 'arcane', open: 'ok' }[st] || 'bad')
+const statusKind = st => ({ member: 'gold', trial: 'arcane', open: 'ok', alumni: 'gold' }[st] || 'bad')
 const taskText = task => tm({ key: `guilds.tasks.${task.type}`, params: { n: fmt(task.target), monster: '@monster:' + task.monster, skill: '@skill:' + task.skill, item: '@item:' + task.item } })
 const taskIcon = task => (task.type === 'deliver' ? ITEMS[task.item]?.icon : TASK_TYPES[task.type].icon)
 const perkLines = mods => Object.entries(mods).map(([k, v]) => modText(k, v))
@@ -76,6 +77,13 @@ function apply(g) {
   if (!G.applyGuild(g.id)) return
   play('quest')
   G.toast('scroll-quill', 'guilds.applied', { guild: '@guild:' + g.id }, 'success')
+  tab.value = 'hall'
+}
+
+function rejoin(g) {
+  if (!G.rejoinGuild(g.id)) return
+  play('quest')
+  G.toast('swords-emblem', 'guilds.master.rejoined', { guild: '@guild:' + g.id }, 'success')
   tab.value = 'hall'
 }
 
@@ -177,7 +185,7 @@ function leave() {
               <span class="tag gold">{{ $t('guilds.place', { n: G.guildPlace(mine.id) }) }} · {{ $t('guilds.renown', { n: fmt(G.guildRenown(mine)) }) }}</span>
               <span class="tag">{{ $t('guilds.tier', { n: mine.tier }) }}</span>
               <span class="tag">{{ focusLabel(mine) }}</span>
-              <span class="tag">{{ $t('guilds.leader', { name: mine.leader }) }}</span>
+              <span class="tag" :class="{ gold: G.isLeader() }">{{ $t('guilds.leader', { name: G.isLeader() ? state.name : mine.leader }) }}</span>
             </div>
           </div>
         </div>
@@ -195,12 +203,16 @@ function leave() {
           <div class="panel pad">
             <h3 class="panel-title"><GameIcon name="sparkles" /> {{ $t('guilds.perk') }}</h3>
             <div v-for="l in perkNow" :key="l" class="small ok-text">{{ l }}</div>
+            <div v-if="G.isLeader()" class="small gold-text" style="margin-top:6px">{{ $t('guilds.master.leaderBoost', { x: 1.5 }) }}</div>
+            <div v-else-if="rank === RANKS.length - 2" class="small master-note"><GameIcon name="laurel-crown" :size="14" /> {{ $t('guilds.masterPerks') }}</div>
             <template v-if="perkNext.length">
               <div class="small muted" style="margin-top:10px">{{ $t('guilds.perkNext') }}</div>
               <div v-for="l in perkNext" :key="'n' + l" class="small faint">{{ l }}</div>
             </template>
           </div>
         </div>
+
+        <MasterPath :now="now" />
 
         <AffairPanel :now="now" />
 
@@ -266,7 +278,7 @@ function leave() {
 
         <div class="row" style="margin-top:20px">
           <span class="grow" />
-          <Button :label="$t('guilds.leave')" icon="pi pi-sign-out" severity="danger" outlined size="small" @click="leave" />
+          <Button v-if="!G.isLeader() && !G.canRetire()" :label="$t('guilds.leave')" icon="pi pi-sign-out" severity="danger" outlined size="small" @click="leave" />
         </div>
       </template>
 
@@ -276,6 +288,7 @@ function leave() {
         <p class="muted">{{ $t('guilds.noGuild') }}</p>
         <Button :label="$t('guilds.toBoard')" icon="pi pi-list" @click="tab = 'board'" />
       </div>
+      <MasterPath v-if="!mine && !trial" :now="now" />
     </template>
 
     <!-- ============ All the guilds, by renown ============ -->
@@ -321,7 +334,8 @@ function leave() {
               <div class="small muted label" style="margin-top:12px">{{ $t('guilds.perk') }}</div>
               <div class="small">{{ perkLines(guildPerk(r.g, RANKS.length - 1)).join(' · ') }}</div>
               <div class="row" style="margin-top:14px">
-                <Button :label="$t('guilds.apply')" icon="pi pi-send" size="small" :disabled="G.guildStatus(r.g) !== 'open'" @click="apply(r.g)" />
+                <Button v-if="G.guildStatus(r.g) === 'alumni'" :label="$t('guilds.master.rejoin')" icon="pi pi-replay" size="small" v-tooltip.top="$t('guilds.master.rejoinTip')" @click="rejoin(r.g)" />
+                <Button v-else :label="$t('guilds.apply')" icon="pi pi-send" size="small" :disabled="G.guildStatus(r.g) !== 'open'" @click="apply(r.g)" />
               </div>
             </div>
             <div>
@@ -343,6 +357,7 @@ function leave() {
 </template>
 
 <style scoped>
+.master-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--line-hi); color: var(--muted); }
 .label { margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11.5px; }
 .task { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius); background: var(--tint-1); border: 1px solid var(--line); }
 .motto { font-style: italic; }

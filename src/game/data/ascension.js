@@ -33,5 +33,9 @@ export const UPGRADES = [
   up('forgemaster', 'war',     'anvil-impact',       4, 12, 'battle_echo', { enchantChance: 0.05 }),
   up('warlord',     'war',     'crowned-skull',      3, 18, 'undying',   { meleeAcc: 0.05, rangedAcc: 0.05, magicAcc: 0.05 }),
   up('war_banner',  'war',     'swords-emblem',      1, 25, 'ironbound', { partySlots: 1 }),
+  // The crown of each branch: many ranks, so shards keep a use once the rest of the tree is full
+  up('starlit_mind', 'wisdom', 'star-swirl',        25, 40, 'quickened', { xp: 0.02, mastery: 0.02 }),
+  up('golden_age',  'fortune', 'gold-stack',        25, 40, 'bountiful', { gold: 0.03, loot: 0.01 }),
+  up('endless_war', 'war',     'sword-spin',        25, 40, 'warlord',   { meleeDmg: 0.02, rangedDmg: 0.02, magicDmg: 0.02, defense: 0.01 }),
 ]
 export const UPGRADE_MAP = Object.fromEntries(UPGRADES.map(u => [u.id, u]))

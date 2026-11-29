@@ -100,6 +100,10 @@ export const ascension = {
     const life = { ...this.lifeSummary(), end: Date.now(), shards: gained }
     const tasks = this.taskSnapshot()
     const guildTasks = this.guildSnapshot()
+    // Prestige is lost with the life, but the best reached in every skill stays as a legacy
+    const best = { ...(this.s.ascension.prestigeBest || {}) }
+    for (const [k, n] of Object.entries(this.s.prestige || {})) best[k] = Math.max(best[k] || 0, n)
+    this.s.ascension.prestigeBest = best
     const kept = {}
     for (const k of KEPT) kept[k] = JSON.parse(JSON.stringify(this.s[k] ?? null))
     const myths = this.mythicsHeld()

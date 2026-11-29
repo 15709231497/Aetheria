@@ -34,6 +34,8 @@ export const TITLES = [
   title('unfailing', { ach: 'streak_30' }),
   title('polymath', { ach: 'total_1500' }),
   title('guildmaster', { ach: 'guild_rank_5' }),
+  title('many_banners', { ach: 'guildSeals_6' }),
+  title('grand_master', { ach: 'grand_master' }),
   title('master_thief', { ach: 'royal_heist' }),
   title('botanist', { ach: 'hybrids_4' }),
   title('deep_angler', { ach: 'deep_catch' }),

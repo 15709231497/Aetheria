@@ -20,6 +20,7 @@ import { journal, journalState } from './journal.js'
 import { fighting, fightingState } from './fighting.js'
 import { guilds, guildsState } from './guilds.js'
 import { affairs } from './affairs.js'
+import { guildMaster } from './guildMaster.js'
 import { codex, codexState } from './codex.js'
 import { repairNumbers } from './saveGuard.js'
 import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.js'
@@ -222,7 +223,7 @@ let uiCacheLive = false
 const SIM_SLICE_MS = 30
 // What happened while away that the welcome-back summary tells (ui/moments.js says how)
 export const MOMENTS = new Set(['mythic', 'rare', 'achievement', 'shard', 'ending', 'chapter', 'quest', 'pet', 'petEgg', 'petLevel', 'petBond',
-  'mastery', 'masterwork', 'hybrid', 'guardian', 'guildRank', 'favour', 'elite', 'expedition', 'dungeon', 'record', 'echo', 'companionQuest',
+  'mastery', 'masterwork', 'hybrid', 'guardian', 'guildRank', 'guildLeader', 'guildSeal', 'favour', 'elite', 'expedition', 'dungeon', 'record', 'echo', 'companionQuest',
   'overrun', 'cleansed', 'weeklyKill', 'boon', 'wish', 'event', 'unlock', 'jailed', 'death'])
 const MOD_PREFIX = 'mod|'
 
@@ -616,8 +617,11 @@ export const G = {
   blessed(id) { return (this.s.blessings[id] || 0) > 0 },
   prestigeOf(skill) { return this.s.prestige[skill] || 0 },
   totalPrestige() { return Object.values(this.s.prestige).reduce((a, b) => a + b, 0) },
+  // The highest prestige ever reached in a skill, in this life or an earlier one: it stays through rebirth
+  prestigeLegacy(skill) { return Math.max(this.s.ascension?.prestigeBest?.[skill] || 0, this.prestigeOf(skill)) },
   xpMult(skill) {
     const base = 1 + this.room('library') * 0.04 + this.prestigeOf(skill) * PRESTIGE.xpPerLevel + this.totalPrestige() * PRESTIGE.globalXp
+      + this.prestigeLegacy(skill) * PRESTIGE.legacyXp
       + (this.blessed('wisdom') ? 0.1 : 0) + (this.blessed('grace') ? 0.2 : 0) + (this.s.buffs.elixir > 0 ? 0.25 : 0)
       + this.mod('xp') + this.mod('xp.' + skill)
     return base * this.diff().xp
@@ -627,7 +631,7 @@ export const G = {
     const cat = skillCat(skill)
     const tool = TOOL_FOR[skill]
     return 1 + (cat === 'gathering' ? this.room('tools') * 0.06 : 0) + (cat === 'artisan' ? this.room('workshop') * 0.06 : 0)
-      + this.level('agility') * 0.002 + this.prestigeOf(skill) * PRESTIGE.speedPerLevel
+      + this.level('agility') * 0.002 + this.prestigeOf(skill) * PRESTIGE.speedPerLevel + this.prestigeLegacy(skill) * PRESTIGE.legacySpeed
       + (this.blessed('diligence') ? 0.1 : 0) + (this.blessed('grace') ? 0.1 : 0)
       + this.mod('speed') + this.mod('speed.' + cat) + this.mod('speed.' + skill)
       + (tool ? this.toolTier(tool) * TOOL_SPEED_PER_TIER : 0)
@@ -640,7 +644,7 @@ export const G = {
     const out = [
       ['rooms', (cat === 'gathering' ? this.room('tools') * 0.06 : 0) + (cat === 'artisan' ? this.room('workshop') * 0.06 : 0)],
       ['agility', this.level('agility') * 0.002],
-      ['prestige', this.prestigeOf(skill) * PRESTIGE.speedPerLevel],
+      ['prestige', this.prestigeOf(skill) * PRESTIGE.speedPerLevel + this.prestigeLegacy(skill) * PRESTIGE.legacySpeed],
       ['blessings', (this.blessed('diligence') ? 0.1 : 0) + (this.blessed('grace') ? 0.1 : 0)],
       ['tools', tool ? this.toolTier(tool) * TOOL_SPEED_PER_TIER : 0],
     ]
@@ -810,6 +814,6 @@ export const G = {
   },
 }
 
-Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
+Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
 
 export { SKILLS, ITEMS }

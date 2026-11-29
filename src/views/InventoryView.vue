@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import Button from 'primevue/button'
+import InputNumber from 'primevue/inputnumber'
 import { useConfirm } from 'primevue/useconfirm'
 import { G, state } from '../game/engine.js'
 import { ITEMS, SLOTS, STAT_LABELS, POTION_DURATION } from '../game/data/items.js'
@@ -37,11 +38,20 @@ const comparable = computed(() => it.value && ((it.value.type === 'equip' && !it
 // Why the item cannot be equipped yet, if it cannot
 const missingReq = computed(() => Object.entries(it.value?.req || {}).filter(([sk, l]) => G.level(sk) < l))
 
-function open() {
-  const got = G.openChest(selected.value)
-  if (!got) return
-  const parts = Object.entries(got).map(([k, v]) => (k === 'gold' ? t('inventory.goldAmount', { n: fmt(v) }) : `${v}× ${ITEMS[k].name}`))
-  G.toast(it.value?.icon || 'open-treasure-chest', 'inventory.opened', { items: parts.join(', ') }, 'success')
+// One container, a chosen number of them or all at once, with a single message adding up what came out
+const SHOWN = 6
+const openQty = ref(1)
+watch(selected, () => { openQty.value = 1 })
+watch(have, q => { if (openQty.value > q) openQty.value = Math.max(1, q) })
+function open(n = 1) {
+  const res = G.openChests(selected.value, n)
+  if (!res) return
+  const sorted = Object.entries(res.got).sort(([a, x], [b, y]) => (a === 'gold' ? -1 : b === 'gold' ? 1 : y - x))
+  const parts = sorted.slice(0, SHOWN).map(([k, v]) => (k === 'gold' ? t('inventory.goldAmount', { n: fmt(v) }) : `${fmt(v)}× ${ITEMS[k].name}`))
+  if (sorted.length > SHOWN) parts.push(t('inventory.andMore', { n: sorted.length - SHOWN }))
+  const icon = it.value?.icon || 'open-treasure-chest'
+  if (res.opened > 1) G.toast(icon, 'inventory.openedMany', { n: fmt(res.opened), items: parts.join(', ') }, 'success')
+  else G.toast(icon, 'inventory.opened', { items: parts.join(', ') }, 'success')
 }
 // Equipping can push other gear off: a two-handed weapon removes the shield and the other way round
 function equip() {
@@ -131,7 +141,13 @@ const sellAtShop = () => router.push({ path: '/shop', query: { sell: selected.va
             <Button v-if="!it.elixir" :label="state.potion === selected ? $t('inventory.combatPotion') : $t('inventory.useInCombat')" :icon="state.potion === selected ? 'pi pi-check' : 'pi pi-bolt'"
               severity="secondary" outlined @click="state.potion = state.potion === selected ? null : selected" />
           </template>
-          <Button v-if="it.type === 'chest'" :label="$t('inventory.open')" icon="pi pi-box" @click="open" />
+          <Button v-if="it.type === 'chest' && have <= 1" :label="$t('inventory.open')" icon="pi pi-box" @click="open(1)" />
+          <div v-if="it.type === 'chest' && have > 1" class="open-many">
+            <InputNumber v-model="openQty" :min="1" :max="have" showButtons buttonLayout="horizontal" size="small" inputClass="open-qty"
+              :ariaLabel="$t('inventory.openHowMany')" @update:modelValue="v => (openQty = Math.min(have, Math.max(1, v || 1)))" />
+            <Button :label="$t('inventory.openN', { n: fmt(openQty) })" icon="pi pi-box" @click="open(openQty)" />
+            <Button :label="$t('inventory.openAll', { n: fmt(have) })" icon="pi pi-th-large" severity="secondary" @click="open(Infinity)" />
+          </div>
           <Button :label="G.isLocked(selected) ? $t('inventory.locked') : $t('inventory.lock')" :icon="G.isLocked(selected) ? 'pi pi-lock' : 'pi pi-lock-open'" severity="secondary" :outlined="!G.isLocked(selected)"
             v-tooltip.top="$t('inventory.lockTip')" @click="G.toggleLock(selected)" />
         </div>
@@ -150,6 +166,8 @@ const sellAtShop = () => router.push({ path: '/shop', query: { sell: selected.va
 </template>
 
 <style scoped>
+.open-many { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; }
+.open-many :deep(.open-qty) { width: 4.5rem; text-align: center; }
 .inv-layout { display: grid; grid-template-columns: 1fr 360px; gap: 18px; align-items: start; }
 .detail { position: sticky; top: calc(var(--topbar-h, 76px) + 14px); max-height: calc(100vh - var(--topbar-h, 76px) - 34px); overflow-y: auto; }
 .detail-name { font-family: var(--font-display); font-size: 20px; line-height: 1.15; }
