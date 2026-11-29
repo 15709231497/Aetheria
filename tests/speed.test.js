@@ -18,10 +18,15 @@ function mined() {
   G.stop()
   return state.stats.actions - before
 }
+// The sky and omens follow the real clock and chance: kept still, so they cannot speed up one of the two
+// runs being compared
 function hero() {
   newHero()
   setLevel('mining', 1)
   state.gold = 1e9
+  vi.spyOn(G, 'sky').mockReturnValue({ mods: {}, monster: 1 })
+  vi.spyOn(G, 'omenMods').mockReturnValue(0)
+  vi.spyOn(G, 'maybeEvent').mockReturnValue(undefined)
 }
 afterEach(() => vi.restoreAllMocks())
 
