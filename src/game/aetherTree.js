@@ -14,7 +14,7 @@
 import {
   ROOT, AETHER_NODES, SOCKETS, pointsFromShards, RESPEC_COST, FREE_RESPEC_MS,
   GEM_RARITIES, GEM_AFFIXES, GEM_POWER, GEM_AFFIX_COUNT, GEM_UNIQUES, GEMS_MAX, GEM_SALVAGE, GEM_REROLL, GEM_UPGRADE, gemsForLife, gemOdds,
-  PACTS, PACT_MAP, PACT_SHARDS, MILESTONES, MEMENTO_MAX, RECORD_BONUS, ASCENDANCIES, ASCENDANCY_MAP, ASC_POINTS_PER_TRIAL,
+  PACTS, PACT_MAP, PACT_SHARDS, MILESTONES, MEMENTO_MAX, RECORD_BONUS, ASCENDANCIES, ASCENDANCY_MAP, ASC_POINTS_PER_TRIAL, ASC_NODES, ONE_CRAFT,
 } from './data/aether.js'
 import { OLD_UPGRADE_COSTS } from './data/ascension.js'
 import { ITEMS } from './data/items.js'
@@ -63,6 +63,11 @@ export const aetherTree = {
       const g = (asc.passives || []).includes(sock) && asc.gems.find(x => x.id === gid)
       if (g) { add(g.mods); if (g.unique) add(GEM_UNIQUES[g.unique]) }
     }
+    // Master of one craft: far more experience in one skill, less in every other
+    if (flags.oneCraft && asc.craftSkill) {
+      totals.xp = (totals.xp || 0) + ONE_CRAFT.rest
+      totals['xp.' + asc.craftSkill] = (totals['xp.' + asc.craftSkill] || 0) + ONE_CRAFT.own
+    }
     const a = this.ascendancy()
     if (a) a.nodes.slice(0, this.ascNodesTaken()).forEach(([, m]) => add(m))
     for (const [id, lvl] of Object.entries(asc.pacts || {})) { const p = PACT_MAP[id]; if (p) for (const k in p.per) if (k !== 'monster') totals[k] = (totals[k] || 0) + p.per[k] * lvl }
@@ -85,6 +90,14 @@ export const aetherTree = {
   takePassive(id) {
     if (!this.canTakePassive(id)) return false
     this.s.ascension.passives.push(id)
+    this.touchAether()
+    return true
+  },
+  // The skill the master of one craft gives themselves to; free to change while rebuilding is
+  setCraftSkill(skill) {
+    const asc = this.s.ascension
+    if (!this.s.skills[skill] || (asc.craftSkill && asc.craftSkill !== skill && !this.respecFree())) return false
+    asc.craftSkill = skill
     this.touchAether()
     return true
   },
@@ -327,8 +340,8 @@ export const aetherTree = {
   ascendancyOpen() { return this.milestoneHas('ascendancy') },
   ascendancyChoices() { return ASCENDANCIES[this.s.role] || [] },
   ascendancy() { const id = this.s.ascension?.ascendancy; return id && ASCENDANCY_MAP[id] && this.ascendancyChoices().some(a => a.id === id) ? ASCENDANCY_MAP[id] : null },
-  ascPoints() { return this.ascendancyOpen() ? Math.min(6, this.trialsDone() * ASC_POINTS_PER_TRIAL) : 0 },
-  ascNodesTaken() { return Math.min(this.ascPoints(), this.s.ascension.ascNodes || 0, 6) },
+  ascPoints() { return this.ascendancyOpen() ? Math.min(ASC_NODES, this.trialsDone() * ASC_POINTS_PER_TRIAL) : 0 },
+  ascNodesTaken() { return Math.min(this.ascPoints(), this.s.ascension.ascNodes || 0, ASC_NODES) },
   // An ascendancy is chosen once, and can be changed only at the start of a life
   chooseAscendancy(id) {
     if (!this.ascendancyOpen() || !this.ascendancyChoices().some(a => a.id === id)) return false

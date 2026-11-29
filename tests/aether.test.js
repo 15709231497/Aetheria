@@ -15,7 +15,7 @@ describe('the Aether tree', () => {
     while (stack.length) for (const l of AETHER_NODES[stack.pop()].links) if (!seen.has(l)) { seen.add(l); stack.push(l) }
     expect(seen.size).toBe(Object.keys(AETHER_NODES).length)
     expect(SOCKETS.length).toBe(8)
-    expect(Object.values(AETHER_NODES).filter(n => n.kind === 'keystone').length).toBe(8)
+    expect(Object.values(AETHER_NODES).filter(n => n.kind === 'keystone').length).toBe(9)
     expect(AETHER_EDGES.length).toBeGreaterThan(Object.keys(AETHER_NODES).length - 1)
   })
 
@@ -149,5 +149,29 @@ describe('ways through the tree', () => {
     expect(G.takePath('wisdom.s4')).toBe(4)
     expect(G.hasPassive('wisdom.s3')).toBe(true)
     expect(G.pathTo('wisdom.s6')).toEqual(['wisdom.s5', 'wisdom.s6'])
+  })
+})
+
+describe('master of one craft', () => {
+  beforeEach(() => newHero())
+
+  it('gives one chosen skill far more experience and the rest less', () => {
+    state.ascension.total = 1e6
+    expect(G.takePath('wisdom.k')).toBeGreaterThan(0)
+    const base = G.xpMult('mining')
+    expect(G.setCraftSkill('mining')).toBe(true)
+    expect(G.xpMult('mining')).toBeGreaterThan(base)
+    expect(G.xpMult('cooking')).toBeLessThan(G.xpMult('mining'))
+    expect(G.ascensionMods('xp.mining')).toBeCloseTo(0.8)
+  })
+
+  it('opens all eight nodes of an ascendancy with four trials', () => {
+    state.ascension.count = 25
+    state.ascension.trials = { fasting: 1, frail: 1, arcane: 1, selfmade: 1 }
+    const [a] = G.ascendancyChoices()
+    G.chooseAscendancy(a.id)
+    for (let i = 0; i < 8; i++) expect(G.takeAscNode()).toBe(true)
+    expect(G.takeAscNode()).toBe(false)
+    expect(a.nodes.length).toBe(8)
   })
 })

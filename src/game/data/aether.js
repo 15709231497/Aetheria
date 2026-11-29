@@ -43,10 +43,13 @@ export const KEYSTONES = {
   burning_soul: { icon: 'fire-silhouette', mods: { magicDmg: 0.4, defense: -0.25 } },
   hermit: { icon: 'hooded-figure', mods: { speed: 0.2 }, flags: { noPets: true } },
   guild_heart: { icon: 'swords-emblem', mods: {}, flags: { guildDouble: true, noSeals: true } },
+  // The skill is chosen by the hero (s.ascension.craftSkill); see aetherTotals
+  one_craft: { icon: 'anvil-impact', mods: {}, flags: { oneCraft: true } },
 }
+export const ONE_CRAFT = { own: 0.8, rest: -0.2 } // +60% in the chosen skill once the rest is counted
 // Which keystone ends each region's spine, and which two hang past the end of a branch
 const SPINE_KEYSTONE = { wisdom: 'eternal_echo', time: 'sage_patience', fortune: 'greed', steel: 'iron_hand', marksman: 'glass_heart', arcane: 'burning_soul' }
-const BRANCH_KEYSTONE = { time: 'hermit', fortune: 'guild_heart' }
+const BRANCH_KEYSTONE = { time: 'hermit', fortune: 'guild_heart', wisdom: 'one_craft' }
 // Bridges on the outer ring whose middle node is a socket
 const RING_SOCKETS = ['wisdom', 'steel']
 
@@ -194,32 +197,33 @@ export const RECORD_BONUS = 0.1
 export const RECORDS = ['fastest', 'bosses', 'shards', 'weight']
 
 /* ---------------- ascendancies ---------------- */
-// Two for each role; their points come from trials completed (two each)
+// Two for each role, eight nodes each; their points come from trials completed (two each)
 export const ASC_POINTS_PER_TRIAL = 2
+export const ASC_NODES = 8
 export const ASCENDANCIES = {
   warrior: [
-    { id: 'champion', icon: 'checked-shield', color: '#e2b65a', nodes: [['bastion', { defense: 0.08 }], ['unbroken', { maxHp: 5 }], ['shieldwall', { block: 0.05 }], ['veteran', { defense: 0.06, maxHp: 3 }], ['second_wind', { heal: 0.1 }], ['the_wall', { defense: 0.1, block: 0.04 }]] },
-    { id: 'berserker', icon: 'axe-swing', color: '#e0554b', nodes: [['bloodlust', { meleeDmg: 0.1 }], ['frenzy', { atkSpeed: 0.05 }], ['savage', { critDmg: 0.15 }], ['rampage', { meleeDmg: 0.08, crit: 0.02 }], ['no_retreat', { meleeAcc: 0.1 }], ['red_fury', { meleeDmg: 0.15, atkSpeed: 0.03 }]] },
+    { id: 'champion', icon: 'checked-shield', color: '#e2b65a', nodes: [['bastion', { defense: 0.08 }], ['unbroken', { maxHp: 5 }], ['shieldwall', { block: 0.05 }], ['veteran', { defense: 0.06, maxHp: 3 }], ['second_wind', { heal: 0.1 }], ['iron_will', { maxHp: 4, block: 0.03 }], ['rally', { defense: 0.06, heal: 0.06 }], ['the_wall', { defense: 0.1, block: 0.04 }]] },
+    { id: 'berserker', icon: 'axe-swing', color: '#e0554b', nodes: [['bloodlust', { meleeDmg: 0.1 }], ['frenzy', { atkSpeed: 0.05 }], ['savage', { critDmg: 0.15 }], ['rampage', { meleeDmg: 0.08, crit: 0.02 }], ['no_retreat', { meleeAcc: 0.1 }], ['blood_price', { critDmg: 0.12, meleeDmg: 0.05 }], ['war_cry', { atkSpeed: 0.04, meleeAcc: 0.05 }], ['red_fury', { meleeDmg: 0.15, atkSpeed: 0.03 }]] },
   ],
   ranger: [
-    { id: 'pathfinder', icon: 'compass', color: '#6fcf7a', nodes: [['trailblazer', { 'speed.gathering': 0.08 }], ['forager', { 'xp.gathering': 0.1 }], ['light_step', { dodge: 0.04 }], ['wild_lore', { double: 0.03 }], ['far_roads', { offline: 3 }], ['one_with_nature', { 'speed.gathering': 0.1, 'xp.gathering': 0.08 }]] },
-    { id: 'sniper', icon: 'bullseye', color: '#3fbf7f', nodes: [['steady_aim', { rangedAcc: 0.1 }], ['piercing', { rangedDmg: 0.1 }], ['weak_spot', { crit: 0.04 }], ['spare_arrows', { ammoSave: 0.1 }], ['killshot', { critDmg: 0.2 }], ['hawk_eye', { rangedDmg: 0.15, rangedAcc: 0.08 }]] },
+    { id: 'pathfinder', icon: 'compass', color: '#6fcf7a', nodes: [['trailblazer', { 'speed.gathering': 0.08 }], ['forager', { 'xp.gathering': 0.1 }], ['light_step', { dodge: 0.04 }], ['wild_lore', { double: 0.03 }], ['far_roads', { offline: 3 }], ['hidden_trails', { double: 0.03 }], ['herbal_lore', { heal: 0.08, 'xp.gathering': 0.06 }], ['one_with_nature', { 'speed.gathering': 0.1, 'xp.gathering': 0.08 }]] },
+    { id: 'sniper', icon: 'bullseye', color: '#3fbf7f', nodes: [['steady_aim', { rangedAcc: 0.1 }], ['piercing', { rangedDmg: 0.1 }], ['weak_spot', { crit: 0.04 }], ['spare_arrows', { ammoSave: 0.1 }], ['killshot', { critDmg: 0.2 }], ['wind_reading', { rangedAcc: 0.08, crit: 0.02 }], ['quick_draw', { atkSpeed: 0.05 }], ['hawk_eye', { rangedDmg: 0.15, rangedAcc: 0.08 }]] },
   ],
   mage: [
-    { id: 'elementalist', icon: 'fire-ring', color: '#4d96ff', nodes: [['flame_heart', { magicDmg: 0.1 }], ['focus', { magicAcc: 0.1 }], ['rune_thrift', { runeSave: 0.1 }], ['storm_call', { magicDmg: 0.08, crit: 0.02 }], ['mana_shell', { defense: 0.06, maxHp: 3 }], ['cataclysm', { magicDmg: 0.15, critDmg: 0.1 }]] },
-    { id: 'chronomancer', icon: 'stopwatch', color: '#7ad7ff', nodes: [['quickening', { speed: 0.05 }], ['borrowed_hours', { offline: 3 }], ['foresight', { xp: 0.08 }], ['haste', { atkSpeed: 0.04, speed: 0.03 }], ['echo_of_years', { mastery: 0.1 }], ['time_lord', { speed: 0.08, xp: 0.06 }]] },
+    { id: 'elementalist', icon: 'fire-ring', color: '#4d96ff', nodes: [['flame_heart', { magicDmg: 0.1 }], ['focus', { magicAcc: 0.1 }], ['rune_thrift', { runeSave: 0.1 }], ['storm_call', { magicDmg: 0.08, crit: 0.02 }], ['mana_shell', { defense: 0.06, maxHp: 3 }], ['frost_bite', { magicDmg: 0.08, magicAcc: 0.04 }], ['ley_lines', { runeSave: 0.08, mastery: 0.05 }], ['cataclysm', { magicDmg: 0.15, critDmg: 0.1 }]] },
+    { id: 'chronomancer', icon: 'stopwatch', color: '#7ad7ff', nodes: [['quickening', { speed: 0.05 }], ['borrowed_hours', { offline: 3 }], ['foresight', { xp: 0.08 }], ['haste', { atkSpeed: 0.04, speed: 0.03 }], ['echo_of_years', { mastery: 0.1 }], ['stolen_seconds', { speed: 0.05 }], ['long_night', { offline: 3, xp: 0.04 }], ['time_lord', { speed: 0.08, xp: 0.06 }]] },
   ],
   artisan: [
-    { id: 'artificer', icon: 'gears', color: '#e07a5f', nodes: [['fine_work', { quality: 0.08 }], ['no_waste', { preserve: 0.05 }], ['spark', { enchantChance: 0.06 }], ['bench_speed', { 'speed.artisan': 0.08 }], ['apprentices', { 'xp.artisan': 0.1 }], ['masterwork', { quality: 0.1, enchantChance: 0.06 }]] },
-    { id: 'merchant', icon: 'scales', color: '#e2b65a', nodes: [['haggler', { gold: 0.1 }], ['stockpile', { double: 0.03 }], ['good_deals', { gold: 0.08, loot: 0.03 }], ['caravans', { offline: 2 }], ['ledger', { mastery: 0.08 }], ['trade_prince', { gold: 0.2, double: 0.03 }]] },
+    { id: 'artificer', icon: 'gears', color: '#e07a5f', nodes: [['fine_work', { quality: 0.08 }], ['no_waste', { preserve: 0.05 }], ['spark', { enchantChance: 0.06 }], ['bench_speed', { 'speed.artisan': 0.08 }], ['apprentices', { 'xp.artisan': 0.1 }], ['steady_hands', { preserve: 0.05, quality: 0.05 }], ['runed_tools', { 'speed.artisan': 0.08 }], ['masterwork', { quality: 0.1, enchantChance: 0.06 }]] },
+    { id: 'merchant', icon: 'scales', color: '#e2b65a', nodes: [['haggler', { gold: 0.1 }], ['stockpile', { double: 0.03 }], ['good_deals', { gold: 0.08, loot: 0.03 }], ['caravans', { offline: 2 }], ['ledger', { mastery: 0.08 }], ['market_eye', { gold: 0.08 }], ['bulk_orders', { double: 0.03, 'speed.artisan': 0.04 }], ['trade_prince', { gold: 0.2, double: 0.03 }]] },
   ],
   rogue: [
-    { id: 'shadow', icon: 'cloak-dagger', color: '#8a7dff', nodes: [['unseen', { dodge: 0.04 }], ['backstab', { crit: 0.04 }], ['quiet_feet', { thieving: 0.1 }], ['vital_points', { critDmg: 0.15 }], ['cool_head', { heat: 0.1 }], ['nightblade', { crit: 0.04, critDmg: 0.15, dodge: 0.03 }]] },
-    { id: 'trickster', icon: 'card-joker', color: '#c77dff', nodes: [['light_fingers', { thieving: 0.1 }], ['finders', { loot: 0.06 }], ['fence_friend', { gold: 0.1 }], ['lucky_break', { double: 0.03 }], ['slippery', { heat: 0.12 }], ['grand_heist', { loot: 0.08, gold: 0.12, thieving: 0.08 }]] },
+    { id: 'shadow', icon: 'cloak-dagger', color: '#8a7dff', nodes: [['unseen', { dodge: 0.04 }], ['backstab', { crit: 0.04 }], ['quiet_feet', { thieving: 0.1 }], ['vital_points', { critDmg: 0.15 }], ['cool_head', { heat: 0.1 }], ['smoke', { dodge: 0.05 }], ['silent_kill', { critDmg: 0.12, crit: 0.02 }], ['nightblade', { crit: 0.04, critDmg: 0.15, dodge: 0.03 }]] },
+    { id: 'trickster', icon: 'card-joker', color: '#c77dff', nodes: [['light_fingers', { thieving: 0.1 }], ['finders', { loot: 0.06 }], ['fence_friend', { gold: 0.1 }], ['lucky_break', { double: 0.03 }], ['slippery', { heat: 0.12 }], ['sleight', { thieving: 0.08 }], ['marked_cards', { loot: 0.05, heat: 0.08 }], ['grand_heist', { loot: 0.08, gold: 0.12, thieving: 0.08 }]] },
   ],
   paladin: [
-    { id: 'templar', icon: 'holy-symbol', color: '#f5e6a8', nodes: [['devotion', { blessing: 0.1 }], ['aegis', { defense: 0.08 }], ['lay_hands', { heal: 0.12 }], ['sanctuary', { block: 0.05 }], ['faith', { maxHp: 5 }], ['saint', { defense: 0.08, heal: 0.1, blessing: 0.1 }]] },
-    { id: 'crusader', icon: 'templar-shield', color: '#e0a03a', nodes: [['zeal', { meleeDmg: 0.1 }], ['conviction', { meleeAcc: 0.08 }], ['holy_wrath', { critDmg: 0.12 }], ['iron_faith', { maxHp: 4, defense: 0.04 }], ['smite', { meleeDmg: 0.08, crit: 0.02 }], ['avenger', { meleeDmg: 0.15, maxHp: 4 }]] },
+    { id: 'templar', icon: 'holy-symbol', color: '#f5e6a8', nodes: [['devotion', { blessing: 0.1 }], ['aegis', { defense: 0.08 }], ['lay_hands', { heal: 0.12 }], ['sanctuary', { block: 0.05 }], ['faith', { maxHp: 5 }], ['consecrate', { defense: 0.06, blessing: 0.08 }], ['martyr', { maxHp: 5 }], ['saint', { defense: 0.08, heal: 0.1, blessing: 0.1 }]] },
+    { id: 'crusader', icon: 'templar-shield', color: '#e0a03a', nodes: [['zeal', { meleeDmg: 0.1 }], ['conviction', { meleeAcc: 0.08 }], ['holy_wrath', { critDmg: 0.12 }], ['iron_faith', { maxHp: 4, defense: 0.04 }], ['smite', { meleeDmg: 0.08, crit: 0.02 }], ['oath', { meleeAcc: 0.06, defense: 0.04 }], ['banner_of_faith', { meleeDmg: 0.08, heal: 0.06 }], ['avenger', { meleeDmg: 0.15, maxHp: 4 }]] },
   ],
 }
 export const ASCENDANCY_MAP = Object.fromEntries(Object.values(ASCENDANCIES).flat().map(a => [a.id, a]))

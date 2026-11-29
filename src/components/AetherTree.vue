@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
+import Select from 'primevue/select'
+import { SKILLS } from '../game/data/skills.js'
 import { G, state } from '../game/engine.js'
 import { AETHER_NODES, AETHER_EDGES, REGIONS, REGION_MAP, ROOT, GEM_COLORS, GEM_UNIQUES, RESPEC_COST } from '../game/data/aether.js'
 import { modText } from '../i18n/mods.js'
@@ -61,6 +63,8 @@ const nameOf = n => {
   if (n.kind === 'socket') return t('ascension.tree.socket')
   return t(`ascension.tree.regions.${n.region || 'bridge'}`)
 }
+// The skill the master of one craft gives themselves to
+const skillOpts = Object.keys(SKILLS).map(id => ({ value: id, label: SKILLS[id].name }))
 const modsOf = m => Object.entries(m || {}).map(([k, v]) => modText(k, v))
 function take() { if (G.takePassive(picked.value)) play(node.value.kind === 'small' ? 'tick' : 'level') }
 function drop() { if (G.dropPassive(picked.value)) play('coin') }
@@ -113,6 +117,11 @@ const totals = computed(() => (asc.value.rev, Object.entries(G.aetherTotals().to
           <li v-for="(m, i) in modsOf(node.mods)" :key="i">{{ m }}</li>
         </ul>
         <p v-if="node.kind === 'keystone'" class="small warn-line">{{ $t(`ascension.tree.keystones.${node.name}.desc`) }}</p>
+        <div v-if="node.name === 'one_craft' && held.has(node.id)" class="craft">
+          <span class="small muted">{{ $t('ascension.tree.craftPick') }}</span>
+          <Select :modelValue="asc.craftSkill || null" :options="skillOpts" optionLabel="label" optionValue="value" size="small" :placeholder="$t('ascension.tree.craftNone')"
+            :disabled="!!asc.craftSkill && !G.respecFree()" @update:modelValue="v => G.setCraftSkill(v)" />
+        </div>
         <p v-if="node.kind === 'root'" class="small muted">{{ $t('ascension.tree.rootDesc') }}</p>
         <template v-if="node.kind === 'socket'">
           <p class="small muted" style="margin-top:0">{{ $t('ascension.tree.socketDesc') }}</p>
@@ -179,6 +188,7 @@ const totals = computed(() => (asc.value.rev, Object.entries(G.aetherTotals().to
 .kind { color: var(--c); text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
 .mods { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 3px; }
 .warn-line { color: var(--warn); }
+.craft { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .totals { display: flex; flex-wrap: wrap; gap: 6px; }
 .totals .tag { font-size: 12px; }
 .gem-in { padding: 10px; border-radius: 10px; border: 1px solid var(--g); background: color-mix(in srgb, var(--g) 10%, transparent); }
