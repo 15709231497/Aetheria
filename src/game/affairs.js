@@ -241,6 +241,7 @@ export const affairs = {
       s.marks += reward.marks
       this.addGold(reward.gold)
       this.addGuildRep(reward.rep)
+      this.addHallRenown(reward.rep)
       this.s.stats.affairs = (this.s.stats.affairs || 0) + 1
       this.companyAffairSettled()
       if (!a.hints) this.s.stats.affairsAlone = (this.s.stats.affairsAlone || 0) + 1

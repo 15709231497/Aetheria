@@ -7,7 +7,7 @@
    ========================================================= */
 import {
   HALL_MAX, HALL_STORE_HOURS, HALL_ROOMS, ROOM_EFFECT, hallRoomCost, lineOf, workshopItem, WORKSHOP_RATE,
-  MEMBER_MAX_LEVEL, JOB_HOURS, MEMBER_SHARE, GREAT_HAUL, memberXpFor, memberYieldMult, MEMBER_TRAITS, TRAIT_IDS, jobYield,
+  MEMBER_MAX_LEVEL, JOB_HOURS, MEMBER_SHARE, GREAT_HAUL, memberXpFor, memberYieldMult, MEMBER_TRAITS, TRAIT_IDS, jobYield, RENOWN,
 } from './data/guildHall.js'
 import { guildRoster, hashStr } from './data/guilds.js'
 
@@ -48,6 +48,7 @@ export const guildHall = {
     this.s.guilds.marks -= c.marks
     Object.entries(c.items).forEach(([k, n]) => this.removeItem(k, n))
     hall.rooms[id] = this.hallRoom(id) + 1
+    this.addHallRenown(RENOWN.roomLevel * hall.rooms[id])
     if (id === 'treasury') hall.treasuryAt = Date.now()
     if (id === 'workshop') hall.workshopAt = Date.now()
     this.log('castle', 'log.hallRoom', { room: '@hallRoom:' + id, level: hall.rooms[id] })
@@ -166,6 +167,7 @@ export const guildHall = {
     m.xp += Math.round(m.job.hours * 10 * (1 + this.hallEffect('barracks').xp) * (1 + this.memberTrait(m, 'xp')))
     while (m.lvl < MEMBER_MAX_LEVEL && m.xp >= memberXpFor(m.lvl)) { m.xp -= memberXpFor(m.lvl); m.lvl++ }
     if (m.lvl >= MEMBER_MAX_LEVEL) m.xp = 0
+    this.addHallRenown(RENOWN.jobHour * m.job.hours)
     m.job = null
     this.s.stats.hallJobs = (this.s.stats.hallJobs || 0) + 1
     return { gold: got.gold * mult, items, haul }

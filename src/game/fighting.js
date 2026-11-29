@@ -74,6 +74,11 @@ export const fighting = {
   retreat(m) {
     this.s.stats.retreats = (this.s.stats.retreats || 0) + 1
     // Pulling out of a duel for a guild's leadership counts as losing it
+    if (this.s.activity?.kind === 'guildRival') {
+      this.guildRivalFell()
+      this.stop(msg('guilds.league.rivalBeatYou', { name: m.name }))
+      return
+    }
     if (this.s.activity?.kind === 'guildDuel') {
       this.guildDuelFell()
       this.stop(msg('guilds.master.duelLost', { name: m.name }))

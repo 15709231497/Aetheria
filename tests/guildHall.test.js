@@ -98,3 +98,60 @@ describe('the guild hall', () => {
     expect(G.hallOf(id).rooms.workshop).toBe(1)
   })
 })
+
+describe("the guild's standing", () => {
+  beforeEach(() => leader())
+
+  it('lifts the guild a tier with enough renown', () => {
+    const g = G.myGuild()
+    g.tier = 1
+    const perk = Object.values(G.guildPerk(g))[0]
+    G.addHallRenown(1500)
+    expect(g.tier).toBe(2)
+    expect(Object.values(G.guildPerk(g))[0]).toBeGreaterThan(perk)
+    G.addHallRenown(1e6)
+    expect(g.tier).toBe(5)
+  })
+
+  it('earns renown from the members’ jobs and the rooms', () => {
+    build('barracks')
+    expect(G.hallRenown()).toBe(100)
+    G.recruit(G.recruitable()[0].name)
+    G.sendMember(0, 4)
+    vi.spyOn(Date, 'now').mockReturnValue(G.hall().members[0].job.end + 1)
+    G.claimJob(0)
+    expect(G.hallRenown()).toBe(120)
+  })
+
+  it('ranks the week and pays the leader’s guild by its place', () => {
+    const t0 = Date.now()
+    G.ensureLeague(t0)
+    G.addHallRenown(5000)
+    expect(G.leagueTable()[0].g.id).toBe(G.leaderOf())
+    vi.spyOn(Date, 'now').mockReturnValue(t0 + 8 * 86400e3)
+    const L = G.ensureLeague()
+    expect(L.result.place).toBe(1)
+    const marks = state.guilds.marks
+    expect(G.claimLeague().place).toBe(1)
+    expect(state.guilds.marks).toBe(marks + 150)
+    expect(G.claimLeague()).toBe(null)
+  })
+
+  it('sends rivals now and then; winning brings renown and a lapse costs some, never the seat', () => {
+    const t0 = Date.now()
+    G.ensureRival(t0)
+    expect(G.rival()).toBe(null)
+    vi.spyOn(Date, 'now').mockReturnValue(t0 + 5 * 86400e3)
+    const r = G.ensureRival()
+    expect(r.name).toBeTruthy()
+    if (!G.isForgeDuel()) expect(G.rivalMonster().name).toBe(r.name)
+    G.rivalWon()
+    expect(G.hallRenown()).toBe(400)
+    G.hall().nextRival = 1
+    G.ensureRival()
+    G.hall().rival.until = 0
+    G.ensureRival()
+    expect(G.hallRenown()).toBe(150)
+    expect(G.leaderOf()).toBeTruthy()
+  })
+})

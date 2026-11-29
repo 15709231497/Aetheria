@@ -109,3 +109,23 @@ export function jobYield(G, role) {
     default: return { gold: 40, items: { coin_pouch: 1 } }
   }
 }
+
+/* ---------------- renown, the weekly league and rivals ---------------- */
+// Renown the hall's guild earns from what the hero does as its leader; enough of it lifts the guild a tier
+export const TIER_UP = [0, 1500, 5000, 12000, 25000] // renown needed to leave each tier (1 to 4)
+export const RENOWN = { jobHour: 5, roomLevel: 100, rivalWon: 400, rivalLost: 250 }
+// The league: every week the guilds are ranked by the renown they gained; the leader's guild is paid by its place
+export const LEAGUE_REWARDS = [
+  { marks: 150, items: { gem_chest: 2, starlight_shard: 1 } },
+  { marks: 100, items: { gem_chest: 2 } },
+  { marks: 70, items: { gem_chest: 1 } },
+  { marks: 40, items: { coin_pouch: 5 } },
+  { marks: 40, items: { coin_pouch: 3 } },
+  { marks: 40, items: {} },
+]
+export const LEAGUE_REST = { marks: 20, items: {} }
+export const weekOf = (now = Date.now()) => Math.floor((now / 86400e3 + 3) / 7) // weeks start on Monday
+// Rivals: a member of the guild challenges the leader now and then; a challenge left too long counts as lost
+export const RIVAL_EVERY = [2, 4] // days between challenges
+export const RIVAL_WINDOW = 48 * 3600e3
+export const RIVAL_STRENGTH = 0.85 // a rival is a little weaker than the old leader was

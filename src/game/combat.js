@@ -127,6 +127,7 @@ export const combat = {
     if (act.kind === 'weekly') return this.weeklyMonster(act)
     if (act.kind === 'festival') return this.festivalCreature()
     if (act.kind === 'guildDuel') return this.duelLeader()
+    if (act.kind === 'guildRival') return this.rivalMonster()
     const m = MONSTERS[act.target] && this.memo('mon|' + act.target, this.scaleMonster, MONSTERS[act.target])
     return m && act.elite ? this.eliteMonster(m, act.elite) : m
   },
@@ -149,6 +150,7 @@ export const combat = {
     }
     if (kind === 'omen' && !(this.canHunt() && this.activeOmen().hunt === target)) return this.toast('crystal-ball', 'omens.gone', {}, 'warn')
     if (kind === 'festival' && !this.canFightWraith()) return this.toast('ice-spell-cast', 'festival.closed', {}, 'warn')
+    if (kind === 'guildRival' && !this.rival()) return this.toast('crossed-swords', 'guilds.league.noRival', {}, 'warn')
     if (kind === 'guildDuel' && !this.duelOpen()) return this.toast('crossed-swords', 'guilds.master.duelClosed', {}, 'warn')
     if (kind === 'weekly' && !this.canWeekly()) return this.toast('crowned-skull', this.weeklyUnlocked() ? 'weekly.alreadySlain' : 'weekly.locked', {}, 'warn')
     if (kind === 'dungeon') {
@@ -254,6 +256,7 @@ export const combat = {
     const act = this.s.activity
     if (act.kind === 'weekly') return this.weeklyKilled(m)
     if (act.kind === 'guildDuel') return this.guildDuelKilled(m)
+    if (act.kind === 'guildRival') return this.guildRivalKilled(m)
     const st = this.s
     st.stats.kills++
     st.killsBy[m.id] = (st.killsBy[m.id] || 0) + 1
@@ -361,8 +364,14 @@ export const combat = {
     this.companyFell(act)
     this.s.hp = this.maxHp()
     // Falling to the weekly boss only ends the attempt
-    const lost = ['weekly', 'festival', 'guildDuel'].includes(act.kind) ? 0 : Math.floor(this.s.gold * this.diff().death)
+    const lost = ['weekly', 'festival', 'guildDuel', 'guildRival'].includes(act.kind) ? 0 : Math.floor(this.s.gold * this.diff().death)
     if (lost > 0) this.s.gold -= lost
+    if (act.kind === 'guildRival') {
+      this.guildRivalFell()
+      this.stop(msg('guilds.league.rivalBeatYou', { name: m.name }))
+      this.emit('death', m)
+      return
+    }
     if (act.kind === 'guildDuel') {
       this.guildDuelFell()
       this.stop(msg('guilds.master.duelLost', { name: m.name }))

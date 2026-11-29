@@ -44,7 +44,7 @@ export const guilds = {
 
   /* ================= the table ================= */
   // Renown grows on its own every day; what the hero does for a guild adds to it
-  guildRenown(g) { return renownOn(g, today(), this.s.guilds.founded) + this.guildRep(g.id) * 2 },
+  guildRenown(g) { return renownOn(g, today(), this.s.guilds.founded) + this.guildRep(g.id) * 2 + this.hallRenown(g.id) * 2 },
   guildTable() {
     return this.guildList().map(g => ({ g, renown: this.guildRenown(g) }))
       .sort((a, b) => b.renown - a.renown).map((r, i) => ({ ...r, place: i + 1 }))
@@ -223,6 +223,7 @@ export const guilds = {
     this.addGold(c.reward.gold)
     this.s.stats.contracts = (this.s.stats.contracts || 0) + 1
     this.addGuildRep(c.reward.rep)
+    this.addHallRenown(c.reward.rep)
     return c.reward
   },
   swapContract(i) {
@@ -249,6 +250,7 @@ export const guilds = {
     const s = this.s.guilds
     if (!s) return 0
     return (s.member ? s.contracts.filter(c => !c.claimed && this.taskMet(c)).length : 0) + (this.trialReady() ? 1 : 0) + (this.affairReady() ? 1 : 0) + this.hallReady()
+      + (this.isLeader() && s.league?.result && !s.league.result.claimed ? 1 : 0) + (this.rival() ? 1 : 0)
   },
 
   // Skill XP starts over on ascension: keep how far the tasks had come
