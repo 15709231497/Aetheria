@@ -1,36 +1,63 @@
 /*
-  The Aether tree: the passive tree of rebirth (see aetherTree.js).
-  Six regions around a centre, each with a spine, three side branches and bridges to its neighbours.
-  - small nodes: a little of the region's stats, the paths between the big ones
-  - notables: named, a big step
-  - keystones: change the rules, a great strength for a price (`flags` read by the engine)
-  - sockets: hold an Aether gem
-  Points come from all the shards ever earned, so the tree keeps growing however long the game goes on,
-  and is never full: what to take always matters.
-  Positions are in tree units (one step of a spine); the screen scales them.
+  The rebirth tree (see aetherTree.js): four branches of upgrades bought with Aether shards.
+  - Each branch climbs four tiers; a tier opens once enough shards are spent in that branch.
+  - At the top, an oath: one of two keystones, a great strength for a price.
+  - A socket for an Aether gem opens on the last tier, and a crown with no top keeps shards useful forever.
+  An upgrade's rank r costs `cost * r`; a crown's rank r costs CROWN_COST + CROWN_STEP * (r - 1).
 */
-
-export const ROOT = 'root'
-
-// Stats of a region: its spine alternates the first two; the branches have one each
-export const REGIONS = [
-  { id: 'wisdom', icon: 'open-book', color: '#b38cff', spine: [['xp', 0.02], ['mastery', 0.03]], a: ['xp.gathering', 0.03], b: ['xp.artisan', 0.03], c: ['startSkills', 2] },
-  { id: 'time', icon: 'hourglass', color: '#7ad7ff', spine: [['speed', 0.015], ['offline', 0.5]], a: ['speed.gathering', 0.025], b: ['speed.artisan', 0.025], c: ['farmSpeed', 0.04] },
-  { id: 'fortune', icon: 'two-coins', color: '#e2b65a', spine: [['gold', 0.03], ['loot', 0.015]], a: ['double', 0.01], b: ['petChance', 0.05], c: ['startGold', 2500] },
-  { id: 'steel', icon: 'crossed-swords', color: '#e0554b', spine: [['meleeDmg', 0.03], ['meleeAcc', 0.02]], a: ['defense', 0.02], b: ['maxHp', 1], c: ['critDmg', 0.04] },
-  { id: 'marksman', icon: 'bow-arrow', color: '#6fcf7a', spine: [['rangedDmg', 0.03], ['rangedAcc', 0.02]], a: ['dodge', 0.01], b: ['ammoSave', 0.02], c: ['crit', 0.01] },
-  { id: 'arcane', icon: 'wizard-staff', color: '#4d96ff', spine: [['magicDmg', 0.03], ['magicAcc', 0.02]], a: ['runeSave', 0.02], b: ['heal', 0.03], c: ['enchantChance', 0.02] },
+export const BRANCHES = [
+  { id: 'wisdom', icon: 'open-book', color: '#b38cff' },
+  { id: 'fortune', icon: 'two-coins', color: '#e2b65a' },
+  { id: 'war', icon: 'crossed-swords', color: '#e0554b' },
+  { id: 'time', icon: 'hourglass', color: '#7ad7ff' },
 ]
-export const REGION_MAP = Object.fromEntries(REGIONS.map(r => [r.id, r]))
+export const BRANCH_MAP = Object.fromEntries(BRANCHES.map(b => [b.id, b]))
+// Shards spent in a branch to open each tier (and the oath, socket and crown after the last)
+export const TIER_GATE = [0, 20, 60, 150]
+export const OATH_GATE = 300
+export const SOCKET_GATE = 150
+export const CROWN_COST = 40
+export const CROWN_STEP = 10
 
-// The notables of each region: [spine 4, spine 8, branch a, branch b, branch c]
-const NOTABLES = {
-  wisdom: [['scholar', 'open-book', { xp: 0.06, mastery: 0.06 }], ['sage_mind', 'brain', { xp: 0.1 }], ['field_notes', 'notebook', { 'xp.gathering': 0.1, 'speed.gathering': 0.03 }], ['masters_eye', 'eye-target', { 'xp.artisan': 0.1, mastery: 0.08 }], ['ancestral', 'family-tree', { startSkills: 8 }]],
-  time: [['swift_hands', 'hand', { speed: 0.04, atkSpeed: 0.02 }], ['timeless', 'hourglass', { speed: 0.06, offline: 2 }], ['tireless', 'mining', { 'speed.gathering': 0.08 }], ['assembly', 'gears', { 'speed.artisan': 0.08, preserve: 0.03 }], ['green_thumb', 'sprout', { farmSpeed: 0.1, farmYield: 1 }]],
-  fortune: [['coin_sense', 'two-coins', { gold: 0.1 }], ['treasure_hunter', 'open-treasure-chest', { loot: 0.06, gold: 0.06 }], ['twice_blessed', 'clover', { double: 0.03 }], ['beast_whisper', 'paw-print', { petChance: 0.2 }], ['old_money', 'gold-stack', { startGold: 15000 }]],
-  steel: [['war_band', 'swords-emblem', { meleeDmg: 0.06, meleeAcc: 0.04, partySlots: 1 }], ['juggernaut', 'armor-vest', { meleeDmg: 0.1, defense: 0.05 }], ['bulwark', 'checked-shield', { defense: 0.06, block: 0.03 }], ['iron_skin', 'glass-heart', { maxHp: 4 }], ['executioner', 'battle-axe', { critDmg: 0.12, crit: 0.02 }]],
-  marksman: [['deadeye', 'eye-target', { rangedAcc: 0.08, rangedDmg: 0.04 }], ['volley', 'arrow-cluster', { rangedDmg: 0.1, atkSpeed: 0.03 }], ['evasion', 'wingfoot', { dodge: 0.03 }], ['quiver', 'quiver', { ammoSave: 0.08 }], ['sharpshooter', 'bullseye', { crit: 0.03, critDmg: 0.06 }]],
-  arcane: [['spellweaver', 'spell-book', { magicDmg: 0.08, magicAcc: 0.04 }], ['archmage', 'wizard-staff', { magicDmg: 0.1, magicAcc: 0.05 }], ['rune_saver', 'rune-stone', { runeSave: 0.08 }], ['mending', 'healing', { heal: 0.1, maxHp: 2 }], ['enchanter', 'magic-swirl', { enchantChance: 0.08 }]],
+const up = (id, branch, tier, icon, max, cost, mods) => ({ id, branch, tier, icon, max, cost, mods })
+export const UPGRADES = [
+  up('echoes', 'wisdom', 0, 'open-book', 5, 5, { xp: 0.03 }),
+  up('memory', 'wisdom', 0, 'brain', 5, 6, { mastery: 0.05 }),
+  up('gatherer_lore', 'wisdom', 1, 'notebook', 4, 10, { 'xp.gathering': 0.05 }),
+  up('artisan_lore', 'wisdom', 1, 'gears', 4, 10, { 'xp.artisan': 0.05 }),
+  up('ancestry', 'wisdom', 2, 'family-tree', 4, 15, { startSkills: 5 }),
+  up('scholar', 'wisdom', 2, 'spell-book', 3, 20, { xp: 0.05, mastery: 0.05 }),
+  up('sage', 'wisdom', 3, 'star-swirl', 3, 35, { xp: 0.08 }),
+  up('gilded', 'fortune', 0, 'two-coins', 5, 5, { gold: 0.08 }),
+  up('keen_eye', 'fortune', 0, 'eye-target', 5, 6, { loot: 0.03 }),
+  up('inheritance', 'fortune', 1, 'locked-chest', 4, 6, { startGold: 2500 }),
+  up('beast_bond', 'fortune', 1, 'paw-print', 4, 12, { petChance: 0.2 }),
+  up('bountiful', 'fortune', 2, 'sickle', 3, 15, { double: 0.02 }),
+  up('treasure', 'fortune', 2, 'open-treasure-chest', 3, 20, { loot: 0.04, gold: 0.06 }),
+  up('midas_touch', 'fortune', 3, 'gold-stack', 3, 35, { gold: 0.15 }),
+  up('battle_echo', 'war', 0, 'crossed-swords', 5, 6, { meleeDmg: 0.04, rangedDmg: 0.04, magicDmg: 0.04 }),
+  up('ironbound', 'war', 0, 'checked-shield', 5, 6, { defense: 0.04 }),
+  up('undying', 'war', 1, 'glass-heart', 4, 10, { maxHp: 3 }),
+  up('keen_strikes', 'war', 1, 'bullseye', 4, 10, { crit: 0.01, critDmg: 0.04 }),
+  up('forgemaster', 'war', 2, 'anvil-impact', 4, 12, { enchantChance: 0.05 }),
+  up('warlord', 'war', 2, 'crowned-skull', 3, 18, { meleeAcc: 0.04, rangedAcc: 0.04, magicAcc: 0.04 }),
+  up('war_banner', 'war', 3, 'swords-emblem', 1, 25, { partySlots: 1 }),
+  up('champion_blood', 'war', 3, 'battle-axe', 3, 35, { meleeDmg: 0.06, rangedDmg: 0.06, magicDmg: 0.06, defense: 0.03 }),
+  up('quickened', 'time', 0, 'hourglass', 5, 8, { speed: 0.02 }),
+  up('dreams', 'time', 0, 'night-sleep', 4, 6, { offline: 1 }),
+  up('tireless', 'time', 1, 'mining', 4, 10, { 'speed.gathering': 0.04 }),
+  up('assembly', 'time', 1, 'gears', 4, 10, { 'speed.artisan': 0.04 }),
+  up('green_thumb', 'time', 2, 'sprout', 3, 12, { farmSpeed: 0.08, farmYield: 1 }),
+  up('swift', 'time', 2, 'wingfoot', 3, 18, { atkSpeed: 0.02 }),
+  up('timeless', 'time', 3, 'stopwatch', 3, 35, { speed: 0.05, offline: 2 }),
+]
+export const UPGRADE_MAP = Object.fromEntries(UPGRADES.map(u => [u.id, u]))
+// The crown of each branch: no top, a little dearer each rank
+export const CROWNS = {
+  wisdom: { id: 'starlit_mind', icon: 'star-swirl', mods: { xp: 0.02, mastery: 0.02 } },
+  fortune: { id: 'golden_age', icon: 'gold-stack', mods: { gold: 0.03, loot: 0.01 } },
+  war: { id: 'endless_war', icon: 'sword-spin', mods: { meleeDmg: 0.02, rangedDmg: 0.02, magicDmg: 0.02, defense: 0.01 } },
+  time: { id: 'eternal_hour', icon: 'sands-of-time', mods: { speed: 0.01, offline: 0.5 } },
 }
 
 // Keystones: a rule-changing strength with a price. `flags` are read where they apply
@@ -40,94 +67,21 @@ export const KEYSTONES = {
   greed: { icon: 'gold-stack', mods: { gold: 0.5, xp: -0.2 } },
   iron_hand: { icon: 'mailed-fist', mods: { meleeDmg: 0.4, rangedDmg: -0.5, magicDmg: -0.5 } },
   glass_heart: { icon: 'glass-heart', mods: { meleeDmg: 0.35, rangedDmg: 0.35, magicDmg: 0.35 }, flags: { halfHp: true } },
-  burning_soul: { icon: 'fire-silhouette', mods: { magicDmg: 0.4, defense: -0.25 } },
   hermit: { icon: 'hooded-figure', mods: { speed: 0.2 }, flags: { noPets: true } },
   guild_heart: { icon: 'swords-emblem', mods: {}, flags: { guildDouble: true, noSeals: true } },
   // The skill is chosen by the hero (s.ascension.craftSkill); see aetherTotals
   one_craft: { icon: 'anvil-impact', mods: {}, flags: { oneCraft: true } },
 }
 export const ONE_CRAFT = { own: 0.8, rest: -0.2 } // +60% in the chosen skill once the rest is counted
-// Which keystone ends each region's spine, and which two hang past the end of a branch
-const SPINE_KEYSTONE = { wisdom: 'eternal_echo', time: 'sage_patience', fortune: 'greed', steel: 'iron_hand', marksman: 'glass_heart', arcane: 'burning_soul' }
-const BRANCH_KEYSTONE = { time: 'hermit', fortune: 'guild_heart', wisdom: 'one_craft' }
-// Bridges on the outer ring whose middle node is a socket
-const RING_SOCKETS = ['wisdom', 'steel']
-
-/* ---------------- building the tree ---------------- */
-const NODES = {}
-const EDGES = []
-const at = (r, deg) => { const a = (deg * Math.PI) / 180; return { x: +(r * Math.cos(a)).toFixed(3), y: +(r * Math.sin(a)).toFixed(3) } }
-function node(id, kind, pos, data) { NODES[id] = { id, kind, ...pos, ...data, links: [] } }
-function link(a, b) { EDGES.push([a, b]); NODES[a].links.push(b); NODES[b].links.push(a) }
-const mods = (pair, k = 1) => ({ [pair[0]]: +(pair[1] * k).toFixed(4) })
-
-node(ROOT, 'root', { x: 0, y: 0 }, { region: null, mods: {} })
-REGIONS.forEach((R, i) => {
-  const deg = -90 + i * 60
-  const N = NOTABLES[R.id]
-  const notable = (id, n, pos) => node(id, 'notable', pos, { region: R.id, name: n[0], icon: n[1], mods: n[2] })
-  // The spine, from the centre outwards: notables at 4 and 8, a keystone at its end
-  let prev = ROOT
-  for (let s = 1; s <= 10; s++) {
-    const id = `${R.id}.s${s}`
-    if (s === 4) notable(id, N[0], at(s, deg))
-    else if (s === 8) notable(id, N[1], at(s, deg))
-    else if (s === 10) node(id, 'keystone', at(s + 0.4, deg), { region: R.id, name: SPINE_KEYSTONE[R.id], ...KEYSTONES[SPINE_KEYSTONE[R.id]] })
-    else node(id, 'small', at(s, deg), { region: R.id, mods: mods(R.spine[s % 2]) })
-    link(prev, id)
-    prev = id
-  }
-  // Branch a, from spine 2, leaning one way
-  const branch = (key, from, r0, side, last, extra) => {
-    let p = `${R.id}.s${from}`
-    for (let j = 1; j <= 4; j++) {
-      const id = `${R.id}.${key}${j}`
-      const pos = at(r0 + j, deg + side * (8 + j * 1.2))
-      if (j === 4) last(id, pos)
-      else if (key === 'b' && j === 3) notable(id, N[3], pos)
-      else node(id, 'small', pos, { region: R.id, mods: mods(R[key]) })
-      link(p, id)
-      p = id
-    }
-    if (extra) extra(p)
-  }
-  branch('a', 2, 2, 1, (id, pos) => notable(id, N[2], pos))
-  branch('b', 4, 4, -1, (id, pos) => node(id, 'socket', pos, { region: R.id, mods: {} }))
-  branch('c', 7, 7, 1, (id, pos) => notable(id, N[4], pos), BRANCH_KEYSTONE[R.id] && (p => {
-    const k = BRANCH_KEYSTONE[R.id], id = `${R.id}.k`
-    node(id, 'keystone', at(12.3, deg + 14), { region: R.id, name: k, ...KEYSTONES[k] })
-    link(p, id)
-  }))
-})
-// Bridges between neighbours: on the inner ring at spine 5 and the outer ring at spine 9
-REGIONS.forEach((R, i) => {
-  const S = REGIONS[(i + 1) % REGIONS.length]
-  const deg = -90 + i * 60
-  for (const s of [5, 9]) {
-    let p = `${R.id}.s${s}`
-    for (let k = 1; k <= 3; k++) {
-      const id = `br${s}.${R.id}.${k}`
-      const pos = at(s, deg + 15 * k)
-      if (s === 9 && k === 2 && RING_SOCKETS.includes(R.id)) node(id, 'socket', pos, { region: null, mods: {} })
-      else node(id, 'small', pos, { region: null, mods: { ...mods(R.spine[0], 0.6), ...mods(S.spine[0], 0.6) } })
-      link(p, id)
-      p = id
-    }
-    link(p, `${S.id}.s${s}`)
-  }
-})
-Object.values(NODES).forEach(n => Object.freeze(n.mods))
-
-export const AETHER_NODES = NODES
-export const AETHER_EDGES = EDGES
-export const AETHER_SIZE = Object.keys(NODES).length
-export const SOCKETS = Object.values(NODES).filter(n => n.kind === 'socket').map(n => n.id)
-
-/* ---------------- points ---------------- */
-// Points from every shard ever earned: grows forever, a little slower each time
-export const pointsFromShards = total => Math.floor(Math.sqrt(Math.max(0, total)) * 0.9)
-export const RESPEC_COST = 5 // shards for each node taken back during a life
+// The two oaths at the top of each branch: one of them can be sworn
+export const OATHS = {
+  wisdom: ['eternal_echo', 'one_craft'],
+  fortune: ['greed', 'guild_heart'],
+  war: ['glass_heart', 'iron_hand'],
+  time: ['hermit', 'sage_patience'],
+}
 export const FREE_RESPEC_MS = 30 * 60e3 // the start of every life is free to rebuild in
+export const RESPEC_KEEP = 0.9 // what a rebuild later in a life gives back
 
 /* ---------------- Aether gems ---------------- */
 export const GEM_RARITIES = ['common', 'rare', 'epic', 'legendary']
@@ -177,14 +131,14 @@ export const PACT_SHARDS = 0.1 // per point of weight
 export const MILESTONES = [
   { lives: 1, mementos: 1 },
   { lives: 2, gems: true },
-  { lives: 3, points: 2 },
+  { lives: 3, shards: 0.05 },
   { lives: 5, pacts: true },
   { lives: 8, mementos: 1 },
   { lives: 10, keepGold: 0.1 },
   { lives: 15, gatherStart: 20 },
   { lives: 20, mementos: 1 },
   { lives: 25, ascendancy: true },
-  { lives: 35, points: 3 },
+  { lives: 35, shards: 0.05 },
   { lives: 50, mementos: 1, title: 'eternal' },
   { lives: 75, shards: 0.1 },
   { lives: 100, tint: true },

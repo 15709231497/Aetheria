@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
 import { G, state } from '../game/engine.js'
-import { GEM_COLORS, GEM_UNIQUES, GEM_REROLL, GEM_UPGRADE, GEM_SALVAGE, GEMS_MAX, GEM_RARITIES, AETHER_NODES } from '../game/data/aether.js'
+import { GEM_COLORS, GEM_UNIQUES, GEM_REROLL, GEM_UPGRADE, GEM_SALVAGE, GEMS_MAX, GEM_RARITIES } from '../game/data/aether.js'
 import { modText } from '../i18n/mods.js'
 import { play } from '../game/sound.js'
 import GameIcon from './GameIcon.vue'
@@ -16,7 +16,7 @@ const gems = computed(() => (asc.value.rev, [...asc.value.gems].sort((a, b) => o
 const picked = ref(null)
 const gem = computed(() => (asc.value.rev, picked.value && G.gemById(picked.value)))
 const lines = g => [...Object.entries(g.mods).map(([k, v]) => modText(k, v)), ...(g.unique ? [`${t(`ascension.gems.uniques.${g.unique}`)}: ${Object.entries(GEM_UNIQUES[g.unique]).map(([k, v]) => modText(k, v)).join(', ')}`] : [])]
-const where = g => { const s = G.socketOf(g.id); return s ? t(`ascension.tree.regions.${AETHER_NODES[s].region || 'bridge'}`) : null }
+const where = g => { const s = G.socketOf(g.id); return s ? t(`ascension.tree.branches.${s}.name`) : null }
 function reroll() { if (G.rerollGem(gem.value.id)) play('rare') }
 function upgrade() { if (G.upgradeGem(gem.value.id)) play('level') }
 function salvage() { const n = G.salvageGem(gem.value.id); if (n) { play('coin'); G.toast('crystal-growth', 'ascension.gems.salvaged', { n }, 'success'); picked.value = null } }

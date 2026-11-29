@@ -147,25 +147,25 @@ describe('ascension', () => {
     expect(state.achievements.total_50).toBe(1)
   })
 
-  it('the Aether tree grows from the centre and gives its nodes back', () => {
-    state.ascension.total = 400
-    expect(G.passivePoints()).toBe(18)
-    expect(G.takePassive('wisdom.s2')).toBe(false) // not next to anything held yet
-    expect(G.takePassive('wisdom.s1')).toBe(true)
-    expect(G.takePassive('wisdom.s2')).toBe(true)
-    expect(G.ascensionMods('xp')).toBeCloseTo(0.02)
-    expect(G.canDropPassive('wisdom.s1')).toBe(false) // wisdom.s2 hangs from it
-    expect(G.dropPassive('wisdom.s2')).toBe(true)
-    expect(G.resetPassives()).toBe(true)
-    expect(G.passivesUsed()).toBe(0)
+  it('climbs a branch tier by tier and gives the shards back', () => {
+    state.ascension.shards = 1000
+    expect(G.buyUpgrade('ancestry')).toBe(false) // its tier needs 60 shards spent in Wisdom
+    for (let i = 0; i < 5; i++) G.buyUpgrade('echoes')
+    expect(G.branchSpent('wisdom')).toBe(75)
+    expect(G.buyUpgrade('ancestry')).toBe(true)
+    expect(G.ascensionMods('xp')).toBeCloseTo(0.15)
+    const spent = 1000 - state.ascension.shards
+    state.ascension.freeRespec = true
+    expect(G.resetTree()).toBe(spent)
+    expect(state.ascension.shards).toBe(1000)
   })
 
   it('applies head-start nodes on the next life', () => {
-    state.ascension.passives = ['root', 'wisdom.s1', 'wisdom.s2', 'wisdom.c1', 'wisdom.c2', 'wisdom.c3', 'fortune.s1', 'fortune.s2', 'fortune.c1']
+    state.ascension.upgrades = { echoes: 1, ancestry: 2, gilded: 1, inheritance: 1 }
     state.ascension.rev++
     for (const sk of Object.keys(state.skills)) setLevel(sk, 40)
     G.ascend()
-    expect(G.level('mining')).toBe(6)
+    expect(G.level('mining')).toBe(10)
     expect(G.level('attack')).toBe(1)
     expect(state.gold).toBeGreaterThanOrEqual(2500)
   })

@@ -13,7 +13,7 @@ import ItemTile from './ItemTile.vue'
 const { t } = useI18n()
 const asc = computed(() => state.ascension)
 const what = m => [
-  m.mementos && t('ascension.miles.mementos'), m.gems && t('ascension.miles.gems'), m.points && t('ascension.miles.points', { n: m.points }),
+  m.mementos && t('ascension.miles.mementos'), m.gems && t('ascension.miles.gems'),
   m.pacts && t('ascension.miles.pacts'), m.keepGold && t('ascension.miles.keepGold', { n: Math.round(m.keepGold * 100) }),
   m.gatherStart && t('ascension.miles.gatherStart', { n: m.gatherStart }), m.ascendancy && t('ascension.miles.ascendancy'),
   m.title && t('ascension.miles.eternalTitle'), m.shards && t('ascension.miles.shards', { n: Math.round(m.shards * 100) }), m.tint && t('ascension.miles.tint'),

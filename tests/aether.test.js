@@ -1,25 +1,28 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { G, state, newHero, setLevel } from './helpers.js'
-import { AETHER_NODES, AETHER_EDGES, SOCKETS, ROOT, PACT_MAP, GEM_AFFIX_COUNT } from '../src/game/data/aether.js'
+import { BRANCHES, UPGRADES, OATHS, KEYSTONES, PACT_MAP, GEM_AFFIX_COUNT, OATH_GATE } from '../src/game/data/aether.js'
 import { TRIALS } from '../src/game/data/trials.js'
 
 // Lives lived so far, for the milestones
 const lives = n => { state.ascension.count = n; state.ascension.rev++ }
 const rng = (seq => () => { seq = (seq * 9301 + 49297) % 233280; return seq / 233280 })(7)
 
-describe('the Aether tree', () => {
+// Spends enough in a branch to open everything in it
+const openBranch = b => { state.ascension.crowns = { ...state.ascension.crowns, [b]: 10 }; state.ascension.rev++ }
+
+describe('the rebirth tree', () => {
   beforeEach(() => newHero())
 
-  it('is one connected tree with its sockets and keystones', () => {
-    const seen = new Set([ROOT]), stack = [ROOT]
-    while (stack.length) for (const l of AETHER_NODES[stack.pop()].links) if (!seen.has(l)) { seen.add(l); stack.push(l) }
-    expect(seen.size).toBe(Object.keys(AETHER_NODES).length)
-    expect(SOCKETS.length).toBe(8)
-    expect(Object.values(AETHER_NODES).filter(n => n.kind === 'keystone').length).toBe(9)
-    expect(AETHER_EDGES.length).toBeGreaterThan(Object.keys(AETHER_NODES).length - 1)
+  it('has four branches of four tiers, two oaths each', () => {
+    expect(BRANCHES.length).toBe(4)
+    for (const b of BRANCHES) {
+      expect(new Set(UPGRADES.filter(u => u.branch === b.id).map(u => u.tier))).toEqual(new Set([0, 1, 2, 3]))
+      expect(OATHS[b.id].every(k => KEYSTONES[k])).toBe(true)
+    }
   })
 
   it('gives back every shard a save spent on the old upgrades', () => {
+    delete state.ascension.treeV
     state.ascension.upgrades = { echoes: 2, gilded: 1 }
     state.ascension.shards = 3
     G.ensureAetherTree()
@@ -28,13 +31,25 @@ describe('the Aether tree', () => {
     expect(G.respecFree()).toBe(true)
   })
 
-  it('lets keystones change the rules', () => {
-    state.ascension.total = 1e6
+  it('opens the oath at the top, and the oath changes the rules', () => {
+    expect(G.swearOath('war', 'glass_heart')).toBe(false)
+    openBranch('war')
+    expect(G.branchSpent('war')).toBeGreaterThanOrEqual(OATH_GATE)
     const hp = G.maxHp()
-    const path = ['marksman.s1', 'marksman.s2', 'marksman.s3', 'marksman.s4', 'marksman.s5', 'marksman.s6', 'marksman.s7', 'marksman.s8', 'marksman.s9', 'marksman.s10']
-    path.forEach(id => expect(G.takePassive(id)).toBe(true))
+    expect(G.swearOath('war', 'glass_heart')).toBe(true)
     expect(G.maxHp()).toBe(Math.max(1, Math.floor(hp * 0.5)))
-    expect(G.ascensionMods('meleeDmg')).toBeCloseTo(0.35)
+    expect(G.ascensionMods('meleeDmg')).toBeGreaterThan(0.35)
+    state.ascension.freeRespec = false
+    state.stats.playTime = 1e6
+    expect(G.swearOath('war', 'iron_hand')).toBe(false) // changing waits for a free rebuild
+  })
+
+  it('raises a crown with no top, a little dearer each rank', () => {
+    openBranch('time')
+    state.ascension.shards = 1000
+    const cost = G.crownCost('time')
+    expect(G.buyCrown('time')).toBe(true)
+    expect(G.crownCost('time')).toBe(cost + 10)
   })
 })
 
@@ -48,11 +63,10 @@ describe('gems', () => {
     expect(found.length).toBe(2)
     const g = found[0]
     expect(Object.keys(g.mods).length).toBe(GEM_AFFIX_COUNT[g.rarity])
-    expect(G.socketGem('wisdom.b4', g.id)).toBe(false)
-    state.ascension.total = 1e6
-    for (const id of ['wisdom.s1', 'wisdom.s2', 'wisdom.s3', 'wisdom.s4', 'wisdom.b1', 'wisdom.b2', 'wisdom.b3', 'wisdom.b4']) G.takePassive(id)
+    expect(G.socketGem('wisdom', g.id)).toBe(false)
+    openBranch('wisdom')
     const before = G.ascensionMods(Object.keys(g.mods)[0])
-    expect(G.socketGem('wisdom.b4', g.id)).toBe(true)
+    expect(G.socketGem('wisdom', g.id)).toBe(true)
     expect(G.ascensionMods(Object.keys(g.mods)[0])).toBeGreaterThan(before)
   })
 
@@ -139,25 +153,12 @@ describe('trials and ascendancies', () => {
   })
 })
 
-describe('ways through the tree', () => {
-  beforeEach(() => newHero())
-
-  it('finds the shortest way to a far node and takes it at once', () => {
-    state.ascension.total = 100 // 9 points
-    expect(G.pathTo('wisdom.s4')).toEqual(['wisdom.s1', 'wisdom.s2', 'wisdom.s3', 'wisdom.s4'])
-    expect(G.takePath('wisdom.s10')).toBe(0) // too far for 9 points
-    expect(G.takePath('wisdom.s4')).toBe(4)
-    expect(G.hasPassive('wisdom.s3')).toBe(true)
-    expect(G.pathTo('wisdom.s6')).toEqual(['wisdom.s5', 'wisdom.s6'])
-  })
-})
-
 describe('master of one craft', () => {
   beforeEach(() => newHero())
 
   it('gives one chosen skill far more experience and the rest less', () => {
-    state.ascension.total = 1e6
-    expect(G.takePath('wisdom.k')).toBeGreaterThan(0)
+    openBranch('wisdom')
+    expect(G.swearOath('wisdom', 'one_craft')).toBe(true)
     const base = G.xpMult('mining')
     expect(G.setCraftSkill('mining')).toBe(true)
     expect(G.xpMult('mining')).toBeGreaterThan(base)

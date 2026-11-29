@@ -1,8 +1,8 @@
 /* =========================================================
    THE AETHER TREE — what rebirth builds up for good.
-   - The passive tree (data/aether.js): points from every shard ever earned, nodes taken next to
-     nodes already held, keystones that change the rules, sockets for gems. Free to rebuild at the
-     start of a life, a few shards a node later on.
+   - The tree (data/aether.js): four branches of upgrades bought with shards, tier by tier, an oath
+     at the top of each (one keystone of two), a gem socket and a crown with no top. Free to rebuild
+     at the start of a life; later on a rebuild gives back most of what was spent.
    - Aether gems: found at every rebirth, socketed in the tree, reforged with shards.
    - Pacts: hardships chosen for the next life, each adding weight and shards.
    - Milestones: what a number of lives opens up (mementos, gems, pacts, ascendancies…).
@@ -12,7 +12,7 @@
    Mixed into G (engine.js); `this` is the engine.
    ========================================================= */
 import {
-  ROOT, AETHER_NODES, SOCKETS, pointsFromShards, RESPEC_COST, FREE_RESPEC_MS,
+  BRANCHES, UPGRADES, UPGRADE_MAP, TIER_GATE, OATH_GATE, SOCKET_GATE, CROWNS, CROWN_COST, CROWN_STEP, KEYSTONES, OATHS, FREE_RESPEC_MS, RESPEC_KEEP,
   GEM_RARITIES, GEM_AFFIXES, GEM_POWER, GEM_AFFIX_COUNT, GEM_UNIQUES, GEMS_MAX, GEM_SALVAGE, GEM_REROLL, GEM_UPGRADE, gemsForLife, gemOdds,
   PACTS, PACT_MAP, PACT_SHARDS, MILESTONES, MEMENTO_MAX, RECORD_BONUS, ASCENDANCIES, ASCENDANCY_MAP, ASC_POINTS_PER_TRIAL, ASC_NODES, ONE_CRAFT,
 } from './data/aether.js'
@@ -25,25 +25,27 @@ const GATHERING = ['mining', 'woodcutting', 'fishing', 'farming', 'thieving']
 const round = v => Math.round(v * 10000) / 10000
 let cache = { asc: null, rev: -1, totals: null, flags: null }
 
-export const aetherState = () => ({ passives: [ROOT], gems: [], sockets: {}, gemSeq: 0, pacts: {}, pactsNext: {}, mementos: [], ascendancy: null, ascNodes: 0, records: {}, peak: 0, rev: 0 })
+// treeV: 2 once the save uses this tree (older saves had other upgrades under the same names)
+export const aetherState = () => ({ treeV: 2, upgrades: {}, crowns: {}, oaths: {}, gems: [], sockets: {}, gemSeq: 0, pacts: {}, pactsNext: {}, mementos: [], ascendancy: null, ascNodes: 0, records: {}, peak: 0, rev: 0 })
 
 export const aetherTree = {
   aether() { return this.s.ascension },
   touchAether() { this.aether().rev = (this.aether().rev || 0) + 1 },
-  // Saves from before the tree: every shard spent on the old upgrades comes back, and the tree is free to build
+  // Saves from before this tree: every shard spent on the old upgrades comes back, and the tree is free to build
   ensureAetherTree() {
     const asc = this.s.ascension
-    const fresh = aetherState()
-    for (const k in fresh) if (asc[k] === undefined) asc[k] = fresh[k]
-    if (!asc.passives.includes(ROOT)) asc.passives.unshift(ROOT)
-    asc.passives = asc.passives.filter(id => AETHER_NODES[id])
-    if (asc.upgrades && Object.keys(asc.upgrades).length) {
+    if (asc.treeV !== 2) {
       let refund = 0
-      for (const [id, rank] of Object.entries(asc.upgrades)) { const u = OLD_UPGRADE_COSTS[id]; if (u) for (let r = 1; r <= Math.min(rank, u[0]); r++) refund += u[1] * r }
+      for (const [id, rank] of Object.entries(asc.upgrades || {})) { const u = OLD_UPGRADE_COSTS[id]; if (u) for (let r = 1; r <= Math.min(rank, u[0]); r++) refund += u[1] * r }
       asc.shards += refund
       asc.upgrades = {}
+      asc.sockets = {}
       asc.freeRespec = true
+      delete asc.passives
+      asc.treeV = 2
     }
+    const fresh = aetherState()
+    for (const k in fresh) if (asc[k] === undefined) asc[k] = fresh[k]
     this.touchAether()
   },
 
@@ -52,15 +54,16 @@ export const aetherTree = {
     const asc = this.s.ascension
     if (cache.asc === asc && cache.rev === asc.rev) return cache
     const totals = {}, flags = {}
-    const add = m => { for (const k in m) totals[k] = (totals[k] || 0) + m[k] }
-    for (const id of asc.passives || []) {
-      const n = AETHER_NODES[id]
-      if (!n) continue
-      add(n.mods)
-      if (n.flags) Object.assign(flags, n.flags)
+    const add = (m, k = 1) => { for (const key in m) totals[key] = (totals[key] || 0) + m[key] * k }
+    for (const [id, rank] of Object.entries(asc.upgrades || {})) { const u = UPGRADE_MAP[id]; if (u && rank > 0) add(u.mods, Math.min(rank, u.max)) }
+    for (const b of BRANCHES) {
+      const crown = asc.crowns?.[b.id] || 0
+      if (crown) add(CROWNS[b.id].mods, crown)
+      const oath = asc.oaths?.[b.id]
+      if (oath && KEYSTONES[oath]) { add(KEYSTONES[oath].mods); Object.assign(flags, KEYSTONES[oath].flags || {}) }
     }
-    for (const [sock, gid] of Object.entries(asc.sockets || {})) {
-      const g = (asc.passives || []).includes(sock) && asc.gems.find(x => x.id === gid)
+    for (const [branch, gid] of Object.entries(asc.sockets || {})) {
+      const g = this.socketOpen(branch) && asc.gems.find(x => x.id === gid)
       if (g) { add(g.mods); if (g.unique) add(GEM_UNIQUES[g.unique]) }
     }
     // Master of one craft: far more experience in one skill, less in every other
@@ -78,21 +81,51 @@ export const aetherTree = {
   aetherFlag(id) { return !!this.aetherTotals().flags[id] },
   noPets() { return this.aetherFlag('noPets') || this.underTrial('lonely') },
 
-  /* ---------------- the passive tree ---------------- */
-  passivePoints() { return pointsFromShards(this.s.ascension.total) + this.milestoneSum('points') },
-  passivesUsed() { return this.s.ascension.passives.length - 1 },
-  passivesFree() { return this.passivePoints() - this.passivesUsed() },
-  hasPassive(id) { return this.s.ascension.passives.includes(id) },
-  canTakePassive(id) {
-    const n = AETHER_NODES[id]
-    return !!n && !this.hasPassive(id) && this.passivesFree() > 0 && n.links.some(l => this.hasPassive(l))
+  /* ---------------- the tree ---------------- */
+  upgradeRank(id) { return this.s.ascension.upgrades?.[id] || 0 },
+  upgradeCost(u) { return u.cost * (this.upgradeRank(u.id) + 1) },
+  // Shards spent in a branch, upgrades and crown together: it opens the tiers above
+  branchSpent(branch) {
+    let v = 0
+    for (const u of UPGRADES) if (u.branch === branch) for (let r = 1; r <= this.upgradeRank(u.id); r++) v += u.cost * r
+    for (let r = 1; r <= (this.s.ascension.crowns?.[branch] || 0); r++) v += CROWN_COST + CROWN_STEP * (r - 1)
+    return v
   },
-  takePassive(id) {
-    if (!this.canTakePassive(id)) return false
-    this.s.ascension.passives.push(id)
+  treeSpent() { return BRANCHES.reduce((v, b) => v + this.branchSpent(b.id), 0) },
+  tierOpen(branch, tier) { return this.branchSpent(branch) >= TIER_GATE[tier] },
+  canBuyUpgrade(u) { return !!u && this.upgradeRank(u.id) < u.max && this.tierOpen(u.branch, u.tier) && this.s.ascension.shards >= this.upgradeCost(u) },
+  buyUpgrade(id) {
+    const u = UPGRADE_MAP[id]
+    if (!this.canBuyUpgrade(u)) return false
+    this.s.ascension.shards -= this.upgradeCost(u)
+    this.s.ascension.upgrades[id] = this.upgradeRank(id) + 1
     this.touchAether()
     return true
   },
+  // The crown: open with the oath, no top, a little dearer each rank
+  crownRank(branch) { return this.s.ascension.crowns?.[branch] || 0 },
+  crownCost(branch) { return CROWN_COST + CROWN_STEP * this.crownRank(branch) },
+  crownOpen(branch) { return this.branchSpent(branch) >= OATH_GATE },
+  buyCrown(branch) {
+    const asc = this.s.ascension
+    if (!CROWNS[branch] || !this.crownOpen(branch) || asc.shards < this.crownCost(branch)) return false
+    asc.shards -= this.crownCost(branch)
+    asc.crowns = { ...asc.crowns, [branch]: this.crownRank(branch) + 1 }
+    this.touchAether()
+    return true
+  },
+  // The oath at the top of a branch: one of two keystones; changing it waits for a free rebuild
+  oathOf(branch) { return this.s.ascension.oaths?.[branch] || null },
+  oathOpen(branch) { return this.branchSpent(branch) >= OATH_GATE },
+  swearOath(branch, id) {
+    const asc = this.s.ascension
+    if (!OATHS[branch]?.includes(id) || !this.oathOpen(branch)) return false
+    if (this.oathOf(branch) && this.oathOf(branch) !== id && !this.respecFree()) return false
+    asc.oaths = { ...asc.oaths, [branch]: id }
+    this.touchAether()
+    return true
+  },
+  socketOpen(branch) { return this.branchSpent(branch) >= SOCKET_GATE },
   // The skill the master of one craft gives themselves to; free to change while rebuilding is
   setCraftSkill(skill) {
     const asc = this.s.ascension
@@ -101,64 +134,22 @@ export const aetherTree = {
     this.touchAether()
     return true
   },
-  // The shortest way from what the hero holds to a node: the nodes still to take, in order (empty if held)
-  pathTo(id) {
-    if (!AETHER_NODES[id] || this.hasPassive(id)) return []
-    const held = new Set(this.s.ascension.passives)
-    const from = new Map(), queue = [...held]
-    held.forEach(h => from.set(h, null))
-    while (queue.length) {
-      const cur = queue.shift()
-      if (cur === id) break
-      for (const l of AETHER_NODES[cur].links) if (!from.has(l)) { from.set(l, cur); queue.push(l) }
-    }
-    const path = []
-    for (let n = id; n && !held.has(n); n = from.get(n)) path.unshift(n)
-    return path
-  },
-  // Takes the whole way to a node at once, when there are points enough
-  takePath(id) {
-    const path = this.pathTo(id)
-    if (!path.length || path.length > this.passivesFree()) return 0
-    path.forEach(n => this.s.ascension.passives.push(n))
-    this.touchAether()
-    return path.length
-  },
-  // Rebuilding is free at the start of a life (and once after the tree came in), a few shards a node otherwise
+  // Rebuilding is free at the start of a life (and once after the tree came in); later it gives back most
   respecFree() {
     const asc = this.s.ascension
     if (asc.freeRespec) return true
     const start = asc.lifeAt?.play ?? 0
-    return (this.s.stats.playTime || 0) * 1000 - start * 1000 < FREE_RESPEC_MS
+    return ((this.s.stats.playTime || 0) - start) * 1000 < FREE_RESPEC_MS
   },
-  respecCost(n = 1) { return this.respecFree() ? 0 : RESPEC_COST * n },
-  // A node can be given back only if every other node still reaches the centre
-  canDropPassive(id) {
-    if (id === ROOT || !this.hasPassive(id) || this.s.ascension.shards < this.respecCost()) return false
-    const held = new Set(this.s.ascension.passives)
-    held.delete(id)
-    const seen = new Set([ROOT]), stack = [ROOT]
-    while (stack.length) for (const l of AETHER_NODES[stack.pop()].links) if (held.has(l) && !seen.has(l)) { seen.add(l); stack.push(l) }
-    return seen.size === held.size
-  },
-  dropPassive(id) {
-    if (!this.canDropPassive(id)) return false
+  respecRefund() { const spent = this.treeSpent(); return this.respecFree() ? spent : Math.floor(spent * RESPEC_KEEP) },
+  resetTree() {
     const asc = this.s.ascension
-    asc.shards -= this.respecCost()
-    asc.passives = asc.passives.filter(x => x !== id)
-    delete asc.sockets[id]
+    if (!this.treeSpent() && !Object.keys(asc.oaths || {}).length) return 0
+    const back = this.respecRefund()
+    asc.shards += back
+    Object.assign(asc, { upgrades: {}, crowns: {}, oaths: {}, sockets: {}, freeRespec: false })
     this.touchAether()
-    return true
-  },
-  resetPassives() {
-    const asc = this.s.ascension, cost = this.respecCost(this.passivesUsed())
-    if (!this.passivesUsed() || asc.shards < cost) return false
-    asc.shards -= cost
-    asc.passives = [ROOT]
-    asc.sockets = {}
-    asc.freeRespec = false
-    this.touchAether()
-    return true
+    return back
   },
 
   /* ---------------- gems ---------------- */
@@ -198,11 +189,11 @@ export const aetherTree = {
     return found
   },
   gemById(id) { return this.s.ascension.gems.find(g => g.id === id) || null },
-  gemIn(socket) { return this.gemById(this.s.ascension.sockets[socket]) },
+  gemIn(branch) { return this.socketOpen(branch) ? this.gemById(this.s.ascension.sockets[branch]) : null },
   socketOf(gemId) { return Object.keys(this.s.ascension.sockets).find(k => this.s.ascension.sockets[k] === gemId) || null },
   socketGem(socket, gemId) {
     const asc = this.s.ascension
-    if (!SOCKETS.includes(socket) || !this.hasPassive(socket) || !this.gemById(gemId)) return false
+    if (!BRANCHES.some(b => b.id === socket) || !this.socketOpen(socket) || !this.gemById(gemId)) return false
     const was = this.socketOf(gemId)
     if (was) delete asc.sockets[was]
     asc.sockets[socket] = gemId

@@ -29,7 +29,7 @@ const confirm = useConfirm()
 const asc = computed(() => state.ascension)
 const preview = computed(() => G.shardsForAscension())
 // The screen's tabs; the tree first for anyone who has points to spend
-const tab = ref(G.passivesFree() > 0 && state.ascension.count > 0 ? 'tree' : 'rebirth')
+const tab = ref('rebirth')
 const tabs = computed(() => ['rebirth', 'tree', 'gems', 'paths', 'lives'].map(v => ({ value: v, label: t(`ascension.tabs.${v}`) })))
 // What multiplies the shards of this life, shown when it is more than nothing
 const mults = computed(() => Object.entries(G.shardMultipliers()).filter(([, v]) => v !== 1))
@@ -58,9 +58,9 @@ function abandon() {
 }
 function resetTree() {
   confirm.require({
-    header: t('ascension.resetTitle'), message: G.respecFree() ? t('ascension.resetFree') : t('ascension.resetMessage', { n: G.respecCost(G.passivesUsed()) }), icon: 'pi pi-refresh',
+    header: t('ascension.resetTitle'), message: G.respecFree() ? t('ascension.resetFree') : t('ascension.resetMessage', { n: G.respecRefund() }), icon: 'pi pi-refresh',
     acceptLabel: t('ascension.resetConfirm'), rejectLabel: t('common.cancel'), rejectProps: { severity: 'secondary', outlined: true },
-    accept: () => { if (G.resetPassives()) G.toast('ankh', 'ascension.refunded', {}, 'success') },
+    accept: () => { const n = G.resetTree(); if (n) G.toast('ankh', 'ascension.refunded', { n }, 'success') },
   })
 }
 function breakPacts() {
@@ -238,7 +238,7 @@ function ascend() {
     <template v-else-if="tab === 'tree'">
       <div class="row" style="margin-bottom:12px">
         <p class="small muted grow" style="margin:0">{{ $t('ascension.tree.intro') }}</p>
-        <Button :label="$t('ascension.resetTree')" icon="pi pi-refresh" size="small" severity="secondary" outlined :disabled="!G.passivesUsed()" @click="resetTree" />
+        <Button :label="$t('ascension.resetTree')" icon="pi pi-refresh" size="small" severity="secondary" outlined :disabled="!G.treeSpent()" @click="resetTree" />
       </div>
       <AetherTree />
     </template>
