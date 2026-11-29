@@ -21,6 +21,7 @@ import { fighting, fightingState } from './fighting.js'
 import { guilds, guildsState } from './guilds.js'
 import { affairs } from './affairs.js'
 import { guildMaster } from './guildMaster.js'
+import { guildHall } from './guildHall.js'
 import { codex, codexState } from './codex.js'
 import { repairNumbers } from './saveGuard.js'
 import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.js'
@@ -814,6 +815,6 @@ export const G = {
   },
 }
 
-Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
+Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
 
 export { SKILLS, ITEMS }

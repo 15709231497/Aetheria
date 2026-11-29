@@ -309,7 +309,7 @@ export const CONTRACT_SIZES_LIST = [10, 18, 30] // minutes of play: quick, norma
 
 export function contractReward(G, g, size) {
   const f = size / 15
-  const pay = G.s?.guilds?.leader === g.id ? LEADER_PAY : 1
+  const pay = (G.s?.guilds?.leader === g.id ? LEADER_PAY : 1) * (1 + (G.hallContractPay?.(g.id) || 0))
   return {
     marks: Math.round((3 + g.tier * 2) * f * pay),
     rep: Math.round((15 + g.tier * 4) * f),

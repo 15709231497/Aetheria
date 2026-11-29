@@ -19,6 +19,7 @@ import HelpTip from '../components/HelpTip.vue'
 import GuildPuzzle from '../components/GuildPuzzle.vue'
 import AffairPanel from '../components/AffairPanel.vue'
 import MasterPath from '../components/MasterPath.vue'
+import GuildHall from '../components/GuildHall.vue'
 
 const { t } = useI18n()
 const confirm = useConfirm()
@@ -36,7 +37,8 @@ onUnmounted(() => clearInterval(timer))
 const tab = ref(mine.value || trial.value ? 'hall' : 'board')
 // Contracts live in the hall
 watch(wantedFocus, key => { if (key === 'contracts' && mine.value) tab.value = 'hall' })
-const tabs = computed(() => ['hall', 'board'].map(v => ({ value: v, label: t(`guilds.tabs.${v}`) })))
+// The guild hall shows as a tab of its own while the hero leads their guild
+const tabs = computed(() => (G.isLeader() ? ['hall', 'seat', 'board'] : ['hall', 'board']).map(v => ({ value: v, label: t(`guilds.tabs.${v}`) })))
 
 /* ---------- names and labels ---------- */
 const crest = g => EMBLEMS[g.emblem]
@@ -139,6 +141,9 @@ function leave() {
     </div>
 
     <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs" />
+
+    <!-- ============ The guild hall ============ -->
+    <GuildHall v-if="tab === 'seat' && G.isLeader()" :now="now" />
 
     <!-- ============ My guild ============ -->
     <template v-if="tab === 'hall'">
@@ -292,7 +297,7 @@ function leave() {
     </template>
 
     <!-- ============ All the guilds, by renown ============ -->
-    <template v-else>
+    <template v-else-if="tab === 'board'">
       <div class="row wrap" style="margin-bottom:14px">
         <div class="section-title grow" style="margin:0">{{ $t('guilds.table') }} <HelpTip k="screens.guilds" /></div>
         <SelectButton v-model="filter" :options="filters" optionLabel="label" optionValue="value" :allowEmpty="false" size="small" />

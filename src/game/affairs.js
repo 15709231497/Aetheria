@@ -96,7 +96,7 @@ export const affairs = {
   affairWait() { const a = this.affair(); return a ? Math.max(0, a.waitUntil - Date.now()) : 0 },
   affairRewardNow() {
     const a = this.affair(), g = a && this.guildById(a.guild)
-    return a && g ? affairReward(this, g, a.level, a.hints) : null
+    return a && g ? this.archiveReward(affairReward(this, g, a.level, a.hints)) : null
   },
 
   /* ---------- where an enigma is: a guild affair, or the entry trial of a guild ---------- */
@@ -140,7 +140,13 @@ export const affairs = {
   },
 
   /* ---------- hints: a guild mate helps, for marks and a smaller reward ---------- */
-  hintCost() { const a = this.affair(); return a ? HINT_COST * (a.hints + 1) : 0 },
+  // The hall's archive pays for the first hint
+  hintCost() { const a = this.affair(); return a ? (a.hints === 0 && this.hallArchive().freeHint ? 0 : HINT_COST * (a.hints + 1)) : 0 },
+  // The hall's archive adds to what an affair pays
+  archiveReward(r) {
+    const f = 1 + this.hallArchive().reward
+    return f === 1 ? r : { marks: Math.round(r.marks * f), rep: r.rep, gold: Math.round(r.gold * f) }
+  },
   canHint() {
     const a = this.affair()
     return !!a && a.status === 'active' && this.s.guilds.marks >= this.hintCost() && this.affairHintAvailable()
@@ -230,7 +236,7 @@ export const affairs = {
   },
   closeAffair(solved) {
     const s = this.s.guilds, a = s.affair, g = this.guildById(a.guild)
-    const reward = solved && g ? affairReward(this, g, a.level, a.hints) : null
+    const reward = solved && g ? this.archiveReward(affairReward(this, g, a.level, a.hints)) : null
     if (reward) {
       s.marks += reward.marks
       this.addGold(reward.gold)
@@ -242,7 +248,7 @@ export const affairs = {
     } else this.log('cross-mark', 'log.affairLost', { affair: '@affair:' + a.kind })
     this.emit('affairClosed', { kind: a.kind, solved, reward })
     s.affair = null
-    s.affairAt = Date.now() + AFFAIR_PERIOD
+    s.affairAt = Date.now() + AFFAIR_PERIOD * (1 - this.hallArchive().sooner)
     return solved ? 'solved' : 'lost'
   },
   /* ---------- the entry trial ---------- */

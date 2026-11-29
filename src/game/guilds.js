@@ -200,7 +200,9 @@ export const guilds = {
       const rng = seeded(g.seed + period * 7919)
       // A big festival brings festival contracts into the mix
       const asks = this.activeFestival() ? [...asksOf(g), 'fest', 'fest', 'fest'] : asksOf(g)
-      const fresh = CONTRACT_SIZES_LIST.slice(0, CONTRACT_SLOTS - kept.length).map(size => this.makeContract(g, asks, size, rng))
+      // The hall's contracts room adds places beyond the usual three
+      const slots = CONTRACT_SLOTS + this.hallContractSlots(g.id)
+      const fresh = Array.from({ length: Math.max(0, slots - kept.length) }, (_, i) => CONTRACT_SIZES_LIST[i % CONTRACT_SIZES_LIST.length]).map(size => this.makeContract(g, asks, size, rng))
       s.contracts = [...kept, ...fresh]
       s.period = period
     }
@@ -246,7 +248,7 @@ export const guilds = {
   guildsReady() {
     const s = this.s.guilds
     if (!s) return 0
-    return (s.member ? s.contracts.filter(c => !c.claimed && this.taskMet(c)).length : 0) + (this.trialReady() ? 1 : 0) + (this.affairReady() ? 1 : 0)
+    return (s.member ? s.contracts.filter(c => !c.claimed && this.taskMet(c)).length : 0) + (this.trialReady() ? 1 : 0) + (this.affairReady() ? 1 : 0) + this.hallReady()
   },
 
   // Skill XP starts over on ascension: keep how far the tasks had come

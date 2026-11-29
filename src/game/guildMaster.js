@@ -45,7 +45,7 @@ export const guildMaster = {
   guildMods(key) {
     const g = this.s.guilds?.member && this.myGuild()
     const own = g ? (this.guildPerk(g)[key] || 0) * (this.isLeader(g.id) ? LEADER_PERK : 1) : 0
-    return own + this.sealMods(key)
+    return own + this.sealMods(key) + this.hallMods(key)
   },
   sealMods(key) {
     const seals = this.s.guilds?.seals
