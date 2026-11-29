@@ -6,8 +6,9 @@
 import { RACES } from './data/races.js'
 import { SKILLS, XP_TABLE } from './data/skills.js'
 import { BOSSES } from './data/combat.js'
-import { UPGRADES, UPGRADE_MAP, ASCEND_MIN_TOTAL } from './data/ascension.js'
-import { TRIALS, TRIAL_MAP, TRIAL_SHARDS } from './data/trials.js'
+import { ASCEND_MIN_TOTAL } from './data/ascension.js'
+import { TRIALS, TRIAL_MAP } from './data/trials.js'
+import { aetherState } from './aetherTree.js'
 
 // Skills that an "Ancestry" head start raises; combat skills are earned again in battle
 const START_SKILLS = ['mining', 'woodcutting', 'fishing', 'farming', 'thieving', 'smithing', 'cooking', 'firemaking', 'fletching', 'crafting', 'herblore', 'runecrafting', 'agility', 'prayer']
@@ -22,40 +23,10 @@ export const ascensionState = () => ({
   // trial: the rule this life is lived under · trials: how many times each was completed
   // lives: a summary of every life finished · lifeAt: when this life began (time and play time)
   // races: how many lives were completed as each race (their legacy)
-  ascension: { shards: 0, total: 0, count: 0, upgrades: {}, trial: null, trials: {}, lives: [], lifeAt: null, races: {} },
+  ascension: { shards: 0, total: 0, count: 0, upgrades: {}, trial: null, trials: {}, lives: [], lifeAt: null, races: {}, ...aetherState() },
 })
 
 export const ascension = {
-  upgradeRank(id) { return this.s.ascension?.upgrades[id] || 0 },
-  ascensionMods(key) {
-    let v = 0
-    const ups = this.s.ascension?.upgrades
-    if (!ups) return 0
-    for (const id in ups) { const u = UPGRADE_MAP[id]; if (u?.mods[key]) v += u.mods[key] * ups[id] }
-    return v
-  },
-  upgradeCost(u) { return u.cost * (this.upgradeRank(u.id) + 1) },
-  upgradeUnlocked(u) { return !u.req || this.upgradeRank(u.req) > 0 },
-  canBuyUpgrade(u) {
-    return this.upgradeRank(u.id) < u.max && this.upgradeUnlocked(u) && this.s.ascension.shards >= this.upgradeCost(u)
-  },
-  buyUpgrade(id) {
-    const u = UPGRADE_MAP[id]
-    if (!u || !this.canBuyUpgrade(u)) return false
-    this.s.ascension.shards -= this.upgradeCost(u)
-    this.s.ascension.upgrades[id] = this.upgradeRank(id) + 1
-    return true
-  },
-  // Refund every shard spent so the tree can be planned again
-  resetUpgrades() {
-    const asc = this.s.ascension
-    let refund = 0
-    for (const u of UPGRADES) for (let r = 1; r <= this.upgradeRank(u.id); r++) refund += u.cost * r
-    asc.upgrades = {}
-    asc.shards += refund
-    return refund
-  },
-
   /* ---------------- trials ---------------- */
   trial() { return this.s.ascension?.trial || null },
   underTrial(id) { return this.trial() === id },
@@ -85,12 +56,16 @@ export const ascension = {
     }
   },
   // Shards grow with total level, hero level, quest points and bosses defeated this life
-  shardsForAscension() {
+  baseShards() {
     if (!this.canAscend()) return 0
     const bosses = BOSSES.filter(b => (this.s.killsBy[b.id] || 0) > 0).length
-    const base = Math.floor(Math.pow(this.totalLevel() / 100, 1.6) + this.heroLevel() / 4 + this.questPoints() / 4 + bosses * 2)
-    // Living a whole life under a trial pays more
-    return this.trial() ? Math.floor(base * TRIAL_SHARDS) : base
+    return Math.floor(Math.pow(this.totalLevel() / 100, 1.6) + this.heroLevel() / 4 + this.questPoints() / 4 + bosses * 2)
+  },
+  // ...times a trial, the pacts, records beaten, milestones and keystones (see aetherTree.js)
+  shardsForAscension() {
+    const base = this.baseShards()
+    if (!base) return 0
+    return Math.floor(Object.values(this.shardMultipliers()).reduce((v, m) => v * m, base))
   },
   // next: the trial to live the new life under, or none · race: the race to be born as (the same by default)
   ascend(next = null, race = null) {
@@ -98,6 +73,8 @@ export const ascension = {
     const gained = this.shardsForAscension()
     const completed = this.trial()
     const life = { ...this.lifeSummary(), end: Date.now(), shards: gained }
+    const weight = this.pactWeight()
+    const carry = this.carryOver()
     const tasks = this.taskSnapshot()
     const guildTasks = this.guildSnapshot()
     // Prestige is lost with the life, but the best reached in every skill stays as a legacy
@@ -125,16 +102,20 @@ export const ascension = {
     asc.lifeAt = { t: life.end, play: this.s.stats.playTime || 0 }
     this.setupCharacter()
     this.returnMythics(myths)
-    const lvl = Math.floor(this.ascensionMods('startSkills'))
+    asc.freeRespec = false
+    const gems = this.bringOver(carry, gained, weight)
+    life.gems = gems.map(g => g.rarity)
+    const lvl = Math.min(99, Math.floor(this.ascensionMods('startSkills')))
     if (lvl > 1) START_SKILLS.forEach(sk => { this.s.skills[sk].xp = Math.max(this.s.skills[sk].xp, XP_TABLE[lvl]) })
     this.s.gold += Math.floor(this.ascensionMods('startGold'))
     // A life of magic only starts with magic chosen
     if (asc.trial === 'arcane') this.setStyleType('magic')
+    if (asc.trial === 'steel') this.setStyleType('melee')
     this.s.hp = this.maxHp()
     this.restoreTasks(tasks)
     this.restoreGuildTasks(guildTasks)
     this.log('ankh', 'log.ascend', { n: asc.count, shards: gained })
-    this.emit('ascend', { count: asc.count, shards: gained, completed })
+    this.emit('ascend', { count: asc.count, shards: gained, completed, gems })
     this.save()
     return gained
   },

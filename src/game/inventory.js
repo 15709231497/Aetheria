@@ -58,7 +58,7 @@ export const inventory = {
   buy(id, n, price) {
     const cost = n * price
     // A self-made life buys nothing from the shop
-    if (this.underTrial('selfmade')) { this.toast('anvil-impact', 'trials.shopClosed', {}, 'warn'); return false }
+    if (this.shopClosed()) { this.toast('anvil-impact', 'trials.shopClosed', {}, 'warn'); return false }
     if (n <= 0 || this.s.gold < cost) return false
     this.s.gold -= cost
     this.addItem(id, n)
@@ -164,7 +164,9 @@ export const inventory = {
   maxHp() {
     const hp = Math.max(1, Math.round((this.level('hitpoints') + Math.floor(this.mod('maxHp'))) * this.raceHpMult()))
     // A frail life has half the health
-    return this.underTrial('frail') ? Math.max(1, Math.floor(hp * FRAIL_HP)) : hp
+    // A frail life, and the glass heart, halve the health
+    const half = (this.underTrial('frail') ? FRAIL_HP : 1) * (this.aetherFlag('halfHp') ? 0.5 : 1)
+    return half < 1 ? Math.max(1, Math.floor(hp * half)) : hp
   },
   heal(n) { this.s.hp = Math.min(this.maxHp(), this.s.hp + n) },
   foodHeal(id) { return Math.floor(ITEMS[id].heal * this.healMult()) },

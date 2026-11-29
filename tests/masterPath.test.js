@@ -3,7 +3,6 @@ import { G, state, newHero } from './helpers.js'
 import { PRESTIGE } from '../src/game/data/progression.js'
 import { RANKS, SEAL_SHARE, SEAL_CAP, LEADER_PERK, REJOIN_REP, guildPerk, contractReward } from '../src/game/data/guilds.js'
 import { XP_TABLE } from '../src/game/data/skills.js'
-import { UPGRADE_MAP } from '../src/game/data/ascension.js'
 
 const MASTER = RANKS.length - 1
 // The hero as a master of a guild that takes their role
@@ -43,9 +42,6 @@ describe('prestige that lasts', () => {
     expect(G.speedFactor('mining')).toBeGreaterThan(G.speedFactor('woodcutting'))
   })
 
-  it('gives shards a lasting use once the rest of the tree is full', () => {
-    for (const id of ['starlit_mind', 'golden_age', 'endless_war']) expect(UPGRADE_MAP[id].max).toBe(25)
-  })
 })
 
 describe("the master's path", () => {

@@ -95,7 +95,10 @@ export const combat = {
   // Returns a { key, params } message if the current style cannot attack, or null
   attackBlocker() {
     const type = this.styleType()
+    if (this.underTrial('pacifist')) return msg('trials.noFighting')
     if (this.underTrial('arcane') && type !== 'magic') return msg('trials.onlyMagic')
+    if (this.underTrial('steel') && type !== 'melee') return msg('trials.onlyMelee')
+    if (this.underTrial('hunter') && type !== 'ranged') return msg('trials.onlyRanged')
     if (type === 'ranged') {
       const w = this.s.equipment.weapon
       if (!w || ITEMS[w].style !== 'ranged') return msg('msg.needBow')
@@ -360,6 +363,8 @@ export const combat = {
   die(m) {
     const act = this.s.activity
     this.s.stats.deaths++
+    // A deathless life ends its trial at the first fall
+    if (this.underTrial('deathless')) { this.giveUpTrial(); this.log('skull-crossed-bones', 'log.deathlessFailed', {}) ; this.toast('skull-crossed-bones', 'trials.deathlessFailed', {}, 'warn') }
     if (act.kind !== 'weekly') this.loseStreak()
     this.companyFell(act)
     this.s.hp = this.maxHp()

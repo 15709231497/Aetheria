@@ -3,25 +3,45 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
+import SelectButton from 'primevue/selectbutton'
+import Select from 'primevue/select'
 import { useConfirm } from 'primevue/useconfirm'
 import { G, state } from '../game/engine.js'
-import { BRANCHES, UPGRADES, UPGRADE_MAP, ASCEND_MIN_TOTAL } from '../game/data/ascension.js'
+import { ASCEND_MIN_TOTAL } from '../game/data/ascension.js'
+import { PACTS, PACT_SHARDS, RECORD_BONUS, RECORDS, MEMENTO_MAX } from '../game/data/aether.js'
+import { ITEMS } from '../game/data/items.js'
 import { TRIALS, TRIAL_MAP, TRIAL_SHARDS } from '../game/data/trials.js'
 import { RACES, LEGACY_XP } from '../game/data/races.js'
-import { fmt, fmtDec } from '../game/format.js'
+import { fmt, fmtDec, fmtTime } from '../game/format.js'
 import { modText } from '../i18n/mods.js'
 import { play } from '../game/sound.js'
 import GameIcon from '../components/GameIcon.vue'
 import ItemTile from '../components/ItemTile.vue'
 import HelpTip from '../components/HelpTip.vue'
 import PastLives from '../components/PastLives.vue'
+import AetherTree from '../components/AetherTree.vue'
+import AetherGems from '../components/AetherGems.vue'
+import AetherPaths from '../components/AetherPaths.vue'
 
 const { t } = useI18n()
 const router = useRouter()
 const confirm = useConfirm()
 const asc = computed(() => state.ascension)
 const preview = computed(() => G.shardsForAscension())
-const branches = computed(() => Object.entries(BRANCHES).map(([id, b]) => ({ id, ...b, name: b.name, list: UPGRADES.filter(u => u.branch === id) })))
+// The screen's tabs; the tree first for anyone who has points to spend
+const tab = ref(G.passivesFree() > 0 && state.ascension.count > 0 ? 'tree' : 'rebirth')
+const tabs = computed(() => ['rebirth', 'tree', 'gems', 'paths', 'lives'].map(v => ({ value: v, label: t(`ascension.tabs.${v}`) })))
+// What multiplies the shards of this life, shown when it is more than nothing
+const mults = computed(() => Object.entries(G.shardMultipliers()).filter(([, v]) => v !== 1))
+const beaten = computed(() => G.recordsBeaten())
+const recordText = (k, v) => (v == null ? '—' : k === 'fastest' ? fmtTime(v) : fmt(v))
+const rate = computed(() => G.shardRate())
+const advice = computed(() => G.rebirthAdvice())
+/* ---------- pacts for the next life ---------- */
+const nextWeight = computed(() => G.pactWeight(state.ascension.pactsNext))
+const pactText = (p, l) => p.id === 'closed_shop' ? t('ascension.pacts.list.closed_shop.rule') : Object.entries(p.per).map(([k, v]) => k === 'monster' ? t('ascension.pacts.monster', { n: Math.round(v * l * 100) }) : modText(k, v * l)).join(' · ')
+/* ---------- mementos ---------- */
+const memOpts = computed(() => [{ label: t('ascension.mementos.none'), value: null }, ...Object.keys(state.inventory).filter(id => ITEMS[id] && state.inventory[id] > 0).map(id => ({ label: `${ITEMS[id].name} (${fmt(state.inventory[id])})`, value: id })).sort((a, b) => a.label.localeCompare(b.label))])
 // The trial chosen for the next life (none by default)
 const nextTrial = ref(null)
 // The race to be born as in the next life (the same by default)
@@ -36,14 +56,18 @@ function abandon() {
     accept: () => G.giveUpTrial(),
   })
 }
-const effect = (u, ranks) => Object.entries(u.mods).map(([k, v]) => modText(k, v * ranks)).join(' · ')
-
-function buy(u) { if (G.buyUpgrade(u.id)) { play('level'); G.toast(u.icon, 'ascension.bought', { name: u.name, rank: G.upgradeRank(u.id) }, 'success') } }
 function resetTree() {
   confirm.require({
-    header: t('ascension.resetTitle'), message: t('ascension.resetMessage'), icon: 'pi pi-refresh',
+    header: t('ascension.resetTitle'), message: G.respecFree() ? t('ascension.resetFree') : t('ascension.resetMessage', { n: G.respecCost(G.passivesUsed()) }), icon: 'pi pi-refresh',
     acceptLabel: t('ascension.resetConfirm'), rejectLabel: t('common.cancel'), rejectProps: { severity: 'secondary', outlined: true },
-    accept: () => { const n = G.resetUpgrades(); G.toast('ankh', 'ascension.refunded', { n }, 'success') },
+    accept: () => { if (G.resetPassives()) G.toast('ankh', 'ascension.refunded', {}, 'success') },
+  })
+}
+function breakPacts() {
+  confirm.require({
+    header: t('ascension.pacts.breakTitle'), message: t('ascension.pacts.breakMessage'), icon: 'pi pi-exclamation-triangle',
+    acceptLabel: t('ascension.pacts.break'), rejectLabel: t('common.cancel'), acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    accept: () => G.breakPacts(),
   })
 }
 function ascend() {
@@ -54,7 +78,13 @@ function ascend() {
     icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('ascension.ascendNow'), rejectLabel: t('common.cancel'),
     acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
-    accept: () => { const n = G.ascend(nextTrial.value, nextRace.value); nextTrial.value = null; nextRace.value = G.raceId(); play('rare'); G.toast('ankh', 'ascension.done', { n, count: state.ascension.count }, 'rare'); router.push('/') },
+    accept: () => {
+      const n = G.ascend(nextTrial.value, nextRace.value)
+      nextTrial.value = null; nextRace.value = G.raceId(); play('rare')
+      const gems = state.ascension.lives.at(-1)?.gems?.length || 0
+      G.toast('ankh', gems ? 'ascension.doneGems' : 'ascension.done', { n, count: state.ascension.count, gems }, 'rare')
+      router.push('/')
+    },
   })
 }
 </script>
@@ -75,12 +105,23 @@ function ascend() {
       </div>
     </div>
 
-    <div class="two-col" style="margin-top:18px">
+    <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs" style="margin-top:18px" />
+
+    <template v-if="tab === 'rebirth'">
+    <div class="two-col">
       <div class="panel pad">
         <h3 class="panel-title"><GameIcon name="ankh" /> {{ $t('ascension.ascendTitle') }} <HelpTip k="sections.ascend" /></h3>
         <template v-if="G.canAscend()">
           <div class="gain tnum">+{{ fmt(preview) }} <span class="small muted">{{ $t('ascension.shardsWord') }}</span></div>
+          <div v-if="mults.length" class="row wrap" style="gap:6px;margin:6px 0">
+            <span v-for="[k, v] in mults" :key="k" class="tag tnum" :class="{ ok: v > 1, bad: v < 1 }">{{ $t(`ascension.mults.${k}`) }} ×{{ fmtDec(v) }}</span>
+          </div>
           <p class="small muted">{{ $t('ascension.formula') }}</p>
+          <div v-if="rate" class="small" style="margin-bottom:10px">
+            {{ $t('ascension.rate', { n: fmtDec(rate) }) }}
+            <span v-if="advice === 'now'" class="tag gold" style="margin-inline-start:6px">{{ $t('ascension.adviceNow') }}</span>
+            <span v-else-if="advice === 'rising'" class="tag" style="margin-inline-start:6px">{{ $t('ascension.adviceRising') }}</span>
+          </div>
           <Button :label="$t('ascension.ascendNow')" icon="pi pi-replay" severity="danger" @click="ascend" />
         </template>
         <template v-else>
@@ -90,11 +131,57 @@ function ascend() {
         </template>
       </div>
       <div class="panel pad">
-        <h3 class="panel-title"><GameIcon name="scroll-unfurled" /> {{ $t('ascension.rulesTitle') }}</h3>
-        <div class="small"><b class="ok-text">{{ $t('ascension.keepLabel') }}</b> <span class="muted">{{ $t('ascension.keep') }}</span></div>
-        <div class="small" style="margin-top:8px"><b class="bad-text">{{ $t('ascension.loseLabel') }}</b> <span class="muted">{{ $t('ascension.lose') }}</span></div>
+        <h3 class="panel-title"><GameIcon name="trophy" /> {{ $t('ascension.records.title') }}</h3>
+        <div v-for="k in RECORDS" :key="k" class="rec-row small">
+          <span class="grow muted">{{ $t(`ascension.records.${k}`) }}</span>
+          <span class="tnum">{{ recordText(k, asc.records?.[k]) }}</span>
+          <span v-if="beaten.includes(k)" class="tag ok tiny">{{ $t('ascension.records.beaten') }}</span>
+        </div>
+        <p class="small faint" style="margin:8px 0 0">{{ $t('ascension.records.hint', { n: Math.round(RECORD_BONUS * 100) }) }}</p>
+        <div class="small" style="margin-top:12px"><b class="ok-text">{{ $t('ascension.keepLabel') }}</b> <span class="muted">{{ $t('ascension.keep') }}</span></div>
+        <div class="small" style="margin-top:6px"><b class="bad-text">{{ $t('ascension.loseLabel') }}</b> <span class="muted">{{ $t('ascension.lose') }}</span></div>
       </div>
     </div>
+
+    <!-- Mementos: what this life hands to the next -->
+    <template v-if="G.mementoSlots()">
+      <div class="section-title" style="margin-top:26px">{{ $t('ascension.mementos.title') }}</div>
+      <p class="small muted" style="margin-top:0">{{ $t('ascension.mementos.intro', { n: fmt(MEMENTO_MAX) }) }}</p>
+      <div class="memento-row">
+        <div v-for="i in G.mementoSlots()" :key="i" class="panel pad memento">
+          <ItemTile v-if="asc.mementos?.[i - 1]" :item="asc.mementos[i - 1]" size="sm" />
+          <GameIcon v-else name="hourglass" :size="22" class="faint" />
+          <Select :modelValue="asc.mementos?.[i - 1] || null" :options="memOpts" optionLabel="label" optionValue="value" filter size="small" class="grow" :placeholder="$t('ascension.mementos.none')" @update:modelValue="v => G.setMemento(i - 1, v)" />
+        </div>
+      </div>
+    </template>
+
+    <!-- Pacts for the next life -->
+    <div class="row wrap" style="margin-top:26px;gap:10px">
+      <div class="section-title grow" style="margin:0">{{ $t('ascension.pacts.title') }}</div>
+      <span v-if="G.pactsOpen()" class="tag gold tnum">{{ $t('ascension.pacts.weight', { n: nextWeight, x: fmtDec(1 + nextWeight * PACT_SHARDS) }) }}</span>
+    </div>
+    <p v-if="!G.pactsOpen()" class="panel pad small muted"><i class="pi pi-lock" /> {{ $t('ascension.pacts.locked', { n: 5 }) }}</p>
+    <template v-else>
+      <p class="small muted" style="margin-top:8px">{{ $t('ascension.pacts.intro', { n: Math.round(PACT_SHARDS * 100) }) }}</p>
+      <div v-if="G.pactWeight()" class="panel pad pact-now small">
+        {{ $t('ascension.pacts.now', { n: G.pactWeight() }) }}
+        <Button :label="$t('ascension.pacts.break')" size="small" severity="secondary" text @click="breakPacts" />
+      </div>
+      <div class="grid-cards">
+        <div v-for="p in PACTS" :key="p.id" class="card pact" :class="{ on: G.pactLevel(p.id, true) }">
+          <div class="row">
+            <ItemTile :icon="p.icon" tint="#8a1c2c" size="sm" :tip="false" />
+            <b class="grow">{{ $t(`ascension.pacts.list.${p.id}.name`) }}</b>
+            <span class="tag tiny">{{ $t('ascension.pacts.perLevel', { n: p.weight }) }}</span>
+          </div>
+          <div class="small muted" style="margin-top:6px">{{ pactText(p, Math.max(1, G.pactLevel(p.id, true))) }}</div>
+          <div class="levels">
+            <button v-for="l in p.max + 1" :key="l" :class="{ on: G.pactLevel(p.id, true) === l - 1 }" @click="G.setNextPact(p.id, l - 1)">{{ l - 1 === 0 ? $t('ascension.pacts.off') : l - 1 }}</button>
+          </div>
+        </div>
+      </div>
+    </template>
 
     <!-- The race of the next life; every race a life is completed with leaves a legacy -->
     <div class="row wrap" style="margin-top:26px;gap:10px">
@@ -146,34 +233,23 @@ function ascend() {
     </div>
     <p class="small faint">{{ $t('trials.pickHint') }}</p>
 
-    <div class="row" style="margin:26px 0 12px">
-      <div class="section-title grow" style="margin:0">{{ $t('ascension.treeTitle') }}</div>
-      <Button :label="$t('ascension.resetTree')" icon="pi pi-refresh" size="small" severity="secondary" outlined :disabled="!Object.keys(asc.upgrades).length" @click="resetTree" />
-    </div>
-    <div class="tree">
-      <div v-for="b in branches" :key="b.id" class="branch" :style="{ '--c': b.color }">
-        <div class="branch-head"><GameIcon :name="b.icon" :size="18" /> {{ b.name }}</div>
-        <div v-for="u in b.list" :key="u.id" class="node" :class="{ owned: G.upgradeRank(u.id) > 0, locked: !G.upgradeUnlocked(u) }">
-          <div class="row">
-            <span class="n-icon"><GameIcon :name="u.icon" :size="20" /></span>
-            <div class="grow" style="min-width:0">
-              <div class="card-name">{{ u.name }}</div>
-              <div class="small muted">{{ $t('talents.perRank', { effect: effect(u, 1) }) }}</div>
-            </div>
-            <span class="tnum small rank">{{ G.upgradeRank(u.id) }}/{{ u.max }}</span>
-          </div>
-          <div v-if="G.upgradeRank(u.id)" class="small ok-text" style="margin-top:6px">{{ $t('ascension.now', { effect: effect(u, G.upgradeRank(u.id)) }) }}</div>
-          <div v-if="!G.upgradeUnlocked(u)" class="small faint" style="margin-top:6px"><i class="pi pi-lock" style="font-size:11px" /> {{ $t('ascension.requires', { name: UPGRADE_MAP[u.req].name }) }}</div>
-          <Button v-if="G.upgradeRank(u.id) < u.max" :label="$t('ascension.buy', { n: G.upgradeCost(u) })" size="small" fluid style="margin-top:10px"
-            :disabled="!G.canBuyUpgrade(u)" @click="buy(u)" />
-          <div v-else class="tag ok" style="margin-top:10px"><i class="pi pi-check" /> {{ $t('talents.maxed') }}</div>
-        </div>
-      </div>
-    </div>
+    </template>
 
+    <template v-else-if="tab === 'tree'">
+      <div class="row" style="margin-bottom:12px">
+        <p class="small muted grow" style="margin:0">{{ $t('ascension.tree.intro') }}</p>
+        <Button :label="$t('ascension.resetTree')" icon="pi pi-refresh" size="small" severity="secondary" outlined :disabled="!G.passivesUsed()" @click="resetTree" />
+      </div>
+      <AetherTree />
+    </template>
+    <AetherGems v-else-if="tab === 'gems'" />
+    <AetherPaths v-else-if="tab === 'paths'" />
+
+    <template v-else>
     <div class="section-title" style="margin-top:26px">{{ $t('ascension.lives.title') }}</div>
     <p class="small muted" style="margin-top:0">{{ $t('ascension.lives.intro') }}</p>
     <PastLives />
+    </template>
   </div>
 </template>
 
@@ -182,16 +258,15 @@ function ascend() {
 .trial.on { border-color: var(--c, var(--gold)); box-shadow: inset 0 0 0 1px var(--c, var(--gold)); }
 .trial-now { margin-bottom: 14px; border-color: color-mix(in srgb, var(--c) 50%, var(--line)); }
 .gain { font-family: var(--font-display); font-size: 40px; color: var(--sky); line-height: 1.1; }
-.tree { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.branch { display: flex; flex-direction: column; gap: 10px; }
-.branch-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 18px; color: var(--c); padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
-.node { position: relative; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
-.node + .node::before { content: ''; position: absolute; top: -11px; inset-inline-start: 31px; width: 2px; height: 10px; background: color-mix(in srgb, var(--c) 40%, transparent); }
-.node.owned { border-color: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 0 22px -12px var(--c); }
-.node.locked { filter: grayscale(0.7); border-style: dashed; }
-.node.locked .tile { opacity: 0.55; }
-.n-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
-.rank { color: var(--c); font-weight: 700; }
-:root[data-theme="light"] .rank, :root[data-theme="light"] .branch-head { color: color-mix(in srgb, var(--c) 45%, #1d1a14); }
-@media (max-width: 1000px) { .tree { grid-template-columns: 1fr; } }
+.rec-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.tag.tiny { font-size: 11px; padding: 1px 8px; }
+.tag.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.memento-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.memento { display: flex; align-items: center; gap: 10px; }
+.memento :deep(.p-select) { min-width: 0; }
+.pact.on { border-color: #c0392b; box-shadow: inset 0 0 0 1px #c0392b; }
+.pact-now { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.levels { display: flex; border: 1px solid var(--line-hi); border-radius: 999px; overflow: hidden; margin-top: 10px; align-self: flex-start; width: max-content; }
+.levels button { padding: 4px 12px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.levels button.on { background: rgba(192, 57, 43, 0.25); color: #ff9c8f; }
 </style>

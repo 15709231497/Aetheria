@@ -23,6 +23,7 @@ import { affairs } from './affairs.js'
 import { guildMaster } from './guildMaster.js'
 import { guildHall } from './guildHall.js'
 import { guildLeague } from './guildLeague.js'
+import { aetherTree } from './aetherTree.js'
 import { codex, codexState } from './codex.js'
 import { repairNumbers } from './saveGuard.js'
 import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.js'
@@ -321,6 +322,7 @@ export const G = {
     // A new hero meets the menu screen by screen, unless the player chose to see it all at once
     this.s.unlocks = { open: {}, seen: {} }
     this.ensureRecords()
+    this.ensureAetherTree()
     if (profile?.gradual === false) this.openAllScreens()
     this.ensureWeekly()
     this.ensureJournal()
@@ -613,7 +615,7 @@ export const G = {
   },
   weatherMods(key) { return this.sky().mods[key] || 0 },
   // Difficulty, a Blood Moon and stormy weather all make monsters stronger
-  monsterMult() { return this.diff().monster * this.omenMonsterMult() * this.sky().monster },
+  monsterMult() { return this.diff().monster * this.omenMonsterMult() * this.sky().monster * this.pactMonsterMult() },
   diff() { return DIFFICULTIES[this.s.difficulty] || DIFFICULTIES.normal },
   room(id) { return this.s.rooms[id] || 0 },
   blessed(id) { return (this.s.blessings[id] || 0) > 0 },
@@ -625,7 +627,7 @@ export const G = {
     const base = 1 + this.room('library') * 0.04 + this.prestigeOf(skill) * PRESTIGE.xpPerLevel + this.totalPrestige() * PRESTIGE.globalXp
       + this.prestigeLegacy(skill) * PRESTIGE.legacyXp
       + (this.blessed('wisdom') ? 0.1 : 0) + (this.blessed('grace') ? 0.2 : 0) + (this.s.buffs.elixir > 0 ? 0.25 : 0)
-      + this.mod('xp') + this.mod('xp.' + skill)
+      + this.mod('xp') + this.mod('xp.' + skillCat(skill)) + this.mod('xp.' + skill)
     return base * this.diff().xp
   },
   toolTier(type) { const id = this.s.tools[type]; return id ? ITEMS[id].tier : 0 },
@@ -662,7 +664,8 @@ export const G = {
     return [...out, ...named, ['hero', hero]].filter(([, v]) => Math.abs(v) > 1e-9).map(([id, v]) => ({ id, v }))
   },
   goldMult() { return (1 + this.room('vault') * 0.06 + (this.blessed('fortune') ? 0.15 : 0) + this.mod('gold')) * this.diff().gold },
-  offlineCapHours() { return (8 + this.room('bedroom') * 2 + this.mod('offline')) * this.diff().offline },
+  // A sleepless life gets nothing done while away
+  offlineCapHours() { return this.underTrial('sleepless') ? 0 : Math.max(0, (8 + this.room('bedroom') * 2 + this.mod('offline')) * this.diff().offline) },
   maxBlessings() { return 1 + Math.floor(this.level('prayer') / 30) + this.favourPerk('slot') },
   blessingDuration() { return BLESSING_DURATION * (1 + 0.25 * this.room('chapel') + this.mod('blessing') + this.favourPerk('duration')) },
   healMult() { return 1 + this.room('kitchen') * 0.1 + this.mod('heal') },
@@ -820,6 +823,6 @@ export const G = {
   },
 }
 
-Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
+Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
 
 export { SKILLS, ITEMS }

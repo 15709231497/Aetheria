@@ -44,8 +44,9 @@ export const guildMaster = {
   // The guild the hero is in (half as strong again when they lead it) and the seals of the others
   guildMods(key) {
     const g = this.s.guilds?.member && this.myGuild()
-    const own = g ? (this.guildPerk(g)[key] || 0) * (this.isLeader(g.id) ? LEADER_PERK : 1) : 0
-    return own + this.sealMods(key) + this.hallMods(key)
+    // The guild's heart keystone doubles the perk of the guild the hero is in, and silences the seals
+    const own = g ? (this.guildPerk(g)[key] || 0) * (this.isLeader(g.id) ? LEADER_PERK : 1) * (this.aetherFlag('guildDouble') ? 2 : 1) : 0
+    return own + (this.aetherFlag('noSeals') ? 0 : this.sealMods(key)) + this.hallMods(key)
   },
   sealMods(key) {
     const seals = this.s.guilds?.seals

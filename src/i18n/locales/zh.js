@@ -2239,7 +2239,6 @@ export default {
     pickHint: "飞升后，试炼将在下一世开始生效。",
     confirmNext: "你的下一世将遵循{name}试炼。",
     completedToast: "完成了{name}试炼！永久加成已归你所有。",
-    shopClosed: "自立的一生无法从商店购买物品。",
     onlyMagic: "纯粹的魔法之世：切换为魔法风格进行战斗。",
     list: {
       fasting: { name: "禁食", rule: "你不能进食：只能依靠自然恢复、药水、祈祷和招式支撑下去。" },
@@ -3298,14 +3297,13 @@ export default {
     raceTitle: "来世种族", raceNow: "此生", raceLivedOne: "已历经一世", raceLived: "已历经{n}世",
     raceIntro: "来世可转生为其他种族。每以一个种族完成一生，之后每一世的经验获取都会提高{n}%。",
     legacy: "传承：{max}%中的+{n}%经验", confirmRace: "你的来世将转生为{race}。",
-    title: "飞升", desc: "重新开始英雄的一生，以换取以太碎片。以太碎片可购买永久升级，让往后的每一世都更加顺利。",
+    title: "飞升",
     shards: "{n}块以太碎片", shardsWord: "以太碎片", count: "飞升次数：{n}", total: "累计获得碎片：{n}",
     ascendTitle: "飞升", formula: "碎片数量取决于此生的总等级、英雄等级、任务点数和击败的首领数量。",
     ascendNow: "立即飞升", locked: "总等级达到{n}级后即可飞升。",
     rulesTitle: "飞升后变化", keepLabel: "保留：", keep: "名称、职业和难度、成就、宠物、统计数据、每日连胜记录以及飞升之树。",
     loseLabel: "失去：", lose: "技能等级、英雄等级、金币、物品、装备与附魔、任务、家园房间、酒馆、高塔纪录和技能转生等级。",
-    treeTitle: "飞升之树", resetTree: "全部返还", resetTitle: "重置飞升之树", resetMessage: "返还所有已投入的碎片，让你重新规划飞升之树。", resetConfirm: "返还",
-    refunded: "已返还{n}块碎片", now: "当前：{effect}", requires: "需要{name}", buy: "升级 · {n}块碎片", bought: "<b>{name}</b> 等级{rank}",
+ resetTree: "全部返还", resetTitle: "重置飞升之树", resetConfirm: "返还",
     confirmTitle: "确定飞升？", confirmMessage: "你的英雄将从头开始，并获得{n}块以太碎片。此操作无法撤销。",
     done: "重获新生！+{n}块以太碎片（第{count}次飞升）",
     lives: {
@@ -3315,12 +3313,6 @@ export default {
       shards: "+{n}块碎片", trial: "经历{name}试炼", trialDone: "完成{name}试炼",
       faster: "比前一世快了{time}", finds: "发现的奇迹：", empty: "你的第一世仍在书写中。",
       showAll: "显示全部{n}世", showLess: "收起", unrecordedOne: "在记录开始之前，你还经历过一世。", unrecorded: "在记录开始之前，你还经历过{n}世。",
-    },
-    branches: { wisdom: "智慧", fortune: "财富", war: "战争" },
-    upgrades: {
-      echoes: "知识回响", memory: "肌肉记忆", ancestry: "血脉传承", dreams: "永恒之梦", quickened: "迅捷灵魂",
-      gilded: "鎏金灵魂", keen_eye: "锐利目光", inheritance: "遗产", beast_bond: "野兽羁绊", bountiful: "丰饶",
-      battle_echo: "战斗回响", ironbound: "钢铁意志", undying: "不灭", forgemaster: "铸造大师", war_banner: "战旗", warlord: "永恒军阀",
     },
   },
   company: {

@@ -28,6 +28,7 @@ export const TITLES = [
   title('starsmith', { ach: 'forge_mythic' }),
   title('twice_born', { ach: 'ascend_1' }),
   title('many_lives', { ach: 'ascend_5' }, true),
+  title('eternal', { lives: 50 }),
   title('goldhand', { ach: 'gold_10000000' }),
   title('hope', { ach: 'quests_21' }),
   title('ten_runes', { ach: 'enchant_10' }, true),
@@ -89,6 +90,7 @@ export const EXTRA_AVATARS = [
 
 export const EXTRA_TINTS = [
   { id: '#e2b65a', ach: 'gold_1000000' },
+  { id: '#7ad7ff', lives: 100 },
   { id: '#7d3cff', ach: 'boss_void_emperor' },
   { id: '#f5e6a8', ach: 'boss_aether_sovereign' },
   { id: '#9db8ff', omen: { seen: 'stars', n: 5 } },

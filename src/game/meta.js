@@ -91,6 +91,8 @@ export const meta = {
   rollSkillPet(skill, time) { this.rollPet(src => src.skill === skill, skill === 'farming' ? 1 : time / 3) },
   rollMonsterPet(id) { this.rollPet(src => src.monster === id) },
   petMods(key) {
+    // The hermit's keystone and a lonely life leave the pets without their gifts
+    if (this.noPets()) return 0
     let v = 0, now
     for (const id in this.s.pets) {
       const b = PET_MAP[id]?.mods[key]
