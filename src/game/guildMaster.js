@@ -166,6 +166,7 @@ export const guildMaster = {
     this.addItem('guild_mantle', 1)
     this.log('laurel-crown', 'log.guildLeader', { guild: '@guild:' + g.id })
     this.emit('guildLeader', { guild: g })
+    this.leaderFalls(g)
     this.checkAchievements?.()
   },
   duelLost() {

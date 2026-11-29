@@ -197,7 +197,7 @@ function leave() {
 
         <div class="two-col" style="margin-top:18px">
           <div class="panel pad">
-            <h3 class="panel-title"><GameIcon name="star-medal" /> {{ $t('guilds.rank') }}: {{ $t(`guilds.ranks.${RANKS[rank].id}`) }}</h3>
+            <h3 class="panel-title"><GameIcon name="star-medal" /> {{ $t('guilds.rank') }}: {{ G.isLeader() ? $t('guilds.ranks.leader') : $t(`guilds.ranks.${RANKS[rank].id}`) }}</h3>
             <div class="row small"><span class="muted grow">{{ $t('guilds.rep') }}</span><b class="tnum">{{ fmt(rep) }}</b></div>
             <div class="bar thick" style="margin:8px 0"><i :style="{ width: rankBar * 100 + '%' }" /></div>
             <div class="small muted">{{ next ? $t('guilds.nextRank', { rank: $t(`guilds.ranks.${next.id}`), n: fmt(next.rep) }) : $t('guilds.topRank') }}</div>
@@ -272,7 +272,8 @@ function leave() {
           <div v-for="(m, i) in roster" :key="m.name + i" class="member" :class="{ hero: m.hero }">
             <GameIcon :name="ROLE_ICONS[m.role]" :size="15" />
             <span class="grow">{{ m.hero ? `${m.name} (${$t('guilds.you')})` : m.name }}</span>
-            <span class="small muted">{{ $t(`guilds.ranks.${RANKS[m.rank].id}`) }}</span>
+            <span v-if="m.former" class="tag tiny" v-tooltip.top="m.from ? $t('guilds.fallen.formerOf', { guild: guildName(G.guildById(m.from)) }) : $t('guilds.fallen.formerHere')">{{ $t('guilds.fallen.former') }}</span>
+            <span class="small muted" :class="{ 'gold-text': m.leader }">{{ m.leader ? $t('guilds.ranks.leader') : $t(`guilds.ranks.${RANKS[m.rank].id}`) }}</span>
             <span class="small faint tnum lvl">{{ $t('common.lvlShort', { n: m.level }) }}</span>
           </div>
           <button v-if="G.guildMembers(mine).length > ROSTER_SHORT + 1" class="roster-more" @click="rosterOpen = !rosterOpen">
@@ -320,7 +321,8 @@ function leave() {
           <i class="pi muted" :class="open === r.g.id ? 'pi-angle-up' : 'pi-angle-down'" />
         </button>
         <div v-if="open === r.g.id" class="guild-body">
-          <p class="motto">“{{ $t(`guilds.mottos.${r.g.motto}`) }}” <span class="small muted">— {{ $t('guilds.leader', { name: r.g.leader }) }}</span></p>
+          <p class="motto">“{{ $t(`guilds.mottos.${r.g.motto}`) }}” <span class="small muted">— {{ G.leaderOf() === r.g.id ? $t('guilds.leader', { name: state.name }) : $t('guilds.leader', { name: r.g.leader }) }}</span>
+            <span v-if="G.leaderOf() !== r.g.id" class="tag tiny nature" v-tooltip.top="$t(`guilds.fallen.natures.${G.leaderNature(r.g)}.desc`)">{{ $t(`guilds.fallen.natures.${G.leaderNature(r.g)}.name`) }}</span></p>
           <div class="two-col">
             <div>
               <div class="small muted label">{{ $t('guilds.requirements') }}</div>
@@ -349,7 +351,8 @@ function leave() {
                 <div v-for="(m, i) in members(r.g)" :key="m.name + i" class="member" :class="{ hero: m.hero }">
                   <GameIcon :name="ROLE_ICONS[m.role]" :size="13" />
                   <span class="grow">{{ m.hero ? `${m.name} (${$t('guilds.you')})` : m.name }}</span>
-                  <span class="small muted">{{ $t(`guilds.ranks.${RANKS[m.rank].id}`) }}</span>
+                  <span v-if="m.former" class="tag tiny" v-tooltip.top="m.from ? $t('guilds.fallen.formerOf', { guild: guildName(G.guildById(m.from)) }) : $t('guilds.fallen.formerHere')">{{ $t('guilds.fallen.former') }}</span>
+            <span class="small muted" :class="{ 'gold-text': m.leader }">{{ m.leader ? $t('guilds.ranks.leader') : $t(`guilds.ranks.${RANKS[m.rank].id}`) }}</span>
                   <span class="small faint tnum lvl">{{ $t('common.lvlShort', { n: m.level }) }}</span>
                 </div>
               </div>
@@ -410,4 +413,6 @@ function leave() {
   .shop-item .row:last-child .p-button { width: 100%; }
   .contract { padding: 12px; }
 }
+.tag.tiny { font-size: 11px; padding: 1px 8px; }
+.nature { margin-inline-start: 6px; vertical-align: middle; }
 </style>

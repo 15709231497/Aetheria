@@ -117,15 +117,19 @@ export const guildHall = {
     const g = this.guildById(this.leaderOf()), hall = this.hall()
     if (!g || !hall) return []
     const taken = new Set(hall.members.map(m => m.name))
-    return guildRoster(g, Math.floor(Date.now() / DAY), this.s.guilds.founded).filter(m => !m.leader && !taken.has(m.name)).slice(0, 8)
+    const old = this.fallenRecruit(g)
+    const list = guildRoster(g, Math.floor(Date.now() / DAY), this.s.guilds.founded).filter(m => !m.leader && !taken.has(m.name)).slice(0, 8)
+    // The leader the hero beat, if they stayed on, can be taken on too
+    return old && !taken.has(old.name) ? [old, ...list] : list
   },
   recruit(name) {
     const hall = this.hall()
     if (!hall || hall.members.length >= this.memberSlots()) return false
     const m = this.recruitable().find(x => x.name === name)
     if (!m) return false
-    const lvl = Math.max(1, Math.min(MEMBER_MAX_LEVEL, Math.round(m.level / 4)))
-    hall.members.push({ name: m.name, role: m.role, lvl, xp: 0, trait: TRAIT_IDS[hashStr(m.name) % TRAIT_IDS.length], job: null })
+    const lvl = m.former ? 20 : Math.max(1, Math.min(MEMBER_MAX_LEVEL, Math.round(m.level / 4)))
+    const trait = m.former ? 'former_leader' : TRAIT_IDS[hashStr(m.name) % TRAIT_IDS.length]
+    hall.members.push({ name: m.name, role: m.role, lvl, xp: 0, trait, job: null, former: !!m.former })
     return true
   },
   dismissMember(i) {

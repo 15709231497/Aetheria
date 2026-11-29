@@ -10,7 +10,7 @@
    Mixed into G (engine.js); `this` is the engine.
    ========================================================= */
 import { TIER_UP, RENOWN, LEAGUE_REWARDS, LEAGUE_REST, weekOf, RIVAL_EVERY, RIVAL_WINDOW, RIVAL_STRENGTH, lineOf } from './data/guildHall.js'
-import { guildRoster, seeded, makeTask, asksOf, duelStats, DUEL_MOVES, FORGE_MINUTES, FORGE_LIMIT } from './data/guilds.js'
+import { guildRoster, seeded, makeTask, asksOf, duelStats, DUEL_MOVES, FORGE_MINUTES, FORGE_LIMIT, FALLEN_STRENGTH } from './data/guilds.js'
 import { named } from '../i18n/bind.js'
 
 const DAY = 86400e3
@@ -81,6 +81,12 @@ export const guildLeague = {
     const rng = seeded((hall.renown || 0) + Math.floor(now / DAY))
     if (hall.rival && now > hall.rival.until && !this.rivalFighting()) this.rivalLost(true)
     if (!hall.nextRival) hall.nextRival = now + (RIVAL_EVERY[0] + rng() * (RIVAL_EVERY[1] - RIVAL_EVERY[0])) * DAY
+    // A spiteful leader the hero beat comes back for the seat when their time comes
+    const back = !hall.rival && this.fallenRivalDue(this.myGuild(), now)
+    if (back) {
+      hall.rival = { name: back.name, role: back.role, at: now, until: now + RIVAL_WINDOW, forge: null, fallen: true }
+      this.emit('guildRival', { name: back.name, guild: this.myGuild(), fallen: true })
+    }
     if (!hall.rival && now >= hall.nextRival) {
       const g = this.myGuild()
       const pool = guildRoster(g, Math.floor(now / DAY), this.s.guilds.founded).filter(m => !m.leader && !hall.members.some(x => x.name === m.name))
@@ -98,7 +104,7 @@ export const guildLeague = {
   rivalMonster() {
     const g = this.myGuild(), r = this.rival()
     if (!g || !r) return null
-    const cl = this.combatLevel(), f = this.monsterMult() * RIVAL_STRENGTH
+    const cl = this.combatLevel(), f = this.monsterMult() * (r.fallen ? FALLEN_STRENGTH : RIVAL_STRENGTH)
     const key = `${g.id}|${r.name}|${cl}|${f}`
     if (rivalCache.key !== key) {
       const st = duelStats(cl, g.tier)
@@ -136,7 +142,8 @@ export const guildLeague = {
     if (!r) return
     hall.rival = null
     hall.defended = (hall.defended || 0) + 1
-    this.addHallRenown(RENOWN.rivalWon)
+    this.addHallRenown(RENOWN.rivalWon * (r.fallen ? 2 : 1))
+    if (r.fallen) this.fallenRivalDone(this.myGuild(), true)
     this.log('crowned-skull', 'log.rivalWon', { name: r.name })
     this.emit('rivalWon', { name: r.name })
   },
@@ -146,6 +153,7 @@ export const guildLeague = {
     if (!r) return
     hall.rival = null
     this.addHallRenown(-RENOWN.rivalLost)
+    if (r.fallen) this.fallenRivalDone(this.myGuild(), false)
     this.log('cross-mark', lapsed ? 'log.rivalLapsed' : 'log.rivalLost', { name: r.name })
   },
   // Combat hooks (combat.js)

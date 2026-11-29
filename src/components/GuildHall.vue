@@ -114,8 +114,8 @@ function claimAll() {
       <div class="row wrap" style="gap:12px">
         <GameIcon name="crossed-swords" :size="26" class="warn-text" />
         <div class="grow">
-          <h3 class="panel-title" style="margin:0">{{ $t('guilds.league.rivalTitle', { name: rival.name }) }}</h3>
-          <div class="small muted">{{ $t('guilds.league.rivalText', { name: rival.name, time: fmtTime(Math.ceil(G.rivalLeft(now) / 1000)) }) }}</div>
+          <h3 class="panel-title" style="margin:0">{{ $t(rival.fallen ? 'guilds.league.rivalBackTitle' : 'guilds.league.rivalTitle', { name: rival.name }) }}</h3>
+          <div class="small muted">{{ $t(rival.fallen ? 'guilds.league.rivalBackText' : 'guilds.league.rivalText', { name: rival.name, time: fmtTime(Math.ceil(G.rivalLeft(now) / 1000)) }) }}</div>
         </div>
         <Button v-if="!rival.forge && !G.rivalFighting()" :label="$t('guilds.league.defend')" icon="pi pi-shield" @click="defend" />
       </div>
@@ -221,7 +221,7 @@ function claimAll() {
     <div v-if="showRecruit && members.length < slots" class="panel pad recruit">
       <div v-for="m in recruitable" :key="m.name" class="recruit-row">
         <GameIcon :name="ROLE_ICONS[m.role] || 'person'" :size="16" />
-        <span class="grow"><b>{{ m.name }}</b> <span class="small muted">· {{ $t(`roles.${m.role}.name`) }}</span></span>
+        <span class="grow"><b>{{ m.name }}</b> <span class="small muted">· {{ $t(`roles.${m.role}.name`) }}</span> <span v-if="m.former" class="tag tiny gold">{{ $t('guilds.fallen.former') }}</span></span>
         <Button :label="$t('guilds.hall.take')" size="small" @click="recruit(m.name)" />
       </div>
       <p v-if="!recruitable.length" class="small muted" style="margin:0">{{ $t('guilds.hall.noneLeft') }}</p>

@@ -52,9 +52,11 @@ export const UNIQUE_MERCS = {
 }
 export const UNIQUE_IDS = Object.keys(UNIQUE_MERCS)
 // What a companion brings to a fight: their trade, sharpened if they are one of the companions met along the way
-export const mercTrade = m => ({ ...MERC_ROLES[m.role], ...(UNIQUE_MERCS[m.unique]?.boost || {}), ...(m.questDone ? UNIQUE_MERCS[m.unique]?.quest.boost : {}) })
-export const mercIcon = m => UNIQUE_MERCS[m.unique]?.icon || MERC_ROLES[m.role].icon
-export const mercTint = m => UNIQUE_MERCS[m.unique]?.tint || MERC_ROLES[m.role].tint
+export const mercTrade = m => ({ ...MERC_ROLES[m.role], ...(UNIQUE_MERCS[m.unique]?.boost || {}), ...(m.questDone ? UNIQUE_MERCS[m.unique]?.quest.boost : {}), ...(m.fallen ? fallenBoost(m.role) : {}) })
+// A fallen guild leader turned mercenary is far better at their trade than a hired hand
+const fallenBoost = role => { const r = MERC_ROLES[role] || {}; return { dmg: (r.dmg || 0) * 1.6, draw: (r.draw || 0) + 1, ...(r.guard ? { guard: r.guard + 0.15 } : {}), ...(r.interrupt ? { interrupt: r.interrupt + 0.2 } : {}), ...(r.heal ? { heal: r.heal + 0.01 } : {}) } }
+export const mercIcon = m => UNIQUE_MERCS[m.unique]?.icon || (m.fallen ? 'hooded-figure' : MERC_ROLES[m.role].icon)
+export const mercTint = m => UNIQUE_MERCS[m.unique]?.tint || (m.fallen ? '#5a4a6a' : MERC_ROLES[m.role].tint)
 
 // Trust grows with every creature defeated together (more for a boss). Loyal companions fight better,
 // and full trust opens a companion's own quest

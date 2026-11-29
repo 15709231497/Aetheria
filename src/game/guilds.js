@@ -44,7 +44,7 @@ export const guilds = {
 
   /* ================= the table ================= */
   // Renown grows on its own every day; what the hero does for a guild adds to it
-  guildRenown(g) { return renownOn(g, today(), this.s.guilds.founded) + this.guildRep(g.id) * 2 + this.hallRenown(g.id) * 2 },
+  guildRenown(g) { return renownOn(g, today(), this.s.guilds.founded) + this.guildRep(g.id) * 2 + this.hallRenown(g.id) * 2 + this.fallenRenown(g) },
   guildTable() {
     return this.guildList().map(g => ({ g, renown: this.guildRenown(g) }))
       .sort((a, b) => b.renown - a.renown).map((r, i) => ({ ...r, place: i + 1 }))
@@ -52,7 +52,7 @@ export const guilds = {
   guildPlace(id) { return this.guildTable().find(r => r.g.id === id)?.place || 0 },
   // Members, with the hero in their place when they belong to the guild
   guildMembers(g) {
-    const list = guildRoster(g, today(), this.s.guilds.founded)
+    const list = this.fallenAdjust(g, guildRoster(g, today(), this.s.guilds.founded))
     if (this.s.guilds.member === g.id) {
       // A hero who won the leadership stands in the old leader's place, and the old leader steps down to master
       const leads = this.isLeader(g.id)

@@ -95,8 +95,10 @@ export const MEMBER_TRAITS = {
   thrifty: { share: -0.1 },
   learner: { xp: 0.5 },
   generous: { gold: 0.25 },
+  // Only a leader the hero beat, who stayed on: brings far more, and great hauls more often
+  former_leader: { yield: 0.35, haul: 0.04 },
 }
-export const TRAIT_IDS = Object.keys(MEMBER_TRAITS)
+export const TRAIT_IDS = Object.keys(MEMBER_TRAITS).filter(id => id !== 'former_leader')
 // What one hour of a member's job brings, by trade, at level 1 (before their share)
 export function jobYield(G, role) {
   switch (role) {

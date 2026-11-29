@@ -209,6 +209,7 @@ onMounted(() => {
   on('guildRank', d => { cue('guildRank'); tellPush('guildRank', d, 5500) })
   on('guildLeader', d => { cue('guildRank'); tellPush('guildLeader', d, 7000) })
   on('guildSeal', d => { cue('guildRank'); tellPush('guildSeal', d, 6000) })
+  on('leaderFell', d => tellPush('leaderFell', d, 8000))
   on('guildTierUp', d => { cue('guildRank'); tellPush('guildTierUp', d, 7000) })
   on('guildRival', d => { cue('elite'); tellPush('guildRival', d, 7000) })
   on('rivalWon', d => { cue('guildRank'); tellPush('rivalWon', d, 5500) })

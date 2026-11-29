@@ -24,6 +24,7 @@ import { guildMaster } from './guildMaster.js'
 import { guildHall } from './guildHall.js'
 import { guildLeague } from './guildLeague.js'
 import { aetherTree } from './aetherTree.js'
+import { guildFallen } from './guildFallen.js'
 import { codex, codexState } from './codex.js'
 import { repairNumbers } from './saveGuard.js'
 import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.js'
@@ -226,7 +227,7 @@ let uiCacheLive = false
 const SIM_SLICE_MS = 30
 // What happened while away that the welcome-back summary tells (ui/moments.js says how)
 export const MOMENTS = new Set(['mythic', 'rare', 'achievement', 'shard', 'ending', 'chapter', 'quest', 'pet', 'petEgg', 'petLevel', 'petBond',
-  'mastery', 'masterwork', 'hybrid', 'guardian', 'guildRank', 'guildLeader', 'guildSeal', 'guildTierUp', 'guildRival', 'rivalWon', 'favour', 'elite', 'expedition', 'dungeon', 'record', 'echo', 'companionQuest',
+  'mastery', 'masterwork', 'hybrid', 'guardian', 'guildRank', 'guildLeader', 'guildSeal', 'guildTierUp', 'guildRival', 'rivalWon', 'leaderFell', 'favour', 'elite', 'expedition', 'dungeon', 'record', 'echo', 'companionQuest',
   'overrun', 'cleansed', 'weeklyKill', 'boon', 'wish', 'event', 'unlock', 'jailed', 'death'])
 const MOD_PREFIX = 'mod|'
 
@@ -823,6 +824,6 @@ export const G = {
   },
 }
 
-Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
+Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, guildFallen, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
 
 export { SKILLS, ITEMS }

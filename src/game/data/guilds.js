@@ -387,3 +387,25 @@ export const GUILD_SHOP = [
 ]
 
 export const LEAVE_COOLDOWN = 3600e3 // before joining another guild
+
+/* ---------------- the leader who falls ---------------- */
+// Every leader has a nature, rolled from the guild's seed; it weighs on what they do once beaten
+export const NATURES = ['honorable', 'proud', 'spiteful', 'ambitious', 'wanderer']
+export const natureOf = g => NATURES[hashStr(`${g.seed}|nature`) % NATURES.length]
+// stay: a master of the guild, who can be taken on in the hall · retire: leaves the guild for good
+// rival: comes back to win the seat back · defect: leads the way in another guild
+// mercenary: sells their sword, and waits in the tavern for the hero to hire them
+export const FATES = ['stay', 'retire', 'rival', 'defect', 'mercenary']
+export const FATE_ODDS = {
+  honorable: { stay: 0.6, retire: 0.2, mercenary: 0.1, rival: 0.05, defect: 0.05 },
+  proud: { retire: 0.5, defect: 0.2, mercenary: 0.15, stay: 0.1, rival: 0.05 },
+  spiteful: { rival: 0.55, retire: 0.15, defect: 0.15, mercenary: 0.1, stay: 0.05 },
+  ambitious: { defect: 0.55, rival: 0.15, retire: 0.1, stay: 0.1, mercenary: 0.1 },
+  wanderer: { mercenary: 0.6, retire: 0.2, stay: 0.1, defect: 0.05, rival: 0.05 },
+}
+export const FALLEN_RETURN = [3, 6] // days before a spiteful leader comes back for the seat
+export const FALLEN_STRENGTH = 1.35 // how much stronger than a usual rival they come back
+export const FALLEN_RENOWN = 800 // renown a guild gains when a fallen leader joins it
+export const FALLEN_RUMOUR = 0.25 // chance each day of word about where a fallen leader went
+// The trade a fallen leader takes up as a mercenary, by their role
+export const FALLEN_MERC = { warrior: 'squire', paladin: 'cleric', ranger: 'archer', rogue: 'archer', mage: 'mage', artisan: 'squire' }

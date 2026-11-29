@@ -23,7 +23,7 @@ export const company = {
   mercHireCost() { return hireCost(this.combatLevel()) },
   hireMerc(role) {
     const c = this.s.company
-    if (!MERC_ROLES[role] || c.members.some(m => m.role === role && !m.unique)) return null
+    if (!MERC_ROLES[role] || c.members.some(m => m.role === role && !m.unique && !m.fallen)) return null
     const cost = this.mercHireCost()
     if (this.s.gold < cost) { this.toast('two-coins', 'company.noGold', { n: cost }, 'warn'); return null }
     this.s.gold -= cost
