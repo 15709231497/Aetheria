@@ -1472,7 +1472,7 @@ export default {
     },
   },
 
-  settings: {
+  settings: { translations: 'Translations', translationsThanks: 'Translated by players of Aetheria. Thank you!',
     sectionsLabel: "Settings sections",
     offlineSummary: "Welcome-back summary",
     offlineSummaryHint: "When you come back, show what your hero did while you were away.",

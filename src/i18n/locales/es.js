@@ -1472,7 +1472,7 @@ export default {
     },
   },
 
-  settings: {
+  settings: { translations: 'Traducciones', translationsThanks: 'Traducido por jugadores de Aetheria. ¡Gracias!',
     sectionsLabel: "Secciones de ajustes",
     offlineSummary: "Resumen al volver",
     offlineSummaryHint: "Al volver, muestra lo que hizo tu héroe mientras no estabas.",

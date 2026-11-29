@@ -9,6 +9,7 @@ import { G, state } from '../game/engine.js'
 import { requestNotify } from '../game/sound.js'
 import { TEXT_SIZES, TOAST_LEVELS } from '../game/data/settings.js'
 import { CHANGELOG } from '../game/data/changelog.js'
+import { LOCALES } from '../i18n/index.js'
 import GameIcon from '../components/GameIcon.vue'
 import LanguageSelect from '../components/LanguageSelect.vue'
 import ThemeSelect from '../components/ThemeSelect.vue'
@@ -57,6 +58,9 @@ function skipIt() { skipTutorial(); G.toast('treasure-map', 'settings.tutorialSk
 function openAll() { G.openAllScreens(); G.toast('open-book', 'settings.allScreensOpened', {}, 'success') }
 
 // The game's maker, shown in About. The photo comes from GitHub; offline it falls back to the crown
+// Players who translated the game, by language (the photo also comes from GitHub)
+const TRANSLATORS = [{ lang: 'zh', handle: '15709231497' }]
+const failedPhotos = ref({})
 const MAKER = { name: 'Crystal', handle: '3Vynia', profile: 'https://github.com/3Vynia', repo: 'https://github.com/3Vynia/Aetheria', photo: 'https://github.com/3Vynia.png?size=144' }
 const photoFailed = ref(false)
 </script>
@@ -189,6 +193,16 @@ const photoFailed = ref(false)
             <a :href="MAKER.repo + '/releases'" target="_blank" rel="noopener" class="maker-link"><i class="pi pi-tag" /> {{ $t('settings.links.releases') }}</a>
             <a :href="MAKER.repo + '/issues/new'" target="_blank" rel="noopener" class="maker-link"><i class="pi pi-flag" /> {{ $t('settings.links.issue') }}</a>
           </div>
+          <!-- The players who translated the game -->
+          <div class="small faint label-up">{{ $t('settings.translations') }}</div>
+          <div class="translators">
+            <a v-for="tr in TRANSLATORS" :key="tr.lang + tr.handle" :href="'https://github.com/' + tr.handle" target="_blank" rel="noopener" class="translator">
+              <img v-if="!failedPhotos[tr.handle]" :src="`https://github.com/${tr.handle}.png?size=64`" alt="" width="32" height="32" @error="failedPhotos[tr.handle] = true">
+              <span v-else class="translator-mark"><i class="pi pi-language" /></span>
+              <span class="grow"><b>{{ LOCALES[tr.lang]?.name }}</b><span class="small muted block">@{{ tr.handle }}</span></span>
+            </a>
+          </div>
+          <p class="small faint" style="margin:6px 0 12px">{{ $t('settings.translationsThanks') }}</p>
           <div class="kv"><span>{{ $t('settings.version') }}</span><b>{{ CHANGELOG[0].version }}</b></div>
           <div class="kv"><span>{{ $t('settings.interface') }}</span><b>Vue 3 + PrimeVue 4</b></div>
           <div class="kv"><span>{{ $t('settings.icons') }}</span><b><a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> · CC BY 3.0</b></div>
@@ -227,6 +241,12 @@ const photoFailed = ref(false)
   color: var(--ink-2); text-decoration: none; font-size: 13.5px; }
 .maker-link:hover { border-color: var(--gold); color: var(--ink); }
 .maker-link .pi { color: var(--gold); }
+.label-up { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; margin-top: 6px; }
+.translators { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.translator { display: flex; align-items: center; gap: 10px; min-width: 190px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--tint-1); color: var(--ink-2); text-decoration: none; }
+.translator:hover { border-color: var(--gold); color: var(--ink); }
+.translator img, .translator-mark { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--tint-3); color: var(--gold); object-fit: cover; }
+.translator .block { display: block; }
 .pref { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; border-top: 1px solid var(--line); }
 .panel-title + .pref, .panel-title + p + .pref { border-top: 0; }
 .pref.col { flex-direction: column; align-items: flex-start; gap: 8px; cursor: default; }
