@@ -34,7 +34,7 @@ export const STREAK_CAP = 10
 
 // type -> how to read the counter and how big a daily target is
 const TASKS = {
-  xp:      { read: (G, t) => G.s.skills[t.skill].xp, target: (G, t) => Math.max(400, Math.round(levelGap(G.level(t.skill)) * 0.5)) },
+  xp:      { read: (G, t) => G.s.skills[t.skill].xp + (G.s.skills[t.skill].over || 0), target: (G, t) => Math.max(400, Math.round(levelGap(G.level(t.skill)) * 0.5)) },
   actions: { read: G => G.s.stats.actions, target: () => 300 },
   kills:   { read: G => G.s.stats.kills, target: G => 60 + Math.min(140, G.combatLevel()) },
   gold:    { read: G => G.s.stats.goldEarned, target: G => 1000 + G.heroLevel() * 400 },

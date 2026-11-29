@@ -671,7 +671,11 @@ export const G = {
   addXp(skill, amount, applyMult = true) {
     const before = this.level(skill)
     const gained = amount * (applyMult ? this.xpMult(skill) : 1)
-    this.s.skills[skill].xp = Math.min(200_000_000, this.s.skills[skill].xp + gained)
+    const sk = this.s.skills[skill]
+    const kept = Math.min(200_000_000, sk.xp + gained)
+    // What the cap leaves out still counts for tasks that ask for experience
+    if (kept < sk.xp + gained) sk.over = (sk.over || 0) + (sk.xp + gained - kept)
+    sk.xp = kept
     if (this.tracker) this.tracker.xp[skill] = (this.tracker.xp[skill] || 0) + gained
     this.addHeroXp(gained * HERO_XP_SHARE)
     this.companionXp(gained)

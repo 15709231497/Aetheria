@@ -155,3 +155,14 @@ describe("the guild's standing", () => {
     expect(G.leaderOf()).toBeTruthy()
   })
 })
+
+describe('experience past the cap', () => {
+  it('still counts for tasks once a skill is full', () => {
+    newHero()
+    state.skills.runecrafting.xp = 200_000_000
+    const t = { type: 'xp', skill: 'runecrafting', target: 1000, base: 200_000_000 }
+    G.addXp('runecrafting', 5000, false)
+    expect(state.skills.runecrafting.xp).toBe(200_000_000)
+    expect(G.taskCur(t)).toBe(1000)
+  })
+})
