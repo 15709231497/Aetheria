@@ -7,7 +7,6 @@
 export const SECTIONS = ['new', 'changed', 'fixed']
 
 export const CHANGELOG = [
-  { id: 'b16', date: '2026-11-29', icon: 'castle', sections: ['new'] },
   { id: 'b15', version: '1.0.0-beta.15', date: '2026-11-29', icon: 'lyre', sections: ['new', 'changed', 'fixed'] },
   { id: 'b14', version: '1.0.0-beta.14', date: '2026-11-19', icon: 'family-house', sections: ['new', 'changed', 'fixed'] },
   { id: 'b13', version: '1.0.0-beta.13', date: '2026-11-02', icon: 'treasure-map', sections: ['new', 'changed', 'fixed'] },
