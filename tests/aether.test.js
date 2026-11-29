@@ -138,3 +138,16 @@ describe('trials and ascendancies', () => {
     expect(G.ascensionMods(k)).toBeGreaterThanOrEqual(v)
   })
 })
+
+describe('ways through the tree', () => {
+  beforeEach(() => newHero())
+
+  it('finds the shortest way to a far node and takes it at once', () => {
+    state.ascension.total = 100 // 9 points
+    expect(G.pathTo('wisdom.s4')).toEqual(['wisdom.s1', 'wisdom.s2', 'wisdom.s3', 'wisdom.s4'])
+    expect(G.takePath('wisdom.s10')).toBe(0) // too far for 9 points
+    expect(G.takePath('wisdom.s4')).toBe(4)
+    expect(G.hasPassive('wisdom.s3')).toBe(true)
+    expect(G.pathTo('wisdom.s6')).toEqual(['wisdom.s5', 'wisdom.s6'])
+  })
+})

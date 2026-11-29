@@ -88,6 +88,29 @@ export const aetherTree = {
     this.touchAether()
     return true
   },
+  // The shortest way from what the hero holds to a node: the nodes still to take, in order (empty if held)
+  pathTo(id) {
+    if (!AETHER_NODES[id] || this.hasPassive(id)) return []
+    const held = new Set(this.s.ascension.passives)
+    const from = new Map(), queue = [...held]
+    held.forEach(h => from.set(h, null))
+    while (queue.length) {
+      const cur = queue.shift()
+      if (cur === id) break
+      for (const l of AETHER_NODES[cur].links) if (!from.has(l)) { from.set(l, cur); queue.push(l) }
+    }
+    const path = []
+    for (let n = id; n && !held.has(n); n = from.get(n)) path.unshift(n)
+    return path
+  },
+  // Takes the whole way to a node at once, when there are points enough
+  takePath(id) {
+    const path = this.pathTo(id)
+    if (!path.length || path.length > this.passivesFree()) return 0
+    path.forEach(n => this.s.ascension.passives.push(n))
+    this.touchAether()
+    return path.length
+  },
   // Rebuilding is free at the start of a life (and once after the tree came in), a few shards a node otherwise
   respecFree() {
     const asc = this.s.ascension
