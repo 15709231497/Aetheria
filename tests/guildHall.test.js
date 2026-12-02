@@ -76,6 +76,7 @@ describe('the guild hall', () => {
     expect(G.recruit(G.recruitable()[0].name)).toBe(true)
     expect(G.recruit(G.recruitable()[0].name)).toBe(false) // two places until the barracks are built
     const m = G.hall().members[0]
+    m.lvl = 1 // the roster changes by the day: start low so one job is enough to grow
     const preview = G.jobPreview(m, 8)
     expect(G.sendMember(0, 8)).toBe(true)
     expect(G.claimJob(0)).toBe(null)
