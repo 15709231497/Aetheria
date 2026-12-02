@@ -112,3 +112,18 @@ describe('the lodge across lives', () => {
     expect(state.lodge.beastKills).toBe(2)
   })
 })
+
+describe('legends in the compendium', () => {
+  it('remember which creature bore each name, and every roaming beast met and slain', () => {
+    hunter()
+    const [p] = G.ensurePosters()
+    p.found = true
+    G.startBounty(p.id)
+    G.bountyKilled()
+    expect(state.lodge.named[p.epithet]).toMatchObject({ monster: p.monster, count: 1, best: p.stars })
+    const b = G.ensureBeast()
+    expect(state.lodge.roamers[b.id].seen).toBe(1)
+    G.beastKilled()
+    expect(state.lodge.roamers[b.id].slain).toBe(1)
+  })
+})

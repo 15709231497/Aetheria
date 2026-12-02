@@ -2175,8 +2175,8 @@ export default {
     chancesHelp: "El equipo que fabricas puede salir Fino (+5% de estadísticas), Superior (+10%) u Obra maestra (+20%). Las probabilidades crecen con tu maestría en la receta; las obras maestras empiezan con maestría 50.",
   },
 
-  codex: {
-    tabs: {
+  codex: { legends: { quoted: "«{name}»", roamers: "Bestias errantes", roamersIntro: "Las grandes bestias que recorren el reino, una cada semana. Su historia se cuenta cuando abates a una.", met: "Os cruzasteis {seen} veces · abatida {slain}", notMet: "Todavía no la has visto", slayToKnow: "Abátela para conocer su historia.", named: "Bestias con nombre", namedIntro: "Los nombres que el reino da a sus peores bestias. Cada una abatida se cuelga como trofeo.", bore: "La llevaba un {monster} · abatida {n} veces · mejor {stars}", trophyOnly: "Su trofeo cuelga en tu sala de trofeos.", namedUnknown: "Todavía no has abatido ninguna bestia con este nombre.", trophy: "Trofeo", leaders: "Líderes de gremio derrotados", leadersIntro: "Los líderes a los que quitaste el puesto, y el camino que tomó cada uno.", ledGuild: "Antes lideró {guild}", noLeaders: "Todavía no has ganado el liderazgo de ningún gremio.", fates: { stay: "{name} se quedó como maestro del gremio, leal a ti.", retire: "{name} dejó atrás el gremio y la ciudad.", rival: "{name} juró volver algún día a por el puesto.", defect: "{name} se pasó a {other}.", mercenary: "{name} vende ahora su espada, un desconocido en la taberna." } },
+    tabs: { legends: "Leyendas",
       mythics: "Milagros",
       beasts: "Criaturas",
       items: "Objetos",

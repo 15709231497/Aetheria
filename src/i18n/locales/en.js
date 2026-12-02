@@ -2175,8 +2175,8 @@ export default {
     chancesHelp: "Gear you craft can come out Fine (+5% stats), Superior (+10%) or Masterwork (+20%). The chances grow with your mastery of the recipe; masterworks start at mastery 50.",
   },
 
-  codex: {
-    tabs: {
+  codex: { legends: { quoted: "“{name}”", roamers: "Roaming beasts", roamersIntro: "The great beasts that roam the realm, one a week. Their story is told once you bring one down.", met: "Crossed paths {seen} times · slain {slain}", notMet: "Not met yet", slayToKnow: "Bring it down to learn its story.", named: "Named beasts", namedIntro: "The names the realm gives its worst beasts. Each one brought in hangs as a trophy.", bore: "Borne by a {monster} · brought in {n} times · best {stars}", trophyOnly: "Its trophy hangs in your trophy room.", namedUnknown: "No beast with this name brought in yet.", trophy: "Trophy", leaders: "Fallen guild leaders", leadersIntro: "The leaders you took a seat from, and the way each of them went.", ledGuild: "Once led {guild}", noLeaders: "You have not taken the seat of any guild yet.", fates: { stay: "{name} stayed on as a master of the guild, loyal to you.", retire: "{name} left the guild and the city behind.", rival: "{name} swore to come back for the seat one day.", defect: "{name} went over to {other}.", mercenary: "{name} sells their sword now, a stranger in the tavern." } },
+    tabs: { legends: "Legends",
       mythics: "Miracles",
       beasts: "Creatures",
       items: "Items",

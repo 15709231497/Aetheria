@@ -18,12 +18,13 @@ import VoiceNote from '../components/VoiceNote.vue'
 import CodexItems from '../components/CodexItems.vue'
 import CodexMasterworks from '../components/CodexMasterworks.vue'
 import CodexMythics from '../components/CodexMythics.vue'
+import CodexLegends from '../components/CodexLegends.vue'
 
 const { t } = useI18n()
 // The compendium: creatures, every item ever held, and masterworks; the last tab is remembered
 const TAB_KEY = 'aetheria-codex-tab'
 const tab = ref((() => { try { return localStorage.getItem(TAB_KEY) || 'beasts' } catch { return 'beasts' } })())
-const tabs = computed(() => ['beasts', 'items', 'masterworks', 'mythics'].map(v => {
+const tabs = computed(() => ['beasts', 'items', 'masterworks', 'mythics', 'legends'].map(v => {
   const n = v === 'beasts' ? G.claimableGroups() : v === 'items' ? G.codexClaimable() - G.masterworksClaimable() : v === 'masterworks' ? G.masterworksClaimable() : 0
   return { value: v, label: t(`codex.tabs.${v}`) + (n ? ` (${n})` : '') }
 }))
@@ -51,6 +52,7 @@ function claim(g) { if (G.claimGroup(g.id)) { play('quest'); G.toast(g.icon, 'be
     <CodexItems v-if="tab === 'items'" />
     <CodexMasterworks v-else-if="tab === 'masterworks'" />
     <CodexMythics v-else-if="tab === 'mythics'" />
+    <CodexLegends v-else-if="tab === 'legends'" />
     <template v-else>
     <div class="panel pad" style="margin-bottom:20px">
       <div class="row wrap">

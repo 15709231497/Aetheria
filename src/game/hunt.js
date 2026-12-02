@@ -116,6 +116,11 @@ export const hunt = {
     const gold = this.addGold(r.gold, true)
     this.addXp('slayer', r.xp)
     if (r.trophy) h.trophies[p.epithet] = Date.now()
+    // The compendium remembers which creature bore each name, and how many of them fell
+    h.named ||= {}
+    const n = (h.named[p.epithet] ||= { monster: p.monster, count: 0, best: 0 })
+    n.count++
+    n.best = Math.max(n.best, p.stars)
     h.bounties = (h.bounties || 0) + 1
     h.posters = h.posters.filter(x => x.id !== p.id)
     this.log('death-skull', 'log.bountyDone', { name: this.bountyName(p), pts: r.pts })
@@ -145,6 +150,9 @@ export const hunt = {
       const cl = Math.max(30, this.combatLevel())
       const max = Math.round(weeklyStats(cl).hp * ROAM_HP * this.diff().monster)
       h.beast = { week, id: this.roamer(week).id, cl, max, hp: max, tiers: 0, tracks: {}, slain: false }
+      h.roamers ||= {}
+      const r = (h.roamers[h.beast.id] ||= { seen: 0, slain: 0 })
+      r.seen++
     }
     return h.beast
   },
@@ -187,6 +195,9 @@ export const hunt = {
     this.ensureSlayer().points += ROAM_KILL.pts
     Object.entries(ROAM_KILL.items).forEach(([k, n]) => this.addItem(k, n))
     h.beastKills = (h.beastKills || 0) + 1
+    h.roamers ||= {}
+    const rec = (h.roamers[b.id] ||= { seen: 1, slain: 0 })
+    rec.slain++
     this.log('crowned-skull', 'log.beastSlain', { name: t(`hunt.roamers.${b.id}.name`) })
     this.emit('beastSlain', { id: b.id })
   },
