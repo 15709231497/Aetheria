@@ -68,7 +68,8 @@ export const hunt = {
   // Posters run out and new ones go up, one a day while there is room
   ensurePosters(now = Date.now()) {
     const h = this.ensureHunt()
-    h.posters = h.posters.filter(p => p.until > now && MONSTERS[p.monster])
+    // Only touch the board when a poster has run out: rewriting it every check makes every screen redraw
+    if (h.posters.some(p => p.until <= now || !MONSTERS[p.monster])) h.posters = h.posters.filter(p => p.until > now && MONSTERS[p.monster])
     if (!h.nextPoster) h.nextPoster = now
     while (h.posters.length < this.posterSlots() && h.nextPoster <= now) {
       const p = this.makePoster()
