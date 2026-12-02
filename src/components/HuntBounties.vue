@@ -33,7 +33,7 @@ function face(p) { if (G.startBounty(p.id)) play('quest') }
       <div v-for="p in posters" :key="p.id" class="poster" :class="'s' + p.stars">
         <div class="wanted">{{ $t('hunt.wanted') }}</div>
         <div class="stars">{{ '★'.repeat(p.stars) }}<span>{{ '★'.repeat(3 - p.stars) }}</span></div>
-        <ItemTile :icon="MONSTERS[p.monster].icon" tint="#5a2a12" size="xl" :tip="false" />
+        <ItemTile :icon="MONSTERS[p.monster].icon" tint="#7a2a52" size="xl" :tip="false" />
         <h4>{{ G.bountyName(p) }}</h4>
         <div class="small muted">{{ areaOf(p.monster).name }} · {{ $t('common.lvlShort', { n: monsterLevel(MONSTERS[p.monster]) }) }}</div>
         <div class="traits">
@@ -81,23 +81,24 @@ function face(p) { if (G.startBounty(p.id)) play('quest') }
 
 <style scoped>
 .head { gap: 10px; margin-bottom: 14px; }
-.posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-.poster { --c: #c9a04a; position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 14px 12px; text-align: center; border-radius: 6px;
-  background: linear-gradient(180deg, #3a2a18, #2a1d10); border: 1px solid #6b4c2a; box-shadow: inset 0 0 0 3px #1c130a, inset 0 0 0 4px color-mix(in srgb, var(--c) 45%, transparent), 0 10px 24px -14px #000; color: #f1e3c8; }
+.posters { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+/* A poster is a card like the rest of the game: its stars colour the frame, the glow and the title */
+.poster { --c: var(--gold); position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 16px 14px; text-align: center; overflow: hidden;
+  border-radius: var(--radius); background: var(--panel); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); }
+.poster::before { content: ""; position: absolute; inset: 0 0 auto; height: 120px; background: radial-gradient(70% 100% at 50% 0%, color-mix(in srgb, var(--c) 16%, transparent), transparent); pointer-events: none; }
+.poster > * { position: relative; }
 .poster.s2 { --c: #e07a5f; }
-.poster.s3 { --c: #e0554b; box-shadow: inset 0 0 0 3px #1c130a, inset 0 0 0 4px var(--c), 0 0 26px -12px var(--c); }
-.wanted { font-family: var(--font-display); font-size: 20px; letter-spacing: 0.14em; color: #f3d28a; text-transform: uppercase; }
-.stars { color: var(--c); letter-spacing: 2px; }
-.stars span { color: rgba(255, 255, 255, 0.15); }
-.poster h4 { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.2; }
-.poster .muted { color: #b39a78; }
+.poster.s3 { --c: #e0554b; box-shadow: 0 0 26px -14px var(--c); }
+.wanted { font-family: var(--font-display); font-size: 13px; letter-spacing: 0.3em; color: var(--c); text-transform: uppercase; }
+.stars { color: var(--c); letter-spacing: 2px; margin-top: -4px; }
+.stars span { color: var(--tint-3); }
+.poster h4 { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.2; text-wrap: balance; }
 .traits { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .tag.tiny { font-size: 11px; padding: 1px 8px; }
 .reward { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
-.trophy { color: #f3d28a; }
+.trophy { color: var(--gold-hi); }
 .poster .bar { width: 100%; }
 .poster :deep(.p-button) { margin-top: 2px; }
-.poster .faint { color: #8a7458; }
 .trophies { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 .trophy-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--faint); }
 .trophy-card.got { color: var(--gold-hi); border-color: color-mix(in srgb, var(--gold) 40%, var(--line)); }
