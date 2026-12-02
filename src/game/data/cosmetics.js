@@ -29,6 +29,7 @@ export const TITLES = [
   title('twice_born', { ach: 'ascend_1' }),
   title('many_lives', { ach: 'ascend_5' }, true),
   title('eternal', { lives: 50 }),
+  title('legend_hunter', { beasts: 1 }),
   title('goldhand', { ach: 'gold_10000000' }),
   title('hope', { ach: 'quests_21' }),
   title('ten_runes', { ach: 'enchant_10' }, true),

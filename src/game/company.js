@@ -140,6 +140,7 @@ export const company = {
     const weekly = act.kind === 'weekly'
     const dealt = Math.min(weekly ? this.weeklyIncoming(act, total) : total, act.mHp)
     act.mHp -= dealt
+    if (act.kind === 'beast') this.beastHit(act)
     this.track(act, 'dealt', dealt)
     if (act.mech?.charge) act.mech.charge.dealt += breaking
     this.emit('hit', { who: 'merc', dmg: total })

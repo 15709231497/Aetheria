@@ -86,6 +86,7 @@ export const collection = {
     if (c.ach) return !!this.s.achievements[c.ach]
     // Milestones of lives (see data/aether.js)
     if (c.lives) return (this.s.ascension?.count || 0) >= c.lives
+    if (c.beasts) return (this.s.lodge?.beastKills || 0) >= c.beasts
     if (c.festival) return !!this.s.cosmetics.owned[`${kind}:${c.id}`]
     if (c.omen) {
       const o = c.omen, om = this.s.omens

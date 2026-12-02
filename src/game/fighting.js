@@ -74,6 +74,11 @@ export const fighting = {
   retreat(m) {
     this.s.stats.retreats = (this.s.stats.retreats || 0) + 1
     // Pulling out of a duel for a guild's leadership counts as losing it
+    if (this.s.activity?.kind === 'bounty' || this.s.activity?.kind === 'beast') {
+      if (this.s.activity.kind === 'bounty') this.bountyFell()
+      this.stop(msg(this.s.activity.kind === 'bounty' ? 'hunt.bountyFled' : 'hunt.beastFled', { name: m.name }))
+      return
+    }
     if (this.s.activity?.kind === 'guildRival') {
       this.guildRivalFell()
       this.stop(msg('guilds.league.rivalBeatYou', { name: m.name }))
@@ -313,6 +318,7 @@ export const fighting = {
     if (hit) dmg = Math.max(1, Math.round(dmg * (ab ? ab.mult : 1) * (1 + this.buffValue(act, 'dmg')) * (1 - this.traitValue(m, 'armour') - this.phaseOf(act).armour - this.creatureBuff(act, 'armour')) * (1 - this.creatureBuff(act, 'fade')) * (1 - this.weakenOf(act, 'player'))))
     const dealt = Math.min(act.kind === 'weekly' ? this.weeklyIncoming(act, dmg, type) : dmg, act.mHp)
     act.mHp -= dealt
+    if (act.kind === 'beast') this.beastHit(act)
     this.track(act, 'dealt', dealt)
     if (act.mech?.charge) act.mech.charge.dealt += dealt
     this.styleXp(dealt, first)

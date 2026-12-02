@@ -25,6 +25,7 @@ import { guildHall } from './guildHall.js'
 import { guildLeague } from './guildLeague.js'
 import { aetherTree } from './aetherTree.js'
 import { guildFallen } from './guildFallen.js'
+import { hunt, huntState } from './hunt.js'
 import { codex, codexState } from './codex.js'
 import { repairNumbers } from './saveGuard.js'
 import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.js'
@@ -159,6 +160,7 @@ export function newState(profile = {}) {
     ...extraState(),
     ...metaState(),
     ...ascensionState(),
+    ...huntState(),
     ...collectionState(),
     ...omensState(),
     ...companionsState(),
@@ -227,7 +229,7 @@ let uiCacheLive = false
 const SIM_SLICE_MS = 30
 // What happened while away that the welcome-back summary tells (ui/moments.js says how)
 export const MOMENTS = new Set(['mythic', 'rare', 'achievement', 'shard', 'ending', 'chapter', 'quest', 'pet', 'petEgg', 'petLevel', 'petBond',
-  'mastery', 'masterwork', 'hybrid', 'guardian', 'guildRank', 'guildLeader', 'guildSeal', 'guildTierUp', 'guildRival', 'rivalWon', 'leaderFell', 'favour', 'elite', 'expedition', 'dungeon', 'record', 'echo', 'companionQuest',
+  'mastery', 'masterwork', 'hybrid', 'guardian', 'guildRank', 'guildLeader', 'guildSeal', 'guildTierUp', 'guildRival', 'rivalWon', 'leaderFell', 'bountyDone', 'beastSlain', 'favour', 'elite', 'expedition', 'dungeon', 'record', 'echo', 'companionQuest',
   'overrun', 'cleansed', 'weeklyKill', 'boon', 'wish', 'event', 'unlock', 'jailed', 'death'])
 const MOD_PREFIX = 'mod|'
 
@@ -456,6 +458,7 @@ export const G = {
     this.ensureCodex()
     this.ensureContracts()
     this.ensureSlayer()
+    this.ensureHunt()
     this.ensureChurch()
     this.ensureFarm()
     this.ensureThief()
@@ -590,7 +593,7 @@ export const G = {
     return v
   },
   modNow(key) {
-    let v = (ROLES[this.s.role]?.bonus[key] || 0) + this.raceMods(key) + this.extraMods(key) + this.petMods(key) + this.ascensionMods(key) + this.setMods(key) + this.bestiaryMods(key) + this.festivalMods(key) + this.omenMods(key) + this.weatherMods(key) + this.streakMods(key) + this.guildMods(key) + this.codexMods(key) + this.crownMods(key) + this.techniqueMods(key) + this.echoMods(key) + this.trialMods(key) + this.mythicMods(key) + this.companyMods(key) + this.homeMods(key)
+    let v = (ROLES[this.s.role]?.bonus[key] || 0) + this.raceMods(key) + this.extraMods(key) + this.petMods(key) + this.ascensionMods(key) + this.setMods(key) + this.bestiaryMods(key) + this.festivalMods(key) + this.omenMods(key) + this.weatherMods(key) + this.streakMods(key) + this.guildMods(key) + this.codexMods(key) + this.crownMods(key) + this.techniqueMods(key) + this.echoMods(key) + this.trialMods(key) + this.mythicMods(key) + this.companyMods(key) + this.homeMods(key) + this.huntMods(key)
     for (const [a, per] of ATTR_BY_MOD[key] || []) v += per * this.attr(a)
     const tal = this.s.hero.talents
     for (const tt of TALENTS_BY_MOD[key] || []) if (tal[tt.id]) v += tt.per * tal[tt.id]
@@ -657,7 +660,7 @@ export const G = {
       ['race', this.raceMods], ['drink', this.extraMods], ['pets', this.petMods], ['ascension', this.ascensionMods], ['sets', this.setMods],
       ['bestiary', this.bestiaryMods], ['festival', this.festivalMods], ['omens', this.omenMods], ['weather', this.weatherMods], ['streak', this.streakMods],
       ['guild', this.guildMods], ['codex', this.codexMods], ['crown', this.crownMods], ['technique', this.techniqueMods], ['echoes', this.echoMods],
-      ['trials', this.trialMods], ['mythic', this.mythicMods], ['company', this.companyMods], ['home', this.homeMods],
+      ['trials', this.trialMods], ['mythic', this.mythicMods], ['company', this.companyMods], ['home', this.homeMods], ['hunt', this.huntMods],
     ].map(([id, fn]) => [id, sum(fn)])
     // Whatever is left of the modifiers comes from the role, attributes and talents
     const mods = keys.reduce((v, k) => v + this.mod(k), 0)
@@ -824,6 +827,6 @@ export const G = {
   },
 }
 
-Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, guildFallen, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
+Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, guildFallen, hunt, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
 
 export { SKILLS, ITEMS }

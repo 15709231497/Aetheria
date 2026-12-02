@@ -1,6 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
+import SelectButton from 'primevue/selectbutton'
 import { G, state } from '../game/engine.js'
 import { MONSTERS, AREAS, SLAYER_SHOP, monsterLevel } from '../game/data/combat.js'
 import { TASK_KINDS, SLAYER_PERKS, REROLL_COST, BLOCK_COST, BLOCK_MAX, STREAK_CHEST_EVERY } from '../game/data/slayer.js'
@@ -10,6 +12,16 @@ import SkillBanner from '../components/SkillBanner.vue'
 import ItemTile from '../components/ItemTile.vue'
 import GameIcon from '../components/GameIcon.vue'
 import HelpTip from '../components/HelpTip.vue'
+import HuntBounties from '../components/HuntBounties.vue'
+import HuntBeast from '../components/HuntBeast.vue'
+import HuntCrafts from '../components/HuntCrafts.vue'
+import { HUNT_PERKS } from '../game/data/hunt.js'
+
+// The lodge's tabs: the slayer's tasks, the wanted posters, the roaming beast, craft tasks and the shop
+const { t } = useI18n()
+const tab = ref('tasks')
+const tabs = computed(() => ['tasks', 'bounties', 'beast', 'crafts', 'shop'].map(v => ({ value: v, label: t(`hunt.tabs.${v}`) })))
+function huntPerk(p) { if (G.buyHuntPerk(p.id)) { play('level'); G.toast(p.icon, 'slayer.perkBought', { name: t(`hunt.perks.${p.id}.name`) }, 'success') } }
 
 const sl = computed(() => G.ensureSlayer())
 const task = computed(() => state.slayer.task)
@@ -29,7 +41,8 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
 <template>
   <div>
     <SkillBanner skill="slayer" />
-    <div class="two-col" style="margin-top:20px">
+    <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs" style="margin-top:18px" />
+    <div v-if="tab === 'tasks'" class="two-col">
       <div class="panel pad">
         <h3 class="panel-title"><GameIcon name="death-skull" /> {{ $t('slayer.current') }} <HelpTip k="sections.slayerTask" /></h3>
         <template v-if="task && m">
@@ -97,8 +110,22 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
       </div>
     </div>
 
-    <div class="section-title">{{ $t('slayer.perks') }} <HelpTip k="sections.slayerPerks" /></div>
+    <HuntBounties v-else-if="tab === 'bounties'" />
+    <HuntBeast v-else-if="tab === 'beast'" />
+    <HuntCrafts v-else-if="tab === 'crafts'" />
+
+    <template v-else>
+    <div class="row" style="margin-bottom:10px"><span class="tag gold tnum">{{ $t('slayer.points') }}: {{ fmt(state.slayer.points) }}</span></div>
+    <div class="section-title" style="margin-top:0">{{ $t('slayer.perks') }} <HelpTip k="sections.slayerPerks" /></div>
     <div class="grid-wide">
+      <div v-for="p in HUNT_PERKS" :key="p.id" class="card" :class="{ done: G.slayerPerk(p.id) }">
+        <div class="row">
+          <ItemTile :icon="p.icon" tint="#7a4a1f" size="md" :tip="false" />
+          <div class="grow"><div class="card-name">{{ $t(`hunt.perks.${p.id}.name`) }}</div><div class="card-sub">{{ $t(`hunt.perks.${p.id}.desc`) }}</div></div>
+        </div>
+        <Button v-if="G.slayerPerk(p.id)" :label="$t('slayer.owned')" icon="pi pi-check" fluid disabled style="margin-top:14px" />
+        <Button v-else :label="$t('slayer.cost', { n: p.cost })" icon="pi pi-lock-open" fluid style="margin-top:14px" :disabled="state.slayer.points < p.cost" @click="huntPerk(p)" />
+      </div>
       <div v-for="p in SLAYER_PERKS" :key="p.id" class="card" :class="{ done: G.slayerPerk(p.id) }">
         <div class="row">
           <ItemTile :icon="p.icon" tint="#b5179e" size="md" :tip="false" />
@@ -119,6 +146,7 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
         <Button :label="$t('slayer.cost', { n: it.cost })" icon="pi pi-shopping-cart" fluid style="margin-top:14px" :disabled="state.slayer.points < it.cost || (it.id === 'skip' && !task)" @click="buy(it)" />
       </div>
     </div>
+    </template>
   </div>
 </template>
 
