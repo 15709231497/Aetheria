@@ -64,6 +64,13 @@ const rival = computed(() => (props.now, G.ensureRival()))
 const league = computed(() => (props.now, G.ensureLeague()))
 const table = computed(() => (props.now, G.leagueTable()))
 const myPlace = computed(() => table.value.find(r => r.g.id === g.value?.id)?.place || 0)
+const gap = computed(() => G.leagueGap(table.value))
+// The top of the table, and the hero's guild with its neighbours when it is further down
+const shown = computed(() => {
+  const t = table.value, i = t.findIndex(r => r.mine)
+  if (i < 7) return t.slice(0, 8)
+  return [...t.slice(0, 5), null, ...t.slice(i - 1, i + 2)]
+})
 function defend() { if (G.defendSeat()) play('quest') }
 function claimLeague() {
   const r = G.claimLeague()
@@ -145,14 +152,20 @@ function claimAll() {
           <span class="grow small">{{ $t('guilds.league.lastWeek', { place: league.result.place }) }}</span>
           <Button :label="$t('guilds.league.claim')" size="small" @click="claimLeague" />
         </div>
-        <div class="small muted" style="margin-bottom:8px">{{ $t('guilds.league.now', { place: myPlace, time: fmtTime(Math.ceil(G.leagueEndsIn(now) / 1000)) }) }}</div>
+        <div class="small muted">{{ $t('guilds.league.now', { place: myPlace, time: fmtTime(Math.ceil(G.leagueEndsIn(now) / 1000)) }) }}</div>
+        <div class="small gap" :class="gap ? 'warn-text' : 'gold-text'">{{ gap ? $t('guilds.league.gap', { n: fmt(gap.need), place: gap.place, guild: guildName(gap.guild) }) : $t('guilds.league.leading') }}</div>
         <div class="league">
-          <div v-for="r in table.slice(0, 6)" :key="r.g.id" class="league-row" :class="{ me: r.g.id === g.id }">
-            <b class="tnum">{{ r.place }}</b>
-            <GameIcon :name="EMBLEMS[r.g.emblem]" :size="14" :style="{ color: r.g.color }" />
-            <span class="grow">{{ guildName(r.g) }}</span>
-            <span class="small faint tnum">+{{ fmt(r.gain) }}</span>
-          </div>
+          <template v-for="(r, i) in shown" :key="r ? r.g.id : 'gap' + i">
+            <div v-if="!r" class="league-dots">⋯</div>
+            <div v-else class="league-row" :class="{ me: r.mine }">
+              <b class="tnum place">{{ r.place }}</b>
+              <span class="move tnum" :class="r.moved > 0 ? 'up' : r.moved < 0 ? 'down' : ''">{{ r.moved > 0 ? '▲' + r.moved : r.moved < 0 ? '▼' + -r.moved : '' }}</span>
+              <GameIcon :name="EMBLEMS[r.g.emblem]" :size="14" :style="{ color: r.g.color }" />
+              <span class="grow name">{{ guildName(r.g) }}</span>
+              <span v-if="r.shadow" class="tag tiny shadow" v-tooltip.top="$t('guilds.league.shadowTip')">{{ $t('guilds.league.shadow') }}</span>
+              <span class="small tnum gain">+{{ fmt(r.gain) }}</span>
+            </div>
+          </template>
         </div>
         <div class="small faint" style="margin-top:8px">{{ $t('guilds.league.rewardsHint') }}</div>
       </div>
@@ -289,4 +302,13 @@ function claimAll() {
 .league { display: flex; flex-direction: column; gap: 4px; }
 .league-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; font-size: 13px; }
 .league-row.me { background: var(--tint-2); color: var(--gold-hi); }
+.league-row .place { width: 18px; text-align: end; }
+.league-row .move { width: 26px; font-size: 10px; }
+.league-row .move.up { color: var(--ok, #5fd38a); }
+.league-row .move.down { color: var(--bad); }
+.league-row .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.league-row .gain { color: var(--muted); }
+.league-dots { text-align: center; color: var(--faint); line-height: 1; }
+.gap { margin: 2px 0 8px; }
+.tag.shadow { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 </style>

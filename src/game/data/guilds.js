@@ -12,10 +12,12 @@ import { rollName } from './journal.js'
   Names are stored as ids and read from `guilds.*` in the locales.
 */
 
-export const GUILD_COUNT = 12
 export const ROLE_IDS = ['warrior', 'ranger', 'mage', 'artisan', 'rogue', 'paladin']
-// Tiers of the twelve guilds, weakest first; a tier 1 guild only asks for its fee
-const TIER_SPREAD = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5]
+// Tiers of the twenty guilds, weakest first; a tier 1 guild only asks for its fee
+const TIER_SPREAD = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5]
+export const GUILD_COUNT = TIER_SPREAD.length
+// Saves founded with fewer guilds get the rest at these tiers
+const EXTRA_TIERS = [1, 2, 2, 3, 3, 4, 4, 5]
 export const MAX_TIER = 5
 
 // The skills a guild of each role cares about
@@ -57,7 +59,7 @@ const EMBLEMS_BY = {
   paladin: ['dawn_sigil', 'shining_sword', 'crimson_sun', 'laurel', 'white_owl'],
 }
 export const MOTTOS = ['steel', 'together', 'patience', 'shadows', 'stars', 'forge', 'oath', 'hunt', 'coin', 'dawn', 'roots', 'storm', 'silence', 'glory', 'craft', 'road']
-const COLORS = ['#c0392b', '#2e8b57', '#2f6fdf', '#c9a04a', '#9d3fbf', '#3fb6c6', '#d35400', '#7a8a9a', '#e84393', '#16a085', '#8e44ad', '#b8862e']
+const COLORS = ['#c0392b', '#2e8b57', '#2f6fdf', '#c9a04a', '#9d3fbf', '#3fb6c6', '#d35400', '#7a8a9a', '#e84393', '#16a085', '#8e44ad', '#b8862e', '#5b7fd6', '#a0522d', '#4caf50', '#d4a017', '#6a5acd', '#c2185b', '#00897b', '#795548']
 export const PUZZLES = ['riddle', 'sequence', 'lock']
 
 // Ranks inside a guild, by reputation
@@ -157,14 +159,20 @@ const pick = (rng, a) => a[Math.floor(rng() * a.length)]
 
 // The focus of every guild: each role gets one guild of its own, the rest are shared or open.
 // The hero's own role always has a tier 1 guild, so there is somewhere to start
+// Two guilds for every role, four of a few roles, three open to all, and one more of the hero's role
 function focuses(rng, heroRole) {
-  const roles = [...ROLE_IDS].sort(() => rng() - 0.5)
-  const list = roles.map(r => ({ focus: r, roles: [r] }))
-  for (let i = 0; i < 3; i++) {
+  const list = [...ROLE_IDS, ...ROLE_IDS].sort(() => rng() - 0.5).map(r => ({ focus: r, roles: [r] }))
+  for (let i = 0; i < 4; i++) {
     const a = [...ROLE_IDS].sort(() => rng() - 0.5).slice(0, 2 + (rng() < 0.3 ? 1 : 0))
     list.push({ focus: 'multi', roles: a })
   }
-  list.push({ focus: 'open', roles: [] }, { focus: 'open', roles: [] }, { focus: heroRole, roles: [heroRole] })
+  list.push({ focus: 'open', roles: [] }, { focus: 'open', roles: [] }, { focus: 'open', roles: [] }, { focus: heroRole, roles: [heroRole] })
+  return list
+}
+// The shapes of the guilds a save founded with fewer is missing: one of each role and two of a few
+function extraShapes(rng) {
+  const list = [...ROLE_IDS].sort(() => rng() - 0.5).map(r => ({ focus: r, roles: [r] }))
+  for (let i = 0; i < 2; i++) list.push({ focus: 'multi', roles: [...ROLE_IDS].sort(() => rng() - 0.5).slice(0, 2) })
   return list
 }
 
@@ -174,9 +182,20 @@ export function foundGuilds(seed, heroRole = 'warrior') {
   // The hero's role needs a guild in tier 1: swap one of theirs into the first slot
   const own = shapes.findIndex(s => s.focus === heroRole)
   ;[shapes[0], shapes[own]] = [shapes[own], shapes[0]]
-  const used = new Set(), usedEmblems = new Set(), usedNames = new Set()
-  return shapes.map((shape, i) => {
-    const tier = TIER_SPREAD[i]
+  const taken = { used: new Set(), emblems: new Set(), names: new Set() }
+  return shapes.map((shape, i) => makeGuild(rng, shape, i, TIER_SPREAD[i], taken)).sort((a, b) => a.tier - b.tier)
+}
+// More guilds for a save founded with fewer, alongside the ones it has
+export function extendGuilds(list, seed) {
+  if (list.length >= GUILD_COUNT) return []
+  const rng = seeded(seed + 7919)
+  const taken = { used: new Set(list.map(g => g.group + g.emblem)), emblems: new Set(list.map(g => g.emblem)), names: new Set(list.map(g => g.leader)) }
+  const shapes = extraShapes(rng).slice(0, GUILD_COUNT - list.length)
+  return shapes.map((shape, k) => makeGuild(rng, shape, list.length + k, EXTRA_TIERS[k] || 3, taken))
+}
+function makeGuild(rng, shape, i, tier, taken) {
+  const { used, emblems: usedEmblems, names: usedNames } = taken
+  {
     const flavour = shape.focus === 'multi' || shape.focus === 'open' ? pick(rng, ROLE_IDS) : shape.focus
     let group, emblem
     for (let tries = 0; tries < 40; tries++) {
@@ -197,7 +216,7 @@ export function foundGuilds(seed, heroRole = 'warrior') {
       renown: Math.round(tier * 900 + rng() * 700), growth: Math.round(tier * 30 + rng() * 60),
       members: Math.round(6 + tier * 5 + rng() * 14), seed: Math.floor(rng() * 1e9),
     }
-  }).sort((a, b) => a.tier - b.tier)
+  }
 }
 
 // The guild's renown on a given day, with a little noise so the table moves

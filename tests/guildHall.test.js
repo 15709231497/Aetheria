@@ -126,7 +126,7 @@ describe("the guild's standing", () => {
   it('ranks the week and pays the leader’s guild by its place', () => {
     const t0 = Date.now()
     G.ensureLeague(t0)
-    G.addHallRenown(5000)
+    G.addHallRenown(1e5)
     expect(G.leagueTable()[0].g.id).toBe(G.leaderOf())
     vi.spyOn(Date, 'now').mockReturnValue(t0 + 8 * 86400e3)
     const L = G.ensureLeague()
@@ -135,6 +135,28 @@ describe("the guild's standing", () => {
     expect(G.claimLeague().place).toBe(1)
     expect(state.guilds.marks).toBe(marks + 150)
     expect(G.claimLeague()).toBe(null)
+  })
+
+  it('makes the other guilds race through the week, hour by hour', () => {
+    const g = G.guildList().find(x => x.id !== G.leaderOf())
+    const week = 3000, start = (week * 7 - 3) * 86400e3
+    const early = G.npcGain(g, start + 3600e3, week), mid = G.npcGain(g, start + 3.5 * 86400e3, week), end = G.npcGain(g, start + 7 * 86400e3 - 1, week)
+    expect(early).toBeLessThan(mid)
+    expect(mid).toBeLessThan(end)
+    expect(end).toBeGreaterThan(1500 * g.tier * 0.5)
+    // A guild on the hero's heels keeps close behind whatever the hero gains
+    G.ensureLeague()
+    const shadows = Object.keys(G.leagueShadows(G.s.guilds.league.week))
+    expect(shadows.length).toBe(2)
+    G.addHallRenown(50000)
+    const row = G.leagueTable().find(r => r.g.id === shadows[0])
+    expect(row.gain).toBeGreaterThan(50000 * 2 * 0.85)
+  })
+
+  it('tells how far the guild above is', () => {
+    G.ensureLeague()
+    const gap = G.leagueGap()
+    if (gap) expect(gap.need).toBeGreaterThan(0)
   })
 
   it('sends rivals now and then; winning brings renown and a lapse costs some, never the seat', () => {

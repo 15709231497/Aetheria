@@ -4,7 +4,7 @@
    Mixed into G (engine.js); `this` is the engine.
    ========================================================= */
 import {
-  foundGuilds, hashStr, seeded, guildRequirements, acceptsRole, guildPerk, renownOn, guildRoster, rankIndex, RANKS,
+  foundGuilds, extendGuilds, GUILD_COUNT, hashStr, seeded, guildRequirements, acceptsRole, guildPerk, renownOn, guildRoster, rankIndex, RANKS,
   TASK_TYPES, makeTask, asksOf, makePuzzle, lockFeedback, LOCK_DIGITS, LOCK_FACES, FEES, TRIAL_SIZE, PUZZLE_COOLDOWN,
   CONTRACT_SLOTS, CONTRACT_PERIOD, CONTRACT_SIZES_LIST, SWAP_COST, contractReward, GUILD_SHOP, LEAVE_COOLDOWN,
   isMaster, REJOIN_REP_MULT,
@@ -30,6 +30,8 @@ export const guilds = {
       s.list = foundGuilds(hashStr(`${this.s.created}|${this.s.name}`), this.s.role)
       s.founded = today()
     }
+    // Saves from when the realm had fewer guilds get the new ones
+    if (s.list.length < GUILD_COUNT) s.list.push(...extendGuilds(s.list, hashStr(`${this.s.created}|${this.s.name}`)))
     s.rep ||= {}
     s.best ||= {}
     s.seals ||= {}
@@ -44,7 +46,11 @@ export const guilds = {
 
   /* ================= the table ================= */
   // Renown grows on its own every day; what the hero does for a guild adds to it
-  guildRenown(g) { return renownOn(g, today(), this.s.guilds.founded) + this.guildRep(g.id) * 2 + this.hallRenown(g.id) * 2 + this.fallenRenown(g) },
+  // The other guilds also keep what they won in the weekly leagues, and what they are winning this week
+  guildRenown(g) {
+    const league = (this.s.guilds.leagueRenown?.[g.id] || 0) + (g.id !== this.leaderOf() && this.s.guilds.league ? this.npcGain(g) : 0)
+    return renownOn(g, today(), this.s.guilds.founded) + this.guildRep(g.id) * 2 + this.hallRenown(g.id) * 2 + this.fallenRenown(g) + league
+  },
   guildTable() {
     return this.guildList().map(g => ({ g, renown: this.guildRenown(g) }))
       .sort((a, b) => b.renown - a.renown).map((r, i) => ({ ...r, place: i + 1 }))

@@ -127,6 +127,17 @@ export const LEAGUE_REWARDS = [
 ]
 export const LEAGUE_REST = { marks: 20, items: {} }
 export const weekOf = (now = Date.now()) => Math.floor((now / 86400e3 + 3) / 7) // weeks start on Monday
+export const weekStart = week => (week * 7 - 3) * 86400e3
+// How the other guilds race through a week: renown hour by hour at a pace set by their tier
+export const LEAGUE_PACE = { base: 1200, perTier: 900, low: 0.8, spread: 0.6, push: 1.25 }
+// steady: the same every day · sprinter: strong start, then slower · closer: slow start, hard finish
+export const LEAGUE_STYLES = ['steady', 'sprinter', 'closer']
+export const LEAGUE_CURVE = { steady: t => t, sprinter: t => 1 - (1 - t) * (1 - t), closer: t => Math.pow(t, 1.7) }
+// Now and then a guild lands a great deal: a share of its week at once
+export const LEAGUE_BURST = { chance: 0.3, share: 0.1 }
+// Two guilds each week keep pace with the leader's guild, close behind it
+export const LEAGUE_SHADOWS = 2
+export const LEAGUE_SHADOW = [0.88, 0.98]
 // Rivals: a member of the guild challenges the leader now and then; a challenge left too long counts as lost
 export const RIVAL_EVERY = [2, 4] // days between challenges
 export const RIVAL_WINDOW = 48 * 3600e3

@@ -272,3 +272,17 @@ describe('guilds', () => {
     expect(G.taskCur(state.guilds.contracts[0])).toBe(cur)
   })
 })
+
+describe('older realms', () => {
+  it('get the new guilds alongside the twelve they had, keeping theirs', () => {
+    newHero()
+    G.ensureGuilds()
+    const kept = state.guilds.list.slice(0, 12)
+    state.guilds.list = kept.map(g => ({ ...g }))
+    G.ensureGuilds()
+    expect(state.guilds.list).toHaveLength(GUILD_COUNT)
+    expect(state.guilds.list.slice(0, 12).map(g => g.id)).toEqual(kept.map(g => g.id))
+    expect(new Set(state.guilds.list.map(g => g.id)).size).toBe(GUILD_COUNT)
+    expect(new Set(state.guilds.list.map(g => g.emblem)).size).toBe(GUILD_COUNT)
+  })
+})
