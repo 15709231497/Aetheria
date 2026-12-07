@@ -17,6 +17,9 @@ const confirm = useConfirm()
 const s = computed(() => SKILLS[props.skill])
 const lvl = computed(() => G.level(props.skill))
 const prestige = computed(() => G.prestigeOf(props.skill))
+// The best prestige reached in any life keeps paying after rebirth
+const legacy = computed(() => G.prestigeLegacy(props.skill))
+const legacyTip = () => t('prestige.legacyTip', { n: legacy.value, xp: Math.round(legacy.value * PRESTIGE.legacyXp * 100), speed: +(legacy.value * PRESTIGE.legacySpeed * 100).toFixed(1) })
 
 // The speed tag explains itself: every source and what it adds
 const speedTip = () => help('skill.speed', {}, G.speedSources(props.skill).map(x => ({ text: t('speedSrc.' + x.id) + ': ' + (x.v > 0 ? '+' : '') + pct(x.v, 1), kind: x.v < 0 ? 'bad' : '' })))
@@ -25,7 +28,7 @@ function askPrestige() {
     header: t('prestige.title', { skill: s.value.name }),
     message: t('prestige.message', {
       lvl: props.skill === 'hitpoints' ? 10 : 1, xp: PRESTIGE.xpPerLevel * 100, speed: PRESTIGE.speedPerLevel * 100, global: PRESTIGE.globalXp * 100,
-    }),
+    }) + ' ' + t('prestige.legacyNote', { xp: PRESTIGE.legacyXp * 100, speed: PRESTIGE.legacySpeed * 100 }),
     icon: 'pi pi-star',
     acceptLabel: t('prestige.confirm'),
     rejectLabel: t('common.cancel'),
@@ -54,6 +57,7 @@ function askPrestige() {
       <div class="row wrap" style="margin-top:10px">
         <span class="tag gold" v-tooltip.top="() => help('skill.xp')">XP ×{{ G.xpMult(skill).toFixed(2) }}</span>
         <span class="tag arcane" v-tooltip.top="speedTip">{{ $t('skill.speed') }} ×{{ G.speedFactor(skill).toFixed(2) }}</span>
+        <span v-if="legacy" class="tag legacy" v-tooltip.top="legacyTip"><GameIcon name="ankh" :size="12" /> {{ $t('prestige.legacy', { n: legacy }) }}</span>
         <span v-if="skill === 'agility'" class="tag ok">{{ $t('skill.agilityBonus', { v: pct(lvl * 0.002, 1) }) }}</span>
       </div>
     </div>
@@ -66,6 +70,7 @@ function askPrestige() {
 </template>
 
 <style scoped>
+.tag.legacy { display: inline-flex; align-items: center; gap: 5px; color: #c9a8ff; border-color: rgba(179, 140, 255, 0.35); background: rgba(179, 140, 255, 0.1); }
 .stars.maxed { color: var(--gold-hi); filter: drop-shadow(0 0 6px rgba(226, 182, 90, 0.6)); }
 .max-tag { box-shadow: 0 0 14px -4px var(--gold); }
 </style>

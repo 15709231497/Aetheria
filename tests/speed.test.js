@@ -18,10 +18,15 @@ function mined() {
   G.stop()
   return state.stats.actions - before
 }
+// The sky and omens follow the real clock and chance: kept still, so they cannot speed up one of the two
+// runs being compared
 function hero() {
   newHero()
   setLevel('mining', 1)
   state.gold = 1e9
+  vi.spyOn(G, 'sky').mockReturnValue({ mods: {}, monster: 1 })
+  vi.spyOn(G, 'omenMods').mockReturnValue(0)
+  vi.spyOn(G, 'maybeEvent').mockReturnValue(undefined)
 }
 afterEach(() => vi.restoreAllMocks())
 
@@ -29,7 +34,7 @@ describe('action speed bonuses', () => {
   const SOURCES = {
     'a pet that speeds mining': () => { state.pets.rock_golem = Date.now() },
     'a talent': () => { state.hero.xp = 1e9; state.hero.talents.diligent = 5 },
-    'a rebirth upgrade': () => { state.ascension.upgrades.quickened = 5 },
+    'a rebirth upgrade': () => { state.ascension.upgrades.quickened = 5; state.ascension.rev++ },
     'a blessing': () => { setLevel('prayer', 99); expect(G.bless(BLESSINGS.find(b => b.id === 'diligence').id)).toBe(true) },
     'the tool shed': () => { state.rooms.tools = 5 },
     'a trophy': () => { state.trophies[TROPHY_MAP.warren_totem.id] = Date.now() },
@@ -132,7 +137,7 @@ describe('the speed breakdown', () => {
     Object.assign(state.rooms, { tools: 3, workshop: 2 })
     state.pets.rock_golem = Date.now()
     state.hero.talents.diligent = 3
-    state.ascension.upgrades.quickened = 2
+    state.ascension.upgrades.quickened = 2; state.ascension.rev++
     state.tavern.drink = { id: 'ale', t: 600 }
     state.trophies.warren_totem = Date.now()
     state.prestige.mining = 2

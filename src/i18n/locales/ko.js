@@ -2471,7 +2471,6 @@ export default {
     pickHint: '시련은 승천한 뒤 다음 삶에서 시작돼요.',
     confirmNext: '다음 삶은 {name}의 시련 아래서 살아가요.',
     completedToast: '{name}의 시련 완료! 그 보너스는 영원히 당신 거예요.',
-    shopClosed: '자수성가의 삶은 상점에서 아무것도 사지 않아요.',
     onlyMagic: '마법만의 삶: 싸우려면 마법으로 바꾸세요.',
     list: {
       fasting: { name: '단식', rule: '먹을 수 없어요: 자연 회복, 물약, 기도, 능력만으로 버텨요.' },
@@ -4105,14 +4104,13 @@ export default {
     raceTitle: '다음 삶의 종족', raceNow: '이번 삶', raceLivedOne: '한 생을 삶', raceLived: '{n}생을 삶',
     raceIntro: '다른 종족으로 태어날 수 있어요. 한 생을 마친 종족마다 이후 모든 삶의 경험치가 {n}% 올라요.',
     legacy: '유산: 경험치 +{n}% / {max}%', confirmRace: '다음 삶은 {race} 종족이에요.',
-    title: '승천', desc: '에테르 파편을 받고 영웅을 처음부터 다시 시작하세요. 파편은 새 삶을 더 빠르게 해 주는 영구 강화를 사요.',
+    title: '승천',
     shards: '에테르 파편 {n}', shardsWord: '에테르 파편', count: '승천: {n}', total: '얻은 파편: {n}',
     ascendTitle: '승천', formula: '파편은 이번 삶의 총 레벨, 영웅 레벨, 퀘스트 점수, 쓰러뜨린 보스마다 늘어요.',
     ascendNow: '지금 승천', locked: '승천하려면 총 레벨 {n}에 도달하세요.',
     rulesTitle: '일어나는 일', keepLabel: '남는 것:', keep: '이름, 직업, 난이도, 업적, 펫, 통계, 일일 연속, 승천 나무.',
     loseLabel: '잃는 것:', lose: '기술 레벨, 영웅 레벨, 골드, 아이템, 장비와 마법 부여, 퀘스트, 집의 방, 선술집, 탑 기록, 기술 명성.',
-    treeTitle: '승천 나무', resetTree: '모두 환불', resetTitle: '나무 환불', resetMessage: '쓴 파편을 모두 돌려받아 나무를 다시 계획할 수 있어요.', resetConfirm: '환불',
-    refunded: '파편 {n}개 환불', now: '현재: {effect}', requires: '{name} 필요', buy: '강화 · 파편 {n}', bought: '<b>{name}</b> {rank}단계',
+ resetTree: '모두 환불', resetTitle: '나무 환불', resetConfirm: '환불',
     confirmTitle: '승천할까요?', confirmMessage: '영웅이 처음부터 다시 시작하고 에테르 파편 {n}개를 받아요. 되돌릴 수 없어요.',
     done: '환생! 에테르 파편 +{n} (승천 {count})',
     lives: {
@@ -4136,12 +4134,6 @@ export default {
       showLess: '접기',
       unrecordedOne: '이 기록이 시작되기 전에 한 생을 살았어요.',
       unrecorded: '이 기록이 시작되기 전에 {n}생을 살았어요.',
-    },
-    branches: { wisdom: '지혜', fortune: '행운', war: '전쟁' },
-    upgrades: {
-      echoes: '지식의 메아리', memory: '몸의 기억', ancestry: '혈통', dreams: '시간 없는 꿈', quickened: '재빨라진 영혼',
-      gilded: '금빛 영혼', keen_eye: '예리한 눈', inheritance: '유산', beast_bond: '짐승과의 유대', bountiful: '풍요',
-      battle_echo: '전투의 메아리', ironbound: '강철로 묶인 영혼', undying: '불멸', forgemaster: '대장간의 주인', war_banner: '전쟁 깃발', warlord: '영원한 전쟁군주',
     },
   },
 

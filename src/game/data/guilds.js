@@ -12,10 +12,12 @@ import { rollName } from './journal.js'
   Names are stored as ids and read from `guilds.*` in the locales.
 */
 
-export const GUILD_COUNT = 12
 export const ROLE_IDS = ['warrior', 'ranger', 'mage', 'artisan', 'rogue', 'paladin']
-// Tiers of the twelve guilds, weakest first; a tier 1 guild only asks for its fee
-const TIER_SPREAD = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5]
+// Tiers of the twenty guilds, weakest first; a tier 1 guild only asks for its fee
+const TIER_SPREAD = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5]
+export const GUILD_COUNT = TIER_SPREAD.length
+// Saves founded with fewer guilds get the rest at these tiers
+const EXTRA_TIERS = [1, 2, 2, 3, 3, 4, 4, 5]
 export const MAX_TIER = 5
 
 // The skills a guild of each role cares about
@@ -57,7 +59,7 @@ const EMBLEMS_BY = {
   paladin: ['dawn_sigil', 'shining_sword', 'crimson_sun', 'laurel', 'white_owl'],
 }
 export const MOTTOS = ['steel', 'together', 'patience', 'shadows', 'stars', 'forge', 'oath', 'hunt', 'coin', 'dawn', 'roots', 'storm', 'silence', 'glory', 'craft', 'road']
-const COLORS = ['#c0392b', '#2e8b57', '#2f6fdf', '#c9a04a', '#9d3fbf', '#3fb6c6', '#d35400', '#7a8a9a', '#e84393', '#16a085', '#8e44ad', '#b8862e']
+const COLORS = ['#c0392b', '#2e8b57', '#2f6fdf', '#c9a04a', '#9d3fbf', '#3fb6c6', '#d35400', '#7a8a9a', '#e84393', '#16a085', '#8e44ad', '#b8862e', '#5b7fd6', '#a0522d', '#4caf50', '#d4a017', '#6a5acd', '#c2185b', '#00897b', '#795548']
 export const PUZZLES = ['riddle', 'sequence', 'lock']
 
 // Ranks inside a guild, by reputation
@@ -99,6 +101,39 @@ const ROLE_PERKS = {
 }
 const OPEN_PERK = { xp: 0.05, gold: 0.06 }
 const TIER_PERK = [0, 0.6, 0.8, 1, 1.2, 1.4]
+export const isMaster = rank => rank === RANKS.length - 1
+
+/* ---------------- the master's path ----------------
+   A master stands at a crossroads: challenge the guild's leader for the guild, or retire with
+   honours and go on to master another. Leading makes the perk half as strong again and pays more
+   for contracts; retiring keeps a share of the guild's master perk for good, in a seal. */
+export const LEADER_PERK = 1.5
+export const LEADER_PAY = 1.25
+export const SEAL_SHARE = 0.25
+// No stat gathered from seals goes past the full master perk of the best guild that can give it
+export const SEAL_CAP = (() => {
+  const cap = {}
+  for (const mods of [...Object.values(ROLE_PERKS), OPEN_PERK]) for (const [k, v] of Object.entries(mods)) cap[k] = Math.max(cap[k] || 0, v * TIER_PERK[5])
+  return cap
+})()
+// The challenge: a big task in the guild's line, the guild's enigma at its hardest, then a duel
+// (a forge duel against the clock for a guild of artisans)
+export const CHALLENGE_TASK = [0, 30, 45, 60, 80, 100] // minutes of work, by tier
+export const DUEL_RETRY = 24 * 3600e3
+export const FORGE_MINUTES = 20 // the work the master does in a forge duel…
+export const FORGE_LIMIT = 25 * 60e3 // …and the time the hero has to match it
+// A guild that comes back to a retired master: it starts them as a veteran and reputation comes twice as fast
+export const REJOIN_REP = 800
+export const REJOIN_REP_MULT = 2
+// How the leader fights: their moves follow the guild's line
+export const DUEL_MOVES = { warrior: ['slam'], ranger: ['breath'], mage: ['nova', 'mend'], rogue: ['spray'], paladin: ['mend', 'slam'], open: ['slam', 'mend'] }
+export const duelStats = (cl, tier) => ({
+  hp: Math.round((8 + cl * 1.6) * (2.4 + tier * 0.4)),
+  att: Math.round((2 + cl * 0.7) * (1 + tier * 0.04)),
+  def: Math.round((2 + cl * 0.7) * (1 + tier * 0.04)),
+  maxHit: Math.max(2, Math.round((1 + cl * 0.12) * (1.1 + tier * 0.06))),
+  speed: 2.4,
+})
 export function guildPerk(g, rank) {
   const base = {}
   if (g.focus === 'open') Object.assign(base, OPEN_PERK)
@@ -124,14 +159,20 @@ const pick = (rng, a) => a[Math.floor(rng() * a.length)]
 
 // The focus of every guild: each role gets one guild of its own, the rest are shared or open.
 // The hero's own role always has a tier 1 guild, so there is somewhere to start
+// Two guilds for every role, four of a few roles, three open to all, and one more of the hero's role
 function focuses(rng, heroRole) {
-  const roles = [...ROLE_IDS].sort(() => rng() - 0.5)
-  const list = roles.map(r => ({ focus: r, roles: [r] }))
-  for (let i = 0; i < 3; i++) {
+  const list = [...ROLE_IDS, ...ROLE_IDS].sort(() => rng() - 0.5).map(r => ({ focus: r, roles: [r] }))
+  for (let i = 0; i < 4; i++) {
     const a = [...ROLE_IDS].sort(() => rng() - 0.5).slice(0, 2 + (rng() < 0.3 ? 1 : 0))
     list.push({ focus: 'multi', roles: a })
   }
-  list.push({ focus: 'open', roles: [] }, { focus: 'open', roles: [] }, { focus: heroRole, roles: [heroRole] })
+  list.push({ focus: 'open', roles: [] }, { focus: 'open', roles: [] }, { focus: 'open', roles: [] }, { focus: heroRole, roles: [heroRole] })
+  return list
+}
+// The shapes of the guilds a save founded with fewer is missing: one of each role and two of a few
+function extraShapes(rng) {
+  const list = [...ROLE_IDS].sort(() => rng() - 0.5).map(r => ({ focus: r, roles: [r] }))
+  for (let i = 0; i < 2; i++) list.push({ focus: 'multi', roles: [...ROLE_IDS].sort(() => rng() - 0.5).slice(0, 2) })
   return list
 }
 
@@ -141,9 +182,20 @@ export function foundGuilds(seed, heroRole = 'warrior') {
   // The hero's role needs a guild in tier 1: swap one of theirs into the first slot
   const own = shapes.findIndex(s => s.focus === heroRole)
   ;[shapes[0], shapes[own]] = [shapes[own], shapes[0]]
-  const used = new Set(), usedEmblems = new Set(), usedNames = new Set()
-  return shapes.map((shape, i) => {
-    const tier = TIER_SPREAD[i]
+  const taken = { used: new Set(), emblems: new Set(), names: new Set() }
+  return shapes.map((shape, i) => makeGuild(rng, shape, i, TIER_SPREAD[i], taken)).sort((a, b) => a.tier - b.tier)
+}
+// More guilds for a save founded with fewer, alongside the ones it has
+export function extendGuilds(list, seed) {
+  if (list.length >= GUILD_COUNT) return []
+  const rng = seeded(seed + 7919)
+  const taken = { used: new Set(list.map(g => g.group + g.emblem)), emblems: new Set(list.map(g => g.emblem)), names: new Set(list.map(g => g.leader)) }
+  const shapes = extraShapes(rng).slice(0, GUILD_COUNT - list.length)
+  return shapes.map((shape, k) => makeGuild(rng, shape, list.length + k, EXTRA_TIERS[k] || 3, taken))
+}
+function makeGuild(rng, shape, i, tier, taken) {
+  const { used, emblems: usedEmblems, names: usedNames } = taken
+  {
     const flavour = shape.focus === 'multi' || shape.focus === 'open' ? pick(rng, ROLE_IDS) : shape.focus
     let group, emblem
     for (let tries = 0; tries < 40; tries++) {
@@ -164,7 +216,7 @@ export function foundGuilds(seed, heroRole = 'warrior') {
       renown: Math.round(tier * 900 + rng() * 700), growth: Math.round(tier * 30 + rng() * 60),
       members: Math.round(6 + tier * 5 + rng() * 14), seed: Math.floor(rng() * 1e9),
     }
-  }).sort((a, b) => a.tier - b.tier)
+  }
 }
 
 // The guild's renown on a given day, with a little noise so the table moves
@@ -203,7 +255,7 @@ export const TASK_TYPES = {
   kill: { read: (G, t) => G.s.bestiary.kills[t.monster] || 0, icon: 'crossed-swords' },
   kills: { read: G => G.s.stats.kills, icon: 'crossed-swords' },
   elite: { read: G => G.s.stats.elites || 0, icon: 'crowned-skull' },
-  xp: { read: (G, t) => G.s.skills[t.skill].xp, icon: 'upgrade' },
+  xp: { read: (G, t) => G.s.skills[t.skill].xp + (G.s.skills[t.skill].over || 0), icon: 'upgrade' },
   dungeon: { read: G => G.s.stats.dungeons || 0, icon: 'castle-ruins' },
   slayer: { read: G => G.s.slayer.completed || 0, icon: 'death-skull' },
   deliver: { read: (G, t) => G.qty(t.item), icon: 'knapsack', deliver: true },
@@ -276,10 +328,11 @@ export const CONTRACT_SIZES_LIST = [10, 18, 30] // minutes of play: quick, norma
 
 export function contractReward(G, g, size) {
   const f = size / 15
+  const pay = (G.s?.guilds?.leader === g.id ? LEADER_PAY : 1) * (1 + (G.hallContractPay?.(g.id) || 0))
   return {
-    marks: Math.round((3 + g.tier * 2) * f),
+    marks: Math.round((3 + g.tier * 2) * f * pay),
     rep: Math.round((15 + g.tier * 4) * f),
-    gold: Math.round((150 + G.heroLevel() * 60) * g.tier * f),
+    gold: Math.round((150 + G.heroLevel() * 60) * g.tier * f * pay),
   }
 }
 
@@ -353,3 +406,25 @@ export const GUILD_SHOP = [
 ]
 
 export const LEAVE_COOLDOWN = 3600e3 // before joining another guild
+
+/* ---------------- the leader who falls ---------------- */
+// Every leader has a nature, rolled from the guild's seed; it weighs on what they do once beaten
+export const NATURES = ['honorable', 'proud', 'spiteful', 'ambitious', 'wanderer']
+export const natureOf = g => NATURES[hashStr(`${g.seed}|nature`) % NATURES.length]
+// stay: a master of the guild, who can be taken on in the hall · retire: leaves the guild for good
+// rival: comes back to win the seat back · defect: leads the way in another guild
+// mercenary: sells their sword, and waits in the tavern for the hero to hire them
+export const FATES = ['stay', 'retire', 'rival', 'defect', 'mercenary']
+export const FATE_ODDS = {
+  honorable: { stay: 0.6, retire: 0.2, mercenary: 0.1, rival: 0.05, defect: 0.05 },
+  proud: { retire: 0.5, defect: 0.2, mercenary: 0.15, stay: 0.1, rival: 0.05 },
+  spiteful: { rival: 0.55, retire: 0.15, defect: 0.15, mercenary: 0.1, stay: 0.05 },
+  ambitious: { defect: 0.55, rival: 0.15, retire: 0.1, stay: 0.1, mercenary: 0.1 },
+  wanderer: { mercenary: 0.6, retire: 0.2, stay: 0.1, defect: 0.05, rival: 0.05 },
+}
+export const FALLEN_RETURN = [3, 6] // days before a spiteful leader comes back for the seat
+export const FALLEN_STRENGTH = 1.35 // how much stronger than a usual rival they come back
+export const FALLEN_RENOWN = 800 // renown a guild gains when a fallen leader joins it
+export const FALLEN_RUMOUR = 0.25 // chance each day of word about where a fallen leader went
+// The trade a fallen leader takes up as a mercenary, by their role
+export const FALLEN_MERC = { warrior: 'squire', paladin: 'cleric', ranger: 'archer', rogue: 'archer', mage: 'mage', artisan: 'squire' }

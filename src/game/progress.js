@@ -108,7 +108,11 @@ export const progress = {
   doPrestige(skill) {
     if (!this.canPrestige(skill)) return false
     this.s.skills[skill].xp = skill === 'hitpoints' ? XP_TABLE[10] : 0
+    this.s.skills[skill].over = 0
     this.s.prestige[skill] = this.prestigeOf(skill) + 1
+    // The best prestige of every skill is kept with the rebirths
+    const asc = this.s.ascension
+    asc.prestigeBest = { ...(asc.prestigeBest || {}), [skill]: Math.max(asc.prestigeBest?.[skill] || 0, this.prestigeOf(skill)) }
     if (skill === 'hitpoints') this.s.hp = Math.min(this.s.hp, this.maxHp())
     const act = this.s.activity
     if (act && act.type === 'skill' && act.skill === skill) this.stop()

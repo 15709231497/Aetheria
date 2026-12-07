@@ -9,6 +9,8 @@ import { FRAIL_HP } from './data/trials.js'
 
 const ELIXIR_DURATION = 1800
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
+// The most containers opened with one press of Open all, so a huge pile never stalls the page
+const OPEN_MAX = 5000
 
 export const inventory = {
   /* ================= inventory ================= */
@@ -56,7 +58,7 @@ export const inventory = {
   buy(id, n, price) {
     const cost = n * price
     // A self-made life buys nothing from the shop
-    if (this.underTrial('selfmade')) { this.toast('anvil-impact', 'trials.shopClosed', {}, 'warn'); return false }
+    if (this.shopClosed()) { this.toast('anvil-impact', 'trials.shopClosed', {}, 'warn'); return false }
     if (n <= 0 || this.s.gold < cost) return false
     this.s.gold -= cost
     this.addItem(id, n)
@@ -99,6 +101,14 @@ export const inventory = {
       }
     }
     return got
+  },
+  // Opens up to `n` of a container at once and adds up what came out (null when there was none)
+  openChests(id, n = Infinity) {
+    const count = Math.min(n, this.qty(id), OPEN_MAX)
+    if (count <= 0) return null
+    const got = {}
+    for (let i = 0; i < count; i++) for (const [k, v] of Object.entries(this.openChest(id) || {})) got[k] = (got[k] || 0) + v
+    return { opened: count, got }
   },
 
   /* ================= equipment and tools ================= */
@@ -154,7 +164,9 @@ export const inventory = {
   maxHp() {
     const hp = Math.max(1, Math.round((this.level('hitpoints') + Math.floor(this.mod('maxHp'))) * this.raceHpMult()))
     // A frail life has half the health
-    return this.underTrial('frail') ? Math.max(1, Math.floor(hp * FRAIL_HP)) : hp
+    // A frail life, and the glass heart, halve the health
+    const half = (this.underTrial('frail') ? FRAIL_HP : 1) * (this.aetherFlag('halfHp') ? 0.5 : 1)
+    return half < 1 ? Math.max(1, Math.floor(hp * half)) : hp
   },
   heal(n) { this.s.hp = Math.min(this.maxHp(), this.s.hp + n) },
   foodHeal(id) { return Math.floor(ITEMS[id].heal * this.healMult()) },

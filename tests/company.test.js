@@ -125,6 +125,7 @@ describe('the company', () => {
     expect(G.partySlots()).toBe(PARTY_SLOTS)
     expect(G.toggleParty('mage')).toBe(false)
     state.ascension.upgrades.war_banner = 1
+    state.ascension.rev++
     expect(G.partySlots()).toBe(PARTY_SLOTS + 1)
     expect(G.toggleParty('mage')).toBe(true)
   })

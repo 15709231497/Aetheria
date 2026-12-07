@@ -33,6 +33,7 @@ import RunesGame from '../components/RunesGame.vue'
 import ShoesGame from '../components/ShoesGame.vue'
 import BardsGame from '../components/BardsGame.vue'
 import KeeperTalk from '../components/KeeperTalk.vue'
+import TavernStranger from '../components/TavernStranger.vue'
 import ExpeditionsPanel from '../components/ExpeditionsPanel.vue'
 
 const { t: $tr } = useI18n()
@@ -180,6 +181,7 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
     </div>
 
     <KeeperTalk />
+    <TavernStranger />
 
     <Tabs v-model:value="tab" style="margin-top:18px">
       <TabList>

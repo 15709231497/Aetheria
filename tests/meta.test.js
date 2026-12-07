@@ -147,19 +147,22 @@ describe('ascension', () => {
     expect(state.achievements.total_50).toBe(1)
   })
 
-  it('upgrades follow the tree and can be refunded', () => {
-    state.ascension.shards = 100
-    expect(G.buyUpgrade('memory')).toBe(false) // needs echoes first
-    expect(G.buyUpgrade('echoes')).toBe(true)
-    expect(G.buyUpgrade('memory')).toBe(true)
-    expect(G.ascensionMods('xp')).toBeCloseTo(0.05)
-    const spent = 100 - state.ascension.shards
-    expect(G.resetUpgrades()).toBe(spent)
-    expect(state.ascension.shards).toBe(100)
+  it('climbs a branch tier by tier and gives the shards back', () => {
+    state.ascension.shards = 1000
+    expect(G.buyUpgrade('ancestry')).toBe(false) // its tier needs 60 shards spent in Wisdom
+    for (let i = 0; i < 5; i++) G.buyUpgrade('echoes')
+    expect(G.branchSpent('wisdom')).toBe(75)
+    expect(G.buyUpgrade('ancestry')).toBe(true)
+    expect(G.ascensionMods('xp')).toBeCloseTo(0.15)
+    const spent = 1000 - state.ascension.shards
+    state.ascension.freeRespec = true
+    expect(G.resetTree()).toBe(spent)
+    expect(state.ascension.shards).toBe(1000)
   })
 
-  it('applies head-start upgrades on the next life', () => {
+  it('applies head-start nodes on the next life', () => {
     state.ascension.upgrades = { echoes: 1, ancestry: 2, gilded: 1, inheritance: 1 }
+    state.ascension.rev++
     for (const sk of Object.keys(state.skills)) setLevel(sk, 40)
     G.ascend()
     expect(G.level('mining')).toBe(10)

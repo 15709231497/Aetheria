@@ -23,7 +23,7 @@ export const company = {
   mercHireCost() { return hireCost(this.combatLevel()) },
   hireMerc(role) {
     const c = this.s.company
-    if (!MERC_ROLES[role] || c.members.some(m => m.role === role && !m.unique)) return null
+    if (!MERC_ROLES[role] || c.members.some(m => m.role === role && !m.unique && !m.fallen)) return null
     const cost = this.mercHireCost()
     if (this.s.gold < cost) { this.toast('two-coins', 'company.noGold', { n: cost }, 'warn'); return null }
     this.s.gold -= cost
@@ -140,6 +140,7 @@ export const company = {
     const weekly = act.kind === 'weekly'
     const dealt = Math.min(weekly ? this.weeklyIncoming(act, total) : total, act.mHp)
     act.mHp -= dealt
+    if (act.kind === 'beast') this.beastHit(act)
     this.track(act, 'dealt', dealt)
     if (act.mech?.charge) act.mech.charge.dealt += breaking
     this.emit('hit', { who: 'merc', dmg: total })

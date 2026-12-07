@@ -21,7 +21,9 @@ const party = computed(() => state.company.party)
 // With every place taken, the others cannot be switched on until someone steps out
 const slots = computed(() => G.partySlots())
 const full = computed(() => party.value.length >= slots.value)
-const recruits = computed(() => MERC_ROLE_IDS.filter(r => !members.value.some(m => m.role === r && !m.unique)))
+const recruits = computed(() => MERC_ROLE_IDS.filter(r => !members.value.some(m => m.role === r && !m.unique && !m.fallen)))
+// Guild leaders the hero beat who turned to selling their sword
+const strangers = computed(() => (void members.value.length, void state.guilds?.fallen, G.strangersWaiting()))
 // Companions met along the way: the ones waiting to join, and the ones still out there
 const waiting = computed(() => (void state.journal.chapters, void state.stats.affairs, G.uniquesWaiting()))
 const unmet = computed(() => UNIQUE_IDS.filter(id => !G.uniqueOpen(id) && !G.companyMember(id)))
@@ -100,6 +102,25 @@ function dismiss(m) {
             <div class="small muted">{{ $t(`company.roles.${r}.desc`) }}</div>
           </div>
           <Button :label="$t('company.hire', { n: fmt(hireCost) })" icon="pi pi-wallet" size="small" :disabled="state.gold < hireCost" @click="G.hireMerc(r)" />
+        </div>
+      </div>
+    </template>
+
+    <!-- A fallen guild leader, now a sword for hire -->
+    <template v-if="strangers.length">
+      <div class="section-title" style="margin-top:20px">{{ $t('company.strangers') }}</div>
+      <div class="list">
+        <div v-for="f in strangers" :key="f.gid" class="member unique">
+          <ItemTile icon="hooded-figure" tint="#5a4a6a" size="md" :tip="false" />
+          <div class="grow">
+            <div class="row wrap" style="gap:6px">
+              <b>{{ $t('company.strangerName') }}</b>
+              <span class="small muted">{{ $t(`company.roles.${({ warrior: 'squire', paladin: 'cleric', ranger: 'archer', rogue: 'archer', mage: 'mage', artisan: 'squire' })[f.role]}.name`) }}</span>
+            </div>
+            <p class="small muted bio">{{ $t(`company.strangerBio.${f.nature}`) }}</p>
+            <div class="small ok-text"><GameIcon name="sparkles" :size="11" /> {{ $t('company.strangerPerk') }}</div>
+          </div>
+          <Button :label="$t('company.hire', { n: fmt(G.strangerCost()) })" icon="pi pi-wallet" size="small" :disabled="state.gold < G.strangerCost()" @click="G.hireStranger(f.gid)" />
         </div>
       </div>
     </template>

@@ -26,6 +26,7 @@ function row(s) {
     case 'crop': return { icon: s.crop.icon, tint: s.crop.tint, name: t('inventory.from.harvestOf', { crop: crop(s.crop.id) }), to: '/skill/farming', req: lvl('farming', s.crop.lvl) }
     case 'cross': return { icon: s.crop.icon, tint: s.crop.tint, name: t('inventory.from.cross', { a: crop(s.parents[0]), b: crop(s.parents[1]) }), to: '/skill/farming', req: lvl('farming', s.crop.lvl) }
     case 'harvest': return { icon: 'sickle', name: t('inventory.from.harvest'), to: '/skill/farming' }
+    case 'guildLeader': return { icon: 'crowned-skull', name: t('inventory.from.guildLeader'), to: '/guilds' }
     case 'building': return { icon: BUILDINGS[s.building].icon, name: t(`farm.buildings.${s.building}.name`), to: '/skill/farming' }
     case 'stolen': return { icon: 'hooded-figure', name: t('inventory.from.stolen'), to: '/skill/thieving', req: lvl('thieving', s.lvl) }
     case 'heist': return { icon: s.heist.icon, name: t(`thief.heists.${s.heist.id}.name`), to: '/skill/thieving', req: lvl('thieving', s.heist.req.thieving) }

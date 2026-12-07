@@ -49,6 +49,7 @@ function build() {
   for (const c of CROPS) if (!c.festival) add(c.id, { kind: 'crop', crop: c })
   for (const h of HYBRIDS) add(h.id + '_seed', { kind: 'cross', crop: CROPS.find(c => c.id === h.id), parents: h.parents })
   add('seed_pouch', { kind: 'harvest' })
+  add('guild_mantle', { kind: 'guildLeader' })
   for (const [id, b] of Object.entries(BUILDINGS)) for (const item of Object.keys(b.makes || {})) add(item, { kind: 'building', building: id })
 
   const drops = (m, kind, extra = {}) => { for (const d of m.drops || []) add(d.item, { kind, monster: m, chance: d.chance, ...extra }) }

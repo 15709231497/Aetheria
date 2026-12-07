@@ -95,7 +95,10 @@ export const combat = {
   // Returns a { key, params } message if the current style cannot attack, or null
   attackBlocker() {
     const type = this.styleType()
+    if (this.underTrial('pacifist')) return msg('trials.noFighting')
     if (this.underTrial('arcane') && type !== 'magic') return msg('trials.onlyMagic')
+    if (this.underTrial('steel') && type !== 'melee') return msg('trials.onlyMelee')
+    if (this.underTrial('hunter') && type !== 'ranged') return msg('trials.onlyRanged')
     if (type === 'ranged') {
       const w = this.s.equipment.weapon
       if (!w || ITEMS[w].style !== 'ranged') return msg('msg.needBow')
@@ -126,6 +129,10 @@ export const combat = {
     if (act.kind === 'omen') return this.omenCreature(act.target)
     if (act.kind === 'weekly') return this.weeklyMonster(act)
     if (act.kind === 'festival') return this.festivalCreature()
+    if (act.kind === 'guildDuel') return this.duelLeader()
+    if (act.kind === 'guildRival') return this.rivalMonster()
+    if (act.kind === 'bounty') { const p = this.posterById(act.target); return p ? this.bountyMonster(p) : null }
+    if (act.kind === 'beast') return this.beastMonster()
     const m = MONSTERS[act.target] && this.memo('mon|' + act.target, this.scaleMonster, MONSTERS[act.target])
     return m && act.elite ? this.eliteMonster(m, act.elite) : m
   },
@@ -148,6 +155,10 @@ export const combat = {
     }
     if (kind === 'omen' && !(this.canHunt() && this.activeOmen().hunt === target)) return this.toast('crystal-ball', 'omens.gone', {}, 'warn')
     if (kind === 'festival' && !this.canFightWraith()) return this.toast('ice-spell-cast', 'festival.closed', {}, 'warn')
+    if (kind === 'bounty' && !this.bountyOpen(this.posterById(target))) return this.toast('paw-print', 'hunt.notFound', {}, 'warn')
+    if (kind === 'beast' && !this.beastFound()) return this.toast('paw-print', 'hunt.beastHidden', {}, 'warn')
+    if (kind === 'guildRival' && !this.rival()) return this.toast('crossed-swords', 'guilds.league.noRival', {}, 'warn')
+    if (kind === 'guildDuel' && !this.duelOpen()) return this.toast('crossed-swords', 'guilds.master.duelClosed', {}, 'warn')
     if (kind === 'weekly' && !this.canWeekly()) return this.toast('crowned-skull', this.weeklyUnlocked() ? 'weekly.alreadySlain' : 'weekly.locked', {}, 'warn')
     if (kind === 'dungeon') {
       const dg = DUNGEONS.find(d => d.id === target)
@@ -162,6 +173,8 @@ export const combat = {
     if (kind !== 'area') this.bringParty(act)
     this.spawn(act)
     if (kind === 'weekly') this.beginWeeklyAttempt(act)
+    // The roaming beast keeps its wounds from one fight to the next
+    if (kind === 'beast') act.mHp = this.ensureBeast().hp
     this.s.activity = act
     this.emit('activity')
   },
@@ -251,10 +264,15 @@ export const combat = {
   killMonster(m) {
     const act = this.s.activity
     if (act.kind === 'weekly') return this.weeklyKilled(m)
+    if (act.kind === 'guildDuel') return this.guildDuelKilled(m)
+    if (act.kind === 'guildRival') return this.guildRivalKilled(m)
+    if (act.kind === 'bounty') return this.bountyKilled(m)
+    if (act.kind === 'beast') return this.beastKilled(m)
     const st = this.s
     st.stats.kills++
     st.killsBy[m.id] = (st.killsBy[m.id] || 0) + 1
     this.countBeast(m.id)
+    this.huntKill(m, act)
     this.festivalKill(m)
     this.addStreak()
     act.runKills++
@@ -354,12 +372,32 @@ export const combat = {
   die(m) {
     const act = this.s.activity
     this.s.stats.deaths++
+    // A deathless life ends its trial at the first fall
+    if (this.underTrial('deathless')) { this.giveUpTrial(); this.log('skull-crossed-bones', 'log.deathlessFailed', {}) ; this.toast('skull-crossed-bones', 'trials.deathlessFailed', {}, 'warn') }
     if (act.kind !== 'weekly') this.loseStreak()
     this.companyFell(act)
     this.s.hp = this.maxHp()
     // Falling to the weekly boss only ends the attempt
-    const lost = act.kind === 'weekly' || act.kind === 'festival' ? 0 : Math.floor(this.s.gold * this.diff().death)
+    const lost = ['weekly', 'festival', 'guildDuel', 'guildRival', 'bounty', 'beast'].includes(act.kind) ? 0 : Math.floor(this.s.gold * this.diff().death)
     if (lost > 0) this.s.gold -= lost
+    if (act.kind === 'guildRival') {
+      this.guildRivalFell()
+      this.stop(msg('guilds.league.rivalBeatYou', { name: m.name }))
+      this.emit('death', m)
+      return
+    }
+    if (act.kind === 'bounty' || act.kind === 'beast') {
+      if (act.kind === 'bounty') this.bountyFell()
+      this.stop(msg(act.kind === 'bounty' ? 'hunt.bountyFled' : 'hunt.beastFled', { name: m.name }))
+      this.emit('death', m)
+      return
+    }
+    if (act.kind === 'guildDuel') {
+      this.guildDuelFell()
+      this.stop(msg('guilds.master.duelLost', { name: m.name }))
+      this.emit('death', m)
+      return
+    }
     this.log('broken-skull', lost > 0 ? 'log.deathGold' : 'log.death', { monster: '@monster:' + m.id, gold: lost })
     if (act.kind === 'dungeon') this.stop(msg('msg.diedDungeon', { dungeon: '@dungeon:' + act.target, room: act.room + 1, gold: lost }))
     else if (act.kind === 'tower') this.stop(msg('msg.diedTower', { floor: act.floor, best: this.s.tower.best, gold: lost }))

@@ -214,6 +214,7 @@ Found a bug or have an idea? Use **Settings › Feedback** in the game, leave a 
 <h2>🙏 Credits</h2>
 
 - Made by [Crystal](https://github.com/3Vynia).
+- Translations by players: Simplified Chinese by [@15709231497](https://github.com/15709231497).
 - Icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 - Fonts from Google Fonts: Marcellus SC, Alegreya Sans, Gowun Batang and Dodum, Shippori Mincho and Zen Kaku Gothic New.
 

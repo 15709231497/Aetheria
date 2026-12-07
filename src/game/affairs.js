@@ -96,19 +96,20 @@ export const affairs = {
   affairWait() { const a = this.affair(); return a ? Math.max(0, a.waitUntil - Date.now()) : 0 },
   affairRewardNow() {
     const a = this.affair(), g = a && this.guildById(a.guild)
-    return a && g ? affairReward(this, g, a.level, a.hints) : null
+    return a && g ? this.archiveReward(affairReward(this, g, a.level, a.hints)) : null
   },
 
   /* ---------- where an enigma is: a guild affair, or the entry trial of a guild ---------- */
   enigmaHolder(where = 'affair') {
+    if (where === 'challenge') { const c = this.s.guilds?.challenge; return c?.enigma ? c : null }
     if (where !== 'trial') return this.affair()
     const tr = this.s.guilds?.trial
     return tr?.enigma ? tr : null
   },
   // Whether its enigma can be worked on now: an affair once its leads are followed, a trial until solved
   enigmaOpen(where = 'affair') {
-    if (where !== 'trial') return this.affairReady()
-    const tr = this.enigmaHolder('trial')
+    if (where !== 'trial' && where !== 'challenge') return this.affairReady()
+    const tr = this.enigmaHolder(where)
     return !!tr && !tr.solved
   },
 
@@ -116,7 +117,7 @@ export const affairs = {
   // The share of the enigma's secrets known so far, from 0 to 1. Some are known from the start;
   // everything about a trial's is known
   affairKnown(where = 'affair') {
-    if (where === 'trial') return 1
+    if (where === 'trial' || where === 'challenge') return 1
     const a = this.affair()
     if (!a) return 0
     const total = a.leads.length + 1
@@ -139,7 +140,13 @@ export const affairs = {
   },
 
   /* ---------- hints: a guild mate helps, for marks and a smaller reward ---------- */
-  hintCost() { const a = this.affair(); return a ? HINT_COST * (a.hints + 1) : 0 },
+  // The hall's archive pays for the first hint
+  hintCost() { const a = this.affair(); return a ? (a.hints === 0 && this.hallArchive().freeHint ? 0 : HINT_COST * (a.hints + 1)) : 0 },
+  // The hall's archive adds to what an affair pays
+  archiveReward(r) {
+    const f = 1 + this.hallArchive().reward
+    return f === 1 ? r : { marks: Math.round(r.marks * f), rep: r.rep, gold: Math.round(r.gold * f) }
+  },
   canHint() {
     const a = this.affair()
     return !!a && a.status === 'active' && this.s.guilds.marks >= this.hintCost() && this.affairHintAvailable()
@@ -205,7 +212,7 @@ export const affairs = {
   },
   affairWeigh(left, right, where = 'affair') {
     const a = this.enigmaHolder(where)
-    const waiting = where === 'trial' ? this.puzzleWait() > 0 : this.affairWait() > 0
+    const waiting = where === 'trial' ? this.puzzleWait() > 0 : where === 'challenge' ? this.challengeWait() > 0 : this.affairWait() > 0
     if (!this.enigmaOpen(where) || a.enigma.kind !== 'balance' || waiting) return null
     return weigh(a.enigma, left, right)
   },
@@ -229,11 +236,12 @@ export const affairs = {
   },
   closeAffair(solved) {
     const s = this.s.guilds, a = s.affair, g = this.guildById(a.guild)
-    const reward = solved && g ? affairReward(this, g, a.level, a.hints) : null
+    const reward = solved && g ? this.archiveReward(affairReward(this, g, a.level, a.hints)) : null
     if (reward) {
       s.marks += reward.marks
       this.addGold(reward.gold)
       this.addGuildRep(reward.rep)
+      this.addHallRenown(reward.rep)
       this.s.stats.affairs = (this.s.stats.affairs || 0) + 1
       this.companyAffairSettled()
       if (!a.hints) this.s.stats.affairsAlone = (this.s.stats.affairsAlone || 0) + 1
@@ -241,15 +249,15 @@ export const affairs = {
     } else this.log('cross-mark', 'log.affairLost', { affair: '@affair:' + a.kind })
     this.emit('affairClosed', { kind: a.kind, solved, reward })
     s.affair = null
-    s.affairAt = Date.now() + AFFAIR_PERIOD
+    s.affairAt = Date.now() + AFFAIR_PERIOD * (1 - this.hallArchive().sooner)
     return solved ? 'solved' : 'lost'
   },
   /* ---------- the entry trial ---------- */
   // Every guild sets the same kind of enigma to those who would join it, one notch easier than its affairs
-  trialEnigma(g, rng) {
+  // level: how hard (the entry trial's is a step below the guild's usual, the leader's the hardest)
+  trialEnigma(g, rng, level = Math.max(0, this.enigmaLevel(g) - 1)) {
     const pool = g.focus === 'open' || g.focus === 'multi' ? Object.keys(AFFAIRS) : AFFAIRS_BY[g.focus]
     const kind = pool[g.seed % pool.length]
-    const level = Math.max(0, this.enigmaLevel(g) - 1)
     const enigma = makeEnigma(AFFAIRS[kind].enigma, seeded(Math.floor(rng() * 1e9)), level)
     const ctx = {}
     if (enigma.kind === 'deduction') {
@@ -260,9 +268,12 @@ export const affairs = {
     return { kind, level, enigma, ctx }
   },
   // Returns 'right', 'wrong' (after a wait the enigma can be tried again) or null
-  answerTrial(answer) {
-    const tr = this.enigmaHolder('trial')
-    if (!tr || tr.solved || this.puzzleWait() > 0) return null
+  answerTrial(answer) { return this.answerEnigmaOf('trial', answer) },
+  // The same for a trial's enigma or a challenge's
+  answerEnigmaOf(where, answer) {
+    const tr = this.enigmaHolder(where)
+    const wait = where === 'challenge' ? this.challengeWait() : this.puzzleWait()
+    if (!tr || tr.solved || wait > 0) return null
     const e = tr.enigma
     if (enigmaRight(e, answer)) { tr.solved = true; return 'right' }
     if (e.kind === 'beam' || e.kind === 'astrolabe') return 'wrong'

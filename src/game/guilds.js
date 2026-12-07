@@ -4,9 +4,10 @@
    Mixed into G (engine.js); `this` is the engine.
    ========================================================= */
 import {
-  foundGuilds, hashStr, seeded, guildRequirements, acceptsRole, guildPerk, renownOn, guildRoster, rankIndex, RANKS,
+  foundGuilds, extendGuilds, GUILD_COUNT, hashStr, seeded, guildRequirements, acceptsRole, guildPerk, renownOn, guildRoster, rankIndex, RANKS,
   TASK_TYPES, makeTask, asksOf, makePuzzle, lockFeedback, LOCK_DIGITS, LOCK_FACES, FEES, TRIAL_SIZE, PUZZLE_COOLDOWN,
   CONTRACT_SLOTS, CONTRACT_PERIOD, CONTRACT_SIZES_LIST, SWAP_COST, contractReward, GUILD_SHOP, LEAVE_COOLDOWN,
+  isMaster, REJOIN_REP_MULT,
 } from './data/guilds.js'
 
 const DAY = 86400e3
@@ -17,7 +18,9 @@ export const guildsState = () => ({
   // rep: reputation earned in each guild · marks: guild marks to spend · trial: the entry trial under way
   // contracts / period: the current contracts and the four-hour period they belong to · leftAt: when the hero last left a guild
   // affair / affairAt: the guild affair offered or under way, and when the next one comes · talked: words with people of the journal
-  guilds: { list: [], founded: 0, member: null, joined: 0, rep: {}, marks: 0, trial: null, contracts: [], period: -1, leftAt: 0, best: {}, affair: null, affairAt: 0, talked: {} },
+  // leader: the guild the hero leads · seals: guilds retired from with honours, and the share of their perk kept
+  // challenge: the challenge for a guild's leadership under way · led: when each guild was first led
+  guilds: { list: [], founded: 0, member: null, joined: 0, rep: {}, marks: 0, trial: null, contracts: [], period: -1, leftAt: 0, best: {}, affair: null, affairAt: 0, talked: {}, leader: null, seals: {}, challenge: null, led: {} },
 })
 
 export const guilds = {
@@ -27,8 +30,12 @@ export const guilds = {
       s.list = foundGuilds(hashStr(`${this.s.created}|${this.s.name}`), this.s.role)
       s.founded = today()
     }
+    // Saves from when the realm had fewer guilds get the new ones
+    if (s.list.length < GUILD_COUNT) s.list.push(...extendGuilds(s.list, hashStr(`${this.s.created}|${this.s.name}`)))
     s.rep ||= {}
     s.best ||= {}
+    s.seals ||= {}
+    s.led ||= {}
     if (!Array.isArray(s.contracts)) s.contracts = []
     return s
   },
@@ -39,7 +46,11 @@ export const guilds = {
 
   /* ================= the table ================= */
   // Renown grows on its own every day; what the hero does for a guild adds to it
-  guildRenown(g) { return renownOn(g, today(), this.s.guilds.founded) + this.guildRep(g.id) * 2 },
+  // The other guilds also keep what they won in the weekly leagues, and what they are winning this week
+  guildRenown(g) {
+    const league = (this.s.guilds.leagueRenown?.[g.id] || 0) + (g.id !== this.leaderOf() && this.s.guilds.league ? this.npcGain(g) : 0)
+    return renownOn(g, today(), this.s.guilds.founded) + this.guildRep(g.id) * 2 + this.hallRenown(g.id) * 2 + this.fallenRenown(g) + league
+  },
   guildTable() {
     return this.guildList().map(g => ({ g, renown: this.guildRenown(g) }))
       .sort((a, b) => b.renown - a.renown).map((r, i) => ({ ...r, place: i + 1 }))
@@ -47,9 +58,12 @@ export const guilds = {
   guildPlace(id) { return this.guildTable().find(r => r.g.id === id)?.place || 0 },
   // Members, with the hero in their place when they belong to the guild
   guildMembers(g) {
-    const list = guildRoster(g, today(), this.s.guilds.founded)
+    const list = this.fallenAdjust(g, guildRoster(g, today(), this.s.guilds.founded))
     if (this.s.guilds.member === g.id) {
-      list.push({ name: this.s.name, role: this.s.role, rank: this.guildRank(), level: this.heroLevel(), contrib: this.guildRep(g.id), hero: true })
+      // A hero who won the leadership stands in the old leader's place, and the old leader steps down to master
+      const leads = this.isLeader(g.id)
+      if (leads) list.forEach(m => { if (m.leader) m.leader = false })
+      list.push({ name: this.s.name, role: this.s.role, rank: this.guildRank(), level: this.heroLevel(), contrib: this.guildRep(g.id), hero: true, leader: leads })
     }
     return list.sort((a, b) => (b.leader ? 1 : 0) - (a.leader ? 1 : 0) || b.rank - a.rank || b.contrib - a.contrib)
   },
@@ -70,6 +84,7 @@ export const guilds = {
     if (s.member === g.id) return 'member'
     if (s.trial?.guild === g.id) return 'trial'
     if (s.member || s.trial) return 'busy'
+    if (this.sealOf(g.id)) return 'alumni'
     if (!acceptsRole(g, this.s.role)) return 'role'
     if (this.guildCooldown() > 0) return 'cooldown'
     if (!this.guildReqs(g).every(r => r.ok)) return 'locked'
@@ -153,6 +168,9 @@ export const guilds = {
   leaveGuild() {
     const s = this.s.guilds, g = this.myGuild()
     if (!g) return false
+    // A leader steps down, and a master retires with honours instead of losing everything
+    if (this.isLeader(g.id)) return this.abdicate()
+    if (this.canRetire()) return this.retireGuild()
     s.rep[g.id] = 0
     Object.assign(s, { member: null, contracts: [], period: -1, leftAt: Date.now() })
     this.dropAffair()
@@ -164,14 +182,11 @@ export const guilds = {
   guildRank(id = this.s.guilds.member) { return id ? rankIndex(this.guildRep(id)) : -1 },
   nextRank() { const i = this.guildRank(); return i >= 0 && i < RANKS.length - 1 ? RANKS[i + 1] : null },
   guildPerk(g = this.myGuild()) { return g ? guildPerk(g, this.guildRank(g.id)) : {} },
-  guildMods(key) {
-    const g = this.s.guilds?.member && this.myGuild()
-    return g ? this.guildPerk(g)[key] || 0 : 0
-  },
   addGuildRep(n) {
     const s = this.s.guilds, id = s.member
     const before = this.guildRank(id)
-    s.rep[id] = (s.rep[id] || 0) + n
+    // A guild that took back a retired master lets them climb back twice as fast
+    s.rep[id] = (s.rep[id] || 0) + (this.sealOf(id) && !isMaster(before) ? n * REJOIN_REP_MULT : n)
     const after = this.guildRank(id)
     if (after > before) {
       s.best[id] = Math.max(s.best[id] || 0, after)
@@ -191,7 +206,9 @@ export const guilds = {
       const rng = seeded(g.seed + period * 7919)
       // A big festival brings festival contracts into the mix
       const asks = this.activeFestival() ? [...asksOf(g), 'fest', 'fest', 'fest'] : asksOf(g)
-      const fresh = CONTRACT_SIZES_LIST.slice(0, CONTRACT_SLOTS - kept.length).map(size => this.makeContract(g, asks, size, rng))
+      // The hall's contracts room adds places beyond the usual three
+      const slots = CONTRACT_SLOTS + this.hallContractSlots(g.id)
+      const fresh = Array.from({ length: Math.max(0, slots - kept.length) }, (_, i) => CONTRACT_SIZES_LIST[i % CONTRACT_SIZES_LIST.length]).map(size => this.makeContract(g, asks, size, rng))
       s.contracts = [...kept, ...fresh]
       s.period = period
     }
@@ -212,6 +229,7 @@ export const guilds = {
     this.addGold(c.reward.gold)
     this.s.stats.contracts = (this.s.stats.contracts || 0) + 1
     this.addGuildRep(c.reward.rep)
+    this.addHallRenown(c.reward.rep)
     return c.reward
   },
   swapContract(i) {
@@ -237,7 +255,8 @@ export const guilds = {
   guildsReady() {
     const s = this.s.guilds
     if (!s) return 0
-    return (s.member ? s.contracts.filter(c => !c.claimed && this.taskMet(c)).length : 0) + (this.trialReady() ? 1 : 0) + (this.affairReady() ? 1 : 0)
+    return (s.member ? s.contracts.filter(c => !c.claimed && this.taskMet(c)).length : 0) + (this.trialReady() ? 1 : 0) + (this.affairReady() ? 1 : 0) + this.hallReady()
+      + (this.isLeader() && s.league?.result && !s.league.result.claimed ? 1 : 0) + (this.rival() ? 1 : 0)
   },
 
   // Skill XP starts over on ascension: keep how far the tasks had come

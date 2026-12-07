@@ -20,6 +20,12 @@ import { journal, journalState } from './journal.js'
 import { fighting, fightingState } from './fighting.js'
 import { guilds, guildsState } from './guilds.js'
 import { affairs } from './affairs.js'
+import { guildMaster } from './guildMaster.js'
+import { guildHall } from './guildHall.js'
+import { guildLeague } from './guildLeague.js'
+import { aetherTree } from './aetherTree.js'
+import { guildFallen } from './guildFallen.js'
+import { hunt, huntState } from './hunt.js'
 import { codex, codexState } from './codex.js'
 import { repairNumbers } from './saveGuard.js'
 import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.js'
@@ -154,6 +160,7 @@ export function newState(profile = {}) {
     ...extraState(),
     ...metaState(),
     ...ascensionState(),
+    ...huntState(),
     ...collectionState(),
     ...omensState(),
     ...companionsState(),
@@ -222,7 +229,7 @@ let uiCacheLive = false
 const SIM_SLICE_MS = 30
 // What happened while away that the welcome-back summary tells (ui/moments.js says how)
 export const MOMENTS = new Set(['mythic', 'rare', 'achievement', 'shard', 'ending', 'chapter', 'quest', 'pet', 'petEgg', 'petLevel', 'petBond',
-  'mastery', 'masterwork', 'hybrid', 'guardian', 'guildRank', 'favour', 'elite', 'expedition', 'dungeon', 'record', 'echo', 'companionQuest',
+  'mastery', 'masterwork', 'hybrid', 'guardian', 'guildRank', 'guildLeader', 'guildSeal', 'guildTierUp', 'guildRival', 'rivalWon', 'leaderFell', 'bountyDone', 'beastSlain', 'favour', 'elite', 'expedition', 'dungeon', 'record', 'echo', 'companionQuest',
   'overrun', 'cleansed', 'weeklyKill', 'boon', 'wish', 'event', 'unlock', 'jailed', 'death'])
 const MOD_PREFIX = 'mod|'
 
@@ -318,6 +325,7 @@ export const G = {
     // A new hero meets the menu screen by screen, unless the player chose to see it all at once
     this.s.unlocks = { open: {}, seen: {} }
     this.ensureRecords()
+    this.ensureAetherTree()
     if (profile?.gradual === false) this.openAllScreens()
     this.ensureWeekly()
     this.ensureJournal()
@@ -450,6 +458,7 @@ export const G = {
     this.ensureCodex()
     this.ensureContracts()
     this.ensureSlayer()
+    this.ensureHunt()
     this.ensureChurch()
     this.ensureFarm()
     this.ensureThief()
@@ -584,7 +593,7 @@ export const G = {
     return v
   },
   modNow(key) {
-    let v = (ROLES[this.s.role]?.bonus[key] || 0) + this.raceMods(key) + this.extraMods(key) + this.petMods(key) + this.ascensionMods(key) + this.setMods(key) + this.bestiaryMods(key) + this.festivalMods(key) + this.omenMods(key) + this.weatherMods(key) + this.streakMods(key) + this.guildMods(key) + this.codexMods(key) + this.crownMods(key) + this.techniqueMods(key) + this.echoMods(key) + this.trialMods(key) + this.mythicMods(key) + this.companyMods(key) + this.homeMods(key)
+    let v = (ROLES[this.s.role]?.bonus[key] || 0) + this.raceMods(key) + this.extraMods(key) + this.petMods(key) + this.ascensionMods(key) + this.setMods(key) + this.bestiaryMods(key) + this.festivalMods(key) + this.omenMods(key) + this.weatherMods(key) + this.streakMods(key) + this.guildMods(key) + this.codexMods(key) + this.crownMods(key) + this.techniqueMods(key) + this.echoMods(key) + this.trialMods(key) + this.mythicMods(key) + this.companyMods(key) + this.homeMods(key) + this.huntMods(key)
     for (const [a, per] of ATTR_BY_MOD[key] || []) v += per * this.attr(a)
     const tal = this.s.hero.talents
     for (const tt of TALENTS_BY_MOD[key] || []) if (tal[tt.id]) v += tt.per * tal[tt.id]
@@ -610,16 +619,19 @@ export const G = {
   },
   weatherMods(key) { return this.sky().mods[key] || 0 },
   // Difficulty, a Blood Moon and stormy weather all make monsters stronger
-  monsterMult() { return this.diff().monster * this.omenMonsterMult() * this.sky().monster },
+  monsterMult() { return this.diff().monster * this.omenMonsterMult() * this.sky().monster * this.pactMonsterMult() },
   diff() { return DIFFICULTIES[this.s.difficulty] || DIFFICULTIES.normal },
   room(id) { return this.s.rooms[id] || 0 },
   blessed(id) { return (this.s.blessings[id] || 0) > 0 },
   prestigeOf(skill) { return this.s.prestige[skill] || 0 },
   totalPrestige() { return Object.values(this.s.prestige).reduce((a, b) => a + b, 0) },
+  // The highest prestige ever reached in a skill, in this life or an earlier one: it stays through rebirth
+  prestigeLegacy(skill) { return Math.max(this.s.ascension?.prestigeBest?.[skill] || 0, this.prestigeOf(skill)) },
   xpMult(skill) {
     const base = 1 + this.room('library') * 0.04 + this.prestigeOf(skill) * PRESTIGE.xpPerLevel + this.totalPrestige() * PRESTIGE.globalXp
+      + this.prestigeLegacy(skill) * PRESTIGE.legacyXp
       + (this.blessed('wisdom') ? 0.1 : 0) + (this.blessed('grace') ? 0.2 : 0) + (this.s.buffs.elixir > 0 ? 0.25 : 0)
-      + this.mod('xp') + this.mod('xp.' + skill)
+      + this.mod('xp') + this.mod('xp.' + skillCat(skill)) + this.mod('xp.' + skill)
     return base * this.diff().xp
   },
   toolTier(type) { const id = this.s.tools[type]; return id ? ITEMS[id].tier : 0 },
@@ -627,7 +639,7 @@ export const G = {
     const cat = skillCat(skill)
     const tool = TOOL_FOR[skill]
     return 1 + (cat === 'gathering' ? this.room('tools') * 0.06 : 0) + (cat === 'artisan' ? this.room('workshop') * 0.06 : 0)
-      + this.level('agility') * 0.002 + this.prestigeOf(skill) * PRESTIGE.speedPerLevel
+      + this.level('agility') * 0.002 + this.prestigeOf(skill) * PRESTIGE.speedPerLevel + this.prestigeLegacy(skill) * PRESTIGE.legacySpeed
       + (this.blessed('diligence') ? 0.1 : 0) + (this.blessed('grace') ? 0.1 : 0)
       + this.mod('speed') + this.mod('speed.' + cat) + this.mod('speed.' + skill)
       + (tool ? this.toolTier(tool) * TOOL_SPEED_PER_TIER : 0)
@@ -640,7 +652,7 @@ export const G = {
     const out = [
       ['rooms', (cat === 'gathering' ? this.room('tools') * 0.06 : 0) + (cat === 'artisan' ? this.room('workshop') * 0.06 : 0)],
       ['agility', this.level('agility') * 0.002],
-      ['prestige', this.prestigeOf(skill) * PRESTIGE.speedPerLevel],
+      ['prestige', this.prestigeOf(skill) * PRESTIGE.speedPerLevel + this.prestigeLegacy(skill) * PRESTIGE.legacySpeed],
       ['blessings', (this.blessed('diligence') ? 0.1 : 0) + (this.blessed('grace') ? 0.1 : 0)],
       ['tools', tool ? this.toolTier(tool) * TOOL_SPEED_PER_TIER : 0],
     ]
@@ -648,7 +660,7 @@ export const G = {
       ['race', this.raceMods], ['drink', this.extraMods], ['pets', this.petMods], ['ascension', this.ascensionMods], ['sets', this.setMods],
       ['bestiary', this.bestiaryMods], ['festival', this.festivalMods], ['omens', this.omenMods], ['weather', this.weatherMods], ['streak', this.streakMods],
       ['guild', this.guildMods], ['codex', this.codexMods], ['crown', this.crownMods], ['technique', this.techniqueMods], ['echoes', this.echoMods],
-      ['trials', this.trialMods], ['mythic', this.mythicMods], ['company', this.companyMods], ['home', this.homeMods],
+      ['trials', this.trialMods], ['mythic', this.mythicMods], ['company', this.companyMods], ['home', this.homeMods], ['hunt', this.huntMods],
     ].map(([id, fn]) => [id, sum(fn)])
     // Whatever is left of the modifiers comes from the role, attributes and talents
     const mods = keys.reduce((v, k) => v + this.mod(k), 0)
@@ -656,7 +668,8 @@ export const G = {
     return [...out, ...named, ['hero', hero]].filter(([, v]) => Math.abs(v) > 1e-9).map(([id, v]) => ({ id, v }))
   },
   goldMult() { return (1 + this.room('vault') * 0.06 + (this.blessed('fortune') ? 0.15 : 0) + this.mod('gold')) * this.diff().gold },
-  offlineCapHours() { return (8 + this.room('bedroom') * 2 + this.mod('offline')) * this.diff().offline },
+  // A sleepless life gets nothing done while away
+  offlineCapHours() { return this.underTrial('sleepless') ? 0 : Math.max(0, (8 + this.room('bedroom') * 2 + this.mod('offline')) * this.diff().offline) },
   maxBlessings() { return 1 + Math.floor(this.level('prayer') / 30) + this.favourPerk('slot') },
   blessingDuration() { return BLESSING_DURATION * (1 + 0.25 * this.room('chapel') + this.mod('blessing') + this.favourPerk('duration')) },
   healMult() { return 1 + this.room('kitchen') * 0.1 + this.mod('heal') },
@@ -665,7 +678,11 @@ export const G = {
   addXp(skill, amount, applyMult = true) {
     const before = this.level(skill)
     const gained = amount * (applyMult ? this.xpMult(skill) : 1)
-    this.s.skills[skill].xp = Math.min(200_000_000, this.s.skills[skill].xp + gained)
+    const sk = this.s.skills[skill]
+    const kept = Math.min(200_000_000, sk.xp + gained)
+    // What the cap leaves out still counts for tasks that ask for experience
+    if (kept < sk.xp + gained) sk.over = (sk.over || 0) + (sk.xp + gained - kept)
+    sk.xp = kept
     if (this.tracker) this.tracker.xp[skill] = (this.tracker.xp[skill] || 0) + gained
     this.addHeroXp(gained * HERO_XP_SHARE)
     this.companionXp(gained)
@@ -810,6 +827,6 @@ export const G = {
   },
 }
 
-Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
+Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, guildFallen, hunt, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
 
 export { SKILLS, ITEMS }

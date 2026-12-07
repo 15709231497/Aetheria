@@ -34,7 +34,7 @@ export const STREAK_CAP = 10
 
 // type -> how to read the counter and how big a daily target is
 const TASKS = {
-  xp:      { read: (G, t) => G.s.skills[t.skill].xp, target: (G, t) => Math.max(400, Math.round(levelGap(G.level(t.skill)) * 0.5)) },
+  xp:      { read: (G, t) => G.s.skills[t.skill].xp + (G.s.skills[t.skill].over || 0), target: (G, t) => Math.max(400, Math.round(levelGap(G.level(t.skill)) * 0.5)) },
   actions: { read: G => G.s.stats.actions, target: () => 300 },
   kills:   { read: G => G.s.stats.kills, target: G => 60 + Math.min(140, G.combatLevel()) },
   gold:    { read: G => G.s.stats.goldEarned, target: G => 1000 + G.heroLevel() * 400 },
@@ -91,6 +91,8 @@ export const meta = {
   rollSkillPet(skill, time) { this.rollPet(src => src.skill === skill, skill === 'farming' ? 1 : time / 3) },
   rollMonsterPet(id) { this.rollPet(src => src.monster === id) },
   petMods(key) {
+    // The hermit's keystone and a lonely life leave the pets without their gifts
+    if (this.noPets()) return 0
     let v = 0, now
     for (const id in this.s.pets) {
       const b = PET_MAP[id]?.mods[key]
