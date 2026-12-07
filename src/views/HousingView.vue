@@ -212,7 +212,7 @@ function status(tr) {
 
     <div class="panel pad work">
       <div class="row work-head">
-        <h3 class="panel-title grow"><GameIcon name="hourglass" /> {{ $t('home.workTitle') }} <HelpTip k="sections.homeWork" :params="{ n: HOME_STORE_HOURS }" /></h3>
+        <h3 class="panel-title grow"><GameIcon name="hourglass" /> {{ $t('home.workTitle') }} <HelpTip k="screens.homeWork" :params="{ n: HOME_STORE_HOURS }" /></h3>
         <Button :label="$t('home.collectAll')" icon="pi pi-download" size="small" :disabled="!anyReady" @click="collectAll" />
       </div>
       <div class="work-grid">
@@ -246,7 +246,7 @@ function status(tr) {
 
     <div class="panel pad guests">
       <div class="row wrap guests-head">
-        <h3 class="panel-title grow"><GameIcon name="wood-cabin" /> {{ $t('home.guestsTitle') }} <HelpTip k="sections.homeGuests" /></h3>
+        <h3 class="panel-title grow"><GameIcon name="wood-cabin" /> {{ $t('home.guestsTitle') }} <HelpTip k="screens.homeGuests" /></h3>
         <span class="tag gold">{{ $t('home.beds', { n: sleeping, max: G.homeBeds() }) }}</span>
         <span class="tag" :class="{ ok: G.room('kitchen') }" v-tooltip.top="$t('home.rateTrustTip')"><GameIcon name="cooking-pot" :size="12" /> {{ $t('home.rateTrust', { n: rates.trust.toFixed(1) }) }}</span>
         <span class="tag" :class="{ ok: rates.drill }" v-tooltip.top="$t('home.rateDrillTip')"><GameIcon name="swords-emblem" :size="12" /> {{ rates.drill ? $t('home.rateDrill', { n: pct(rates.drill) }) : $t('home.noDrill') }}</span>
