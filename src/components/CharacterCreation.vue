@@ -156,7 +156,7 @@ onUnmounted(() => mq?.removeEventListener?.('change', onMq))
           </div>
           <div class="section-title" style="margin:16px 0 8px">{{ $t('creation.startsWith') }}</div>
           <div class="row wrap" style="gap:6px">
-            <span v-for="[sk, l] in startSkills" :key="sk" class="tag">{{ SKILLS[sk].name }} {{ l }}</span>
+            <span v-for="[sk, l] in startSkills" :key="sk" class="tag">{{ $t('common.skillLevel', { skill: SKILLS[sk].name, n: l }) }}</span>
             <span v-if="gold" class="tag gold"><GameIcon name="two-coins" :size="12" /> {{ gold }}</span>
           </div>
           <div class="row wrap" style="gap:6px;margin-top:8px">
@@ -283,7 +283,7 @@ onUnmounted(() => mq?.removeEventListener?.('change', onMq))
                 <div class="row wrap gives">
                   <template v-if="or.skills || or.items || or.gold">
                     <span class="small muted">{{ $t('creation.originGives') }}</span>
-                    <span v-for="(l, sk) in or.skills || {}" :key="sk" class="tag">{{ SKILLS[sk].name }} {{ l }}</span>
+                    <span v-for="(l, sk) in or.skills || {}" :key="sk" class="tag">{{ $t('common.skillLevel', { skill: SKILLS[sk].name, n: l }) }}</span>
                     <span v-if="or.gold" class="tag gold"><GameIcon name="two-coins" :size="12" /> {{ or.gold }}</span>
                     <span v-for="(q, id) in or.items || {}" :key="id"><ItemTile :item="id" size="xs" :qty="q" /></span>
                   </template>

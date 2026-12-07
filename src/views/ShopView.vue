@@ -47,9 +47,9 @@ const CROP_LVL = Object.fromEntries(CROPS.map(c => [c.id + '_seed', c.lvl]))
 // What still stops the hero from using an item: missing levels for gear and tools, Farming for seeds
 function missing(id) {
   const it = ITEMS[id]
-  if (CROP_LVL[id] && G.level('farming') < CROP_LVL[id]) return `${SKILLS.farming.name} ${CROP_LVL[id]}`
+  if (CROP_LVL[id] && G.level('farming') < CROP_LVL[id]) return t('common.skillLevel', { skill: SKILLS.farming.name, n: CROP_LVL[id] })
   const miss = Object.entries(it.req || {}).filter(([sk, l]) => G.level(sk) < l)
-  return miss.length ? miss.map(([sk, l]) => `${SKILLS[sk].name} ${l}`).join(', ') : null
+  return miss.length ? miss.map(([sk, l]) => t('common.skillLevel', { skill: SKILLS[sk].name, n: l })).join(', ') : null
 }
 const offers = computed(() => SHOP.flatMap(c => c.items.map(([id, price], i) => ({ id, price, cat: c.cat, order: i }))))
 const catCount = cat => offers.value.filter(o => cat === 'all' || o.cat === cat).length

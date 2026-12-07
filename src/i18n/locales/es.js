@@ -3,7 +3,7 @@ export default {
 
   common: {
     showAll: 'Ver todos ({n})', showLess: 'Ver menos', gold: 'oro', nothing: 'Nada', lvlShort: 'Nv {n}', raw: '{v}', notNow: 'Ahora no', close: 'Cerrar', buyFor: 'Comprar por {price}',
-    cancel: 'Cancelar', level: 'Nivel', levelN: 'Nivel {n}', seconds: '{n} s', add: 'Añadir', hp: 'PV', stop: 'Detener',
+    cancel: 'Cancelar', level: 'Nivel', levelN: 'Nivel {n}', skillLevel: 'nivel {n} de {skill}', seconds: '{n} s', add: 'Añadir', hp: 'PV', stop: 'Detener',
     moveUp: 'Subir', moveDown: 'Bajar', remove: 'Quitar', always: 'siempre', locked: 'Bloqueado', equip: 'Equipar',
     missingMaterials: 'Faltan materiales', notEnoughGold: 'No tienes oro suficiente', back: 'Atrás', next: 'Siguiente',
     delete: 'Borrar', save: 'Guardar', bought: 'Comprado: <b>{name}</b>', maxLevel: 'Nivel máximo',
@@ -2499,7 +2499,7 @@ export default {
       dragons: "Cualquier dragón",
     },
   },
-  tracker: { title: "Seguimiento", handIn: "Hecho: entrégala", ready: "Listo", go: "Ir allí", empty: "No tienes nada en marcha. Empieza una misión o acepta una tarea y aparecerá aquí.", sources: { companion: "Acompañante", story: "Historia", slayer: "Encargo del cazador", guild: "Contrato del gremio", order: "Pedido de la taberna", daily: "Tarea diaria", weekly: "Tarea semanal" } , button: "Seguimiento: {n} en marcha", readyCount: "Listos: {n}", needShort: "Antes: {skill} {lvl}", groups: { all: "Todo", story: "Historia", jobs: "Encargos", tavern: "Taberna", tasks: "Tareas" } },
+  tracker: { title: "Seguimiento", handIn: "Hecho: entrégala", ready: "Listo", go: "Ir allí", empty: "No tienes nada en marcha. Empieza una misión o acepta una tarea y aparecerá aquí.", sources: { companion: "Acompañante", story: "Historia", slayer: "Encargo del cazador", guild: "Contrato del gremio", order: "Pedido de la taberna", daily: "Tarea diaria", weekly: "Tarea semanal" } , button: "Seguimiento: {n} en marcha", readyCount: "Listos: {n}", needShort: "Requiere nivel {lvl} de {skill}", groups: { all: "Todo", story: "Historia", jobs: "Encargos", tavern: "Taberna", tasks: "Tareas" } },
   noNetwork: { screenMissing: 'Esta pantalla aún no está guardada en este dispositivo. Ábrela una vez con conexión y luego funcionará sin internet.' },
   backup: {
     saveFailed: "No se pudo guardar la partida: el almacenamiento del navegador está lleno o bloqueado. Descarga una copia en Ajustes → Partida para no perder nada.",

@@ -50,7 +50,7 @@ const outQty = q => (a.value.runeMult ? q * G.runeMult(props.skill, a.value) : q
     <div class="row wrap tags">
       <span class="tag gold">+{{ fmt(xp) }} XP</span>
       <span class="tag"><i class="pi pi-clock" style="font-size:10px" /> {{ $t('common.seconds', { n: time.toFixed(1) }) }}</span>
-      <span class="tag">{{ fmt(xph) }} {{ $t('skill.xpPerHour') }}</span>
+      <span class="tag">{{ $t('skill.xpPerHour') }}: {{ fmt(xph) }}</span>
       <span v-if="a.burn && !locked" class="tag bad">{{ $t('skill.burnChance', { v: pct(G.burnChance(skill, a)) }) }}</span>
       <span v-if="a.fail && !locked" class="tag bad">{{ $t('skill.failChance', { v: pct(G.failChance(skill, a)) }) }}</span>
       <span v-if="a.gold" class="tag gold">{{ a.gold[0] }}–{{ a.gold[1] }} {{ $t('common.gold') }}</span>

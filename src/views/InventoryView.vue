@@ -104,7 +104,7 @@ const sellAtShop = () => router.push({ path: '/shop', query: { sell: selected.va
         <template v-if="it.stats && !comparable">
           <div v-for="(v, k) in it.stats" :key="k" class="kv"><span>{{ STAT_LABELS[k] }}</span><b class="ok-text">+{{ k === 'mDmg' ? Math.round(v * 100) + '%' : v }}</b></div>
         </template>
-        <div v-for="(l, sk) in it.req || {}" :key="sk" class="kv"><span>{{ $t('inventory.requires') }}</span><b :class="G.level(sk) >= l ? 'ok-text' : 'bad-text'">{{ SKILLS[sk].name }} {{ l }}</b></div>
+        <div v-for="(l, sk) in it.req || {}" :key="sk" class="kv"><span>{{ $t('inventory.requires') }}</span><b :class="G.level(sk) >= l ? 'ok-text' : 'bad-text'">{{ $t('common.skillLevel', { skill: SKILLS[sk].name, n: l }) }}</b></div>
         <p v-if="it.desc" class="small muted">{{ it.desc }}</p>
         <div v-if="it.myth && it.mods" class="myth-box" :style="{ '--m': MYTHIC_TIERS[it.myth].color }">
           <div v-for="(v, k) in it.mods" :key="k">{{ modText(k, v) }}</div>
@@ -120,7 +120,7 @@ const sellAtShop = () => router.push({ path: '/shop', query: { sell: selected.va
           <router-link v-for="u in uses.slice(0, 8)" :key="u.skill + u.action.id" :to="'/skill/' + u.skill" class="use-row">
             <ItemTile :icon="u.action.icon" :tint="u.action.tint" size="xs" :tip="false" />
             <span class="grow">{{ u.action.name }}</span>
-            <span class="small" :class="G.level(u.skill) >= u.action.lvl ? 'faint' : 'bad-text'" :style="{ color: G.level(u.skill) >= u.action.lvl ? SKILLS[u.skill].color : null }">{{ SKILLS[u.skill].name }} {{ u.action.lvl }}</span>
+            <span class="small" :class="G.level(u.skill) >= u.action.lvl ? 'faint' : 'bad-text'" :style="{ color: G.level(u.skill) >= u.action.lvl ? SKILLS[u.skill].color : null }">{{ $t('common.skillLevel', { skill: SKILLS[u.skill].name, n: u.action.lvl }) }}</span>
           </router-link>
           <div v-if="uses.length > 8" class="small faint">{{ $t('inventory.moreUses', { n: uses.length - 8 }) }}</div>
         </div>
@@ -152,7 +152,7 @@ const sellAtShop = () => router.push({ path: '/shop', query: { sell: selected.va
             v-tooltip.top="$t('inventory.lockTip')" @click="G.toggleLock(selected)" />
         </div>
         <p v-if="missingReq.length && (it.type === 'equip' || it.type === 'tool')" class="small bad-text" style="margin:8px 0 0">
-          <i class="pi pi-lock" /> {{ $t('inventory.cannotEquip', { req: missingReq.map(([sk, l]) => `${SKILLS[sk].name} ${l}`).join(', ') }) }}
+          <i class="pi pi-lock" /> {{ $t('inventory.cannotEquip', { req: missingReq.map(([sk, lvl]) => $t('common.skillLevel', { skill: SKILLS[sk].name, n: lvl })).join(', ') }) }}
         </p>
         <Button :label="$t('inventory.sellAtShop')" icon="pi pi-shop" severity="secondary" text fluid style="margin-top:12px" :disabled="G.isLocked(selected)" @click="sellAtShop" />
         </template>

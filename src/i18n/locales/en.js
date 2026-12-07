@@ -3,7 +3,7 @@ export default {
 
   common: {
     showAll: 'Show all ({n})', showLess: 'Show less', gold: 'gold', nothing: 'Nothing', lvlShort: 'Lv {n}', raw: '{v}', notNow: 'Not now', close: 'Close', buyFor: 'Buy for {price}',
-    cancel: 'Cancel', level: 'Level', levelN: 'Level {n}', seconds: '{n} s', add: 'Add', hp: 'HP', stop: 'Stop',
+    cancel: 'Cancel', level: 'Level', levelN: 'Level {n}', skillLevel: '{skill} level {n}', seconds: '{n} s', add: 'Add', hp: 'HP', stop: 'Stop',
     moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove', always: 'always', locked: 'Locked', equip: 'Equip',
     missingMaterials: 'Missing materials', notEnoughGold: 'Not enough gold', back: 'Back', next: 'Next',
     delete: 'Delete', save: 'Save', bought: 'Bought: <b>{name}</b>', maxLevel: 'Max level',
@@ -2499,7 +2499,7 @@ export default {
       dragons: "Any dragon",
     },
   },
-  tracker: { title: "Tracking", handIn: "Done: hand it in", ready: "Ready", go: "Go there", empty: "Nothing on the go. Start a quest or take a task and it shows up here.", sources: { companion: "Companion", story: "Story", slayer: "Slayer task", guild: "Guild contract", order: "Tavern order", daily: "Daily task", weekly: "Weekly task" } , button: "Tracking: {n} on the go", readyCount: "{n} ready", needShort: "First: {skill} {lvl}", groups: { all: "All", story: "Story", jobs: "Jobs", tavern: "Tavern", tasks: "Tasks" } },
+  tracker: { title: "Tracking", handIn: "Done: hand it in", ready: "Ready", go: "Go there", empty: "Nothing on the go. Start a quest or take a task and it shows up here.", sources: { companion: "Companion", story: "Story", slayer: "Slayer task", guild: "Guild contract", order: "Tavern order", daily: "Daily task", weekly: "Weekly task" } , button: "Tracking: {n} on the go", readyCount: "{n} ready", needShort: "Requires {skill} level {lvl}", groups: { all: "All", story: "Story", jobs: "Jobs", tavern: "Tavern", tasks: "Tasks" } },
   noNetwork: { screenMissing: 'This screen is not stored on this device yet. Open it once while online and it will work offline from then on.' },
   backup: {
     saveFailed: "Could not save your game: this browser's storage is full or blocked. Download a copy in Settings → Save so nothing is lost.",

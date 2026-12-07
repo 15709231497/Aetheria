@@ -263,11 +263,11 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
     <!-- The fight in numbers, and its notable moments -->
     <div v-if="live" class="live">
       <span v-tooltip.top="() => help('combat.live')" class="live-title">{{ $t('fighting.live.title') }}</span>
-      <span><b class="tnum">{{ fmtDec(live.dps) }}</b> {{ $t('fighting.live.dps') }}</span>
-      <span><b class="tnum">{{ fmt(live.killsH) }}</b> {{ $t('fighting.live.killsH') }}</span>
-      <span><b class="tnum">{{ fmt(live.xpH) }}</b> {{ $t('fighting.live.xpH') }}</span>
-      <span><b class="tnum">{{ fmt(live.goldH) }}</b> {{ $t('fighting.live.goldH') }}</span>
-      <span><b class="tnum bad-text">{{ fmtDec(live.taken) }}</b> {{ $t('fighting.live.taken') }}</span>
+      <span>{{ $t('fighting.live.dps') }}: <b class="tnum">{{ fmtDec(live.dps) }}</b></span>
+      <span>{{ $t('fighting.live.killsH') }}: <b class="tnum">{{ fmt(live.killsH) }}</b></span>
+      <span>{{ $t('fighting.live.xpH') }}: <b class="tnum">{{ fmt(live.xpH) }}</b></span>
+      <span>{{ $t('fighting.live.goldH') }}: <b class="tnum">{{ fmt(live.goldH) }}</b></span>
+      <span>{{ $t('fighting.live.taken') }}: <b class="tnum bad-text">{{ fmtDec(live.taken) }}</b></span>
     </div>
     <ul v-if="act.notes?.length" class="notes">
       <li v-for="(n, i) in act.notes" :key="i + '-' + n.at + n.kind"><span class="faint tnum">{{ n.at }} s</span> {{ noteText(n) }}</li>

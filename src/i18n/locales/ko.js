@@ -14,7 +14,7 @@ export default {
 
   common: {
     showAll: '모두 보기 ({n})', showLess: '접기', gold: '골드', nothing: '없음', lvlShort: 'Lv {n}', raw: '{v}', notNow: '나중에', close: '닫기', buyFor: '{price}에 구매',
-    cancel: '취소', level: '레벨', levelN: '레벨 {n}', seconds: '{n}초', add: '추가', hp: 'HP', stop: '중지',
+    cancel: '취소', level: '레벨', levelN: '레벨 {n}', skillLevel: '{skill} 레벨 {n}', seconds: '{n}초', add: '추가', hp: 'HP', stop: '중지',
     moveUp: '위로', moveDown: '아래로', remove: '제거', always: '항상', locked: '잠김', equip: '장착',
     missingMaterials: '재료가 부족해요', notEnoughGold: '골드가 부족해요', back: '뒤로', next: '다음',
     delete: '삭제', save: '저장', bought: '구매함: <b>{name}</b>', maxLevel: '최대 레벨',
@@ -2413,7 +2413,7 @@ export default {
       dragons: '모든 용',
     },
   },
-  tracker: { title: '추적', handIn: '완료: 건네세요', ready: '준비됨', go: '가기', empty: '진행 중인 게 없어요. 퀘스트를 시작하거나 과제를 받으면 여기에 나와요.', sources: { companion: '동료', story: '이야기', slayer: '사냥꾼 임무', guild: '길드 계약', order: '선술집 주문', daily: '일일 과제', weekly: '주간 과제' }, button: '추적: 진행 중 {n}개', readyCount: '준비됨 {n}', needShort: '먼저: {skill} {lvl}', groups: { all: '전체', story: '이야기', jobs: '일', tavern: '선술집', tasks: '과제' } },
+  tracker: { title: '추적', handIn: '완료: 건네세요', ready: '준비됨', go: '가기', empty: '진행 중인 게 없어요. 퀘스트를 시작하거나 과제를 받으면 여기에 나와요.', sources: { companion: '동료', story: '이야기', slayer: '사냥꾼 임무', guild: '길드 계약', order: '선술집 주문', daily: '일일 과제', weekly: '주간 과제' }, button: '추적: 진행 중 {n}개', readyCount: '준비됨 {n}', needShort: '{skill} 레벨 {lvl} 필요', groups: { all: '전체', story: '이야기', jobs: '일', tavern: '선술집', tasks: '과제' } },
   noNetwork: { screenMissing: '이 화면은 아직 이 기기에 저장되지 않았어요. 온라인일 때 한 번 열면 그 뒤로는 인터넷 없이도 돼요.' },
   backup: {
     saveFailed: '게임을 저장하지 못했어요: 이 브라우저의 저장 공간이 가득 찼거나 막혀 있어요. 아무것도 잃지 않도록 설정 → 저장에서 사본을 내려받으세요.',

@@ -59,7 +59,7 @@ function objLabel(o) {
 }
 const reqText = q => [
   ...(q.req.quests || []).map(id => ({ ok: G.questDone(id), t: QUESTS.find(x => x.id === id).name })),
-  ...Object.entries(q.req.levels || {}).map(([s, l]) => ({ ok: G.level(s) >= l, t: `${SKILLS[s].name} ${l}` })),
+  ...Object.entries(q.req.levels || {}).map(([s, l]) => ({ ok: G.level(s) >= l, t: t('common.skillLevel', { skill: SKILLS[s].name, n: l }) })),
 ]
 </script>
 

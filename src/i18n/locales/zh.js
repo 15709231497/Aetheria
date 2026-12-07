@@ -1,5 +1,6 @@
 // Translated a little at a time: what is not here yet reads in English (see src/i18n/index.js)
-export default {
+import additions from './zh-additions.js'
+const messages = {
   app: { tagline: "放置王国" },
   common: {
     showAll: "显示全部（{n}）",
@@ -7,6 +8,7 @@ export default {
     gold: "金币",
     nothing: "无",
     lvlShort: "等级 {n}",
+    skillLevel: "{skill}技能等级{n}",
     raw: "{v}",
     notNow: "以后再说",
     close: "关闭",
@@ -3193,7 +3195,7 @@ export default {
   elsewhere: { title: "此游戏已在另一个标签页打开", text: "为确保进度安全，游戏同一时间只会在一个标签页运行。此标签页已停止并保存。", here: "在此处继续", menu: "主菜单" },
   updates: { ready: "Aetheria已推出新版本。重新加载页面即可游玩，进度已保存。" },
   share: { button: "英雄卡片", title: "你的英雄卡片", findTitle: "分享此发现", find: "分享", hint: "在你的设备上生成的纪念图片。只有你主动分享时，图片才会上传。", share: "分享", download: "下载", copy: "复制图片", copied: "图片已复制，可粘贴到任意位置。", copyFailed: "此浏览器无法复制图片，请改为下载。", failed: "此浏览器无法生成图片。", heroLevel: "英雄等级", totalLevel: "总等级", combatLevel: "战斗等级", played: "游玩时长", rebirths: "转生次数", bestSkills: "最高技能", finds: "奇迹", noFinds: "还没有奇迹发现，继续冒险吧！", foundBy: "{name}历经{time}冒险后发现" },
-  tracker: { title: "进度追踪", handIn: "已完成：交付", ready: "可交付", go: "前往", empty: "当前没有追踪目标。开始一个任务或接受一项委托，它就会显示在这里。", sources: { companion: "同伴", story: "故事", slayer: "猎杀任务", guild: "公会委托", order: "酒馆订单", daily: "每日任务", weekly: "每周任务" }, button: "追踪中：{n}项", readyCount: "{n}项可交付", needShort: "还需：{skill} {lvl}级", groups: { all: "全部", story: "故事", jobs: "工作", tavern: "酒馆", tasks: "任务" } },
+  tracker: { title: "进度追踪", handIn: "已完成：交付", ready: "可交付", go: "前往", empty: "当前没有追踪目标。开始一个任务或接受一项委托，它就会显示在这里。", sources: { companion: "同伴", story: "故事", slayer: "猎杀任务", guild: "公会委托", order: "酒馆订单", daily: "每日任务", weekly: "每周任务" }, button: "追踪中：{n}项", readyCount: "{n}项可交付", needShort: "还需达到{skill}技能等级{lvl}", groups: { all: "全部", story: "故事", jobs: "工作", tavern: "酒馆", tasks: "任务" } },
   noNetwork: { screenMissing: "此设备尚未保存此界面。联网时打开一次，之后即可离线使用。" },
   tavernLevels: { 1: "简陋酒馆", 2: "热闹酒馆", 3: "狮鹫旅店", 4: "宏伟旅店", 5: "金狮鹫大厅" },
   expeditions: { treasure: "依藏宝图寻宝", meadows: "草原巡逻", forest: "暗影森林清剿", caves: "洞窟探索", swamp: "穿越沼泽", peaks: "攀登冰封山峰", dragons: "突袭巨龙领地" },
@@ -3911,3 +3913,16 @@ export default {
     },
   }
 }
+
+const mergeMessages = (base, extra) => {
+  if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return extra
+  const merged = { ...base }
+  for (const [key, value] of Object.entries(extra)) {
+    merged[key] = value && typeof value === 'object' && !Array.isArray(value)
+      ? mergeMessages(base?.[key] || {}, value)
+      : value
+  }
+  return merged
+}
+
+export default mergeMessages(messages, additions)

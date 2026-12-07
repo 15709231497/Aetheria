@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useConfirm } from 'primevue/useconfirm'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
+import Badge from 'primevue/badge'
 import { G, state } from '../game/engine.js'
 import { EMBLEMS, ROLE_ICONS, RANKS, SWAP_COST, TASK_TYPES, guildPerk } from '../game/data/guilds.js'
 import { ITEMS } from '../game/data/items.js'
@@ -38,7 +39,7 @@ const tab = ref(mine.value || trial.value ? 'hall' : 'board')
 // Contracts live in the hall
 watch(wantedFocus, key => { if (key === 'contracts' && mine.value) tab.value = 'hall' })
 // The guild hall shows as a tab of its own while the hero leads their guild
-const tabs = computed(() => (G.isLeader() ? ['hall', 'seat', 'board'] : ['hall', 'board']).map(v => ({ value: v, label: t(`guilds.tabs.${v}`) })))
+const tabs = computed(() => (G.isLeader() ? ['hall', 'seat', 'board'] : ['hall', 'board']).map(v => ({ value: v, label: t(`guilds.tabs.${v}`), badge: v === 'hall' ? G.guildsReady() : 0 })))
 
 /* ---------- names and labels ---------- */
 const crest = g => EMBLEMS[g.emblem]
@@ -140,7 +141,9 @@ function leave() {
       </div>
     </div>
 
-    <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs" />
+    <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs">
+      <template #option="{ option }">{{ option.label }} <Badge v-if="option.badge" :value="option.badge" severity="danger" size="small" style="margin-inline-start:6px" /></template>
+    </SelectButton>
 
     <!-- ============ The guild hall ============ -->
     <GuildHall v-if="tab === 'seat' && G.isLeader()" :now="now" />

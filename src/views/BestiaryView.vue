@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
+import Badge from 'primevue/badge'
 import { G } from '../game/engine.js'
 import { monsterLevel } from '../game/data/combat.js'
 import { ITEMS } from '../game/data/items.js'
@@ -26,7 +27,7 @@ const TAB_KEY = 'aetheria-codex-tab'
 const tab = ref((() => { try { return localStorage.getItem(TAB_KEY) || 'beasts' } catch { return 'beasts' } })())
 const tabs = computed(() => ['beasts', 'items', 'masterworks', 'mythics', 'legends'].map(v => {
   const n = v === 'beasts' ? G.claimableGroups() : v === 'items' ? G.codexClaimable() - G.masterworksClaimable() : v === 'masterworks' ? G.masterworksClaimable() : 0
-  return { value: v, label: t(`codex.tabs.${v}`) + (n ? ` (${n})` : '') }
+  return { value: v, label: t(`codex.tabs.${v}`), badge: n }
 }))
 function setTab(v) { tab.value = v; try { localStorage.setItem(TAB_KEY, v) } catch { /* storage unavailable */ } }
 const progress = computed(() => G.bestiaryProgress())
@@ -48,7 +49,9 @@ function claim(g) { if (G.claimGroup(g.id)) { play('quest'); G.toast(g.icon, 'be
 
 <template>
   <div>
-    <SelectButton :modelValue="tab" @update:modelValue="setTab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs" />
+    <SelectButton :modelValue="tab" @update:modelValue="setTab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs">
+      <template #option="{ option }">{{ option.label }} <Badge v-if="option.badge" :value="option.badge" severity="danger" size="small" style="margin-inline-start:6px" /></template>
+    </SelectButton>
     <CodexItems v-if="tab === 'items'" />
     <CodexMasterworks v-else-if="tab === 'masterworks'" />
     <CodexMythics v-else-if="tab === 'mythics'" />

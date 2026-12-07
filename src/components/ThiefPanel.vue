@@ -48,7 +48,7 @@ function heist(h) {
   }
   setTimeout(step, 400)
 }
-const reqText = r => (r.kind === 'skill' ? `${SKILLS[r.skill].name} ${r.n}` : t('thief.lockpickTier', { n: r.n }))
+const reqText = r => (r.kind === 'skill' ? t('common.skillLevel', { skill: SKILLS[r.skill].name, n: r.n }) : t('thief.lockpickTier', { n: r.n }))
 </script>
 
 <template>

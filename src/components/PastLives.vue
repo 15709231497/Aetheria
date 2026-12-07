@@ -38,7 +38,7 @@ function faster(life, i) {
         <span>{{ $t('ascension.lives.hero', { n: now.hero }) }}</span>
         <span>{{ $t('ascension.lives.bosses', { n: now.bosses }) }}</span>
         <span>{{ $t('ascension.lives.kills', { n: fmt(now.kills) }) }}</span>
-        <span class="life-best"><GameIcon :name="SKILLS[now.best.skill].icon" :size="13" :style="{ color: SKILLS[now.best.skill].color }" /> {{ SKILLS[now.best.skill].name }} {{ now.best.lvl }}</span>
+        <span class="life-best"><GameIcon :name="SKILLS[now.best.skill].icon" :size="13" :style="{ color: SKILLS[now.best.skill].color }" /> {{ $t('common.skillLevel', { skill: SKILLS[now.best.skill].name, n: now.best.lvl }) }}</span>
       </div>
       <div v-if="now.trial" class="small arcane-text">{{ $t('ascension.lives.trial', { name: $t(`trials.list.${now.trial}.name`) }) }}</div>
     </div>
@@ -55,7 +55,7 @@ function faster(life, i) {
         <span>{{ $t('ascension.lives.hero', { n: l.hero }) }}</span>
         <span>{{ $t('ascension.lives.bosses', { n: l.bosses }) }}</span>
         <span>{{ $t('ascension.lives.kills', { n: fmt(l.kills) }) }}</span>
-        <span v-if="SKILLS[l.best.skill]" class="life-best"><GameIcon :name="SKILLS[l.best.skill].icon" :size="13" :style="{ color: SKILLS[l.best.skill].color }" /> {{ SKILLS[l.best.skill].name }} {{ l.best.lvl }}</span>
+        <span v-if="SKILLS[l.best.skill]" class="life-best"><GameIcon :name="SKILLS[l.best.skill].icon" :size="13" :style="{ color: SKILLS[l.best.skill].color }" /> {{ $t('common.skillLevel', { skill: SKILLS[l.best.skill].name, n: l.best.lvl }) }}</span>
         <span class="arcane-text">{{ $t('ascension.lives.shards', { n: fmt(l.shards) }) }}</span>
       </div>
       <div v-if="l.trial && TRIAL_MAP[l.trial]" class="small ok-text"><i class="pi pi-check" aria-hidden="true" /> {{ $t('ascension.lives.trialDone', { name: $t(`trials.list.${l.trial}.name`) }) }}</div>

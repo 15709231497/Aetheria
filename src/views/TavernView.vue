@@ -149,6 +149,7 @@ const expName = id => EXPEDITIONS.find(e => e.id === id)?.name || id
 // The expedition tab shows a count of crews out
 const tripsOut = computed(() => t.value.trips?.length || 0)
 const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o.item) >= o.qty).length)
+const readyPatrons = computed(() => (now.value, G.patronsReady()))
 </script>
 
 <template>
@@ -188,7 +189,7 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
         <Tab value="staff">{{ $t('tavern.tabs.staff') }}</Tab>
         <Tab value="expeditions">{{ $t('tavern.tabs.expeditions') }} <Badge v-if="tripsOut" :value="tripsOut" size="small" severity="secondary" style="margin-inline-start:6px" /></Tab>
         <Tab value="orders">{{ $t('tavern.tabs.orders') }} <Badge v-if="readyOrders" :value="readyOrders" size="small" style="margin-inline-start:6px" /></Tab>
-        <Tab value="bar">{{ $t('tavern.tabs.bar') }}</Tab>
+        <Tab value="bar">{{ $t('tavern.tabs.bar') }} <Badge v-if="readyPatrons" :value="readyPatrons" size="small" severity="danger" style="margin-inline-start:6px" /></Tab>
         <Tab value="games">{{ $t('tavern.tabs.games') }}</Tab>
       </TabList>
       <TabPanels style="background:transparent;padding:18px 0 0">
@@ -200,7 +201,7 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
               <span v-for="k in ['working', 'idle', 'stuck', 'away', 'injured']" v-show="summary[k]" :key="k" role="listitem" class="sum" :class="k">
                 <b class="tnum">{{ summary[k] }}</b> {{ $t('tavern.sum.' + k) }}
               </span>
-              <span role="listitem" class="sum"><b class="tnum">{{ fmt(G.wagesPerHour()) }}</b> {{ $t('tavern.sum.wages') }}</span>
+              <span role="listitem" class="sum">{{ $t('tavern.sum.wages') }}: <b class="tnum">{{ fmt(G.wagesPerHour()) }}</b></span>
             </div>
           </div>
           <div v-if="!t.workers.length" class="panel pad muted">{{ $t('tavern.noStaff') }}</div>

@@ -48,7 +48,7 @@ const fightTip = () => tip(t(`power.risk.${risk.value}`), t('power.riskHint'), [
           <span class="tag" :class="danger">{{ $t('common.lvlShort', { n: ml }) }}</span>
           <span class="tag" :class="{ ok: risk === 'low', gold: risk === 'mid', bad: risk === 'high' }" v-tooltip.top="fightTip"><i class="pi pi-stopwatch" /> {{ killText }}</span>
           <span v-if="G.onTask(m)" class="tag arcane">{{ $t('combat.task') }}</span>
-          <span v-if="m.slayer" class="tag" :class="slayerLocked ? 'bad' : 'arcane'">{{ $t('skills.slayer.name') }} {{ m.slayer }}</span>
+          <span v-if="m.slayer" class="tag" :class="slayerLocked ? 'bad' : 'arcane'">{{ $t('common.skillLevel', { skill: $t('skills.slayer.name'), n: m.slayer }) }}</span>
         </div>
       </div>
     </div>
