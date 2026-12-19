@@ -30,7 +30,6 @@ import { tm, tHtml, tmHtml } from './i18n/index.js'
 import { tellMoment } from './ui/moments.js'
 import NavMenu from './components/NavMenu.vue'
 import HelpTip from './components/HelpTip.vue'
-import MiniPlayer from './components/MiniPlayer.vue'
 import { weatherAt, nextWeather, skyMods } from './game/data/weather.js'
 import { modText } from './i18n/mods.js'
 import ActivityDock from './components/ActivityDock.vue'
@@ -312,7 +311,6 @@ function startAdventure() {
             <button class="chip mute-chip" :aria-label="$t(state.settings.muted ? 'settings.unmute' : 'settings.mute')" v-tooltip.bottom="$t(state.settings.muted ? 'settings.unmute' : 'settings.mute')" @click="toggleMute">
               <i class="pi" :class="state.settings.muted ? 'pi-volume-off' : 'pi-volume-up'" />
             </button>
-            <MiniPlayer v-if="route.path !== '/settings'" />
             <span class="chip wx-chip" :style="{ '--c': wxLook.tint }" v-tooltip.bottom="wxTip" role="img" :aria-label="$t(`weather.${wxLook.key}.name`)">
               <GameIcon v-if="wxLook.icon" :name="wxLook.icon" :size="15" /><i v-else :class="wxLook.pi" />
             </span>

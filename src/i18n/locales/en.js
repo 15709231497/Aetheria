@@ -1135,7 +1135,6 @@ export default {
   },
   audio: {
     player: {
-      open: "Open the player",
       playing: "Song {n} of {total}", next: "Next: {title}", lastOne: "This is the last one",
       ended: "The list is over. Press play to start again.", offline: "I could not load the songs. Check your connection and press play.", off: "The music is off",
       play: "Play", pause: "Pause", prev: "Previous song", nextSong: "Next song", seek: "Position in the song",
