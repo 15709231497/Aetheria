@@ -31,6 +31,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@fontsource/marcellus-sc": "5.3.1",
+    "@fontsource/philosopher": "5.3.1",
     "@iconify-json/game-icons": "^1.2.4",
     "@vitejs/plugin-vue": "^6.0.9",
     "eslint": "^10.13.0",

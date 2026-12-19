@@ -9,6 +9,7 @@ import { esc } from '../ui/escape.js'
   of translated texts is kept in progress.js (npm run i18n:progress, which also updates the README),
   and a language joins the menu once it is past SHOW_AT; before that it only shows while developing.
 */
+// Only for the scripts whose fonts are too large to carry in the game
 const GF = 'https://fonts.googleapis.com/css2?'
 export const LOCALES = {
   en: { name: 'English', intl: 'en-US', required: true, load: () => import('./locales/en.js') },
@@ -17,7 +18,7 @@ export const LOCALES = {
   ja: { name: '日本語', intl: 'ja-JP', load: () => import('./locales/ja.js'), font: GF + 'family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap' },
   zh: { name: '简体中文', intl: 'zh-CN', load: () => import('./locales/zh.js'), font: GF + 'family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;700&display=swap' },
   pt: { name: 'Português (Brasil)', intl: 'pt-BR', load: () => import('./locales/pt.js') },
-  ru: { name: 'Русский', intl: 'ru-RU', load: () => import('./locales/ru.js'), font: GF + 'family=Philosopher:wght@400;700&display=swap' },
+  ru: { name: 'Русский', intl: 'ru-RU', load: () => import('./locales/ru.js') },
   de: { name: 'Deutsch', intl: 'de-DE', load: () => import('./locales/de.js') },
   fr: { name: 'Français', intl: 'fr-FR', load: () => import('./locales/fr.js') },
 }

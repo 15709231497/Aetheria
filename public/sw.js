@@ -1,27 +1,17 @@
 // Offline support. Every file of the game is stored when the worker installs (the build fills FILES
 // and names the cache after them), so it plays offline from the first visit, on every screen and in
 // either language. The page itself is fetched network-first so a new release shows up on the next
-// visit; fonts are stored the first time they load. The songs are left out: they are large, and the
-// browser asks for them in pieces, so they always come from the network.
+// visit; the fonts of Korean, Japanese and Chinese are stored the first time they load. The songs are
+// left out: they are large, and the browser asks for them in pieces, so they always come from the network.
 const CACHE = 'aetheria'
 const FILES = []
 const SHELL = ['./', './index.html']
-// The fonts' stylesheet, as index.html asks for it; the font files it names are stored with it
-const FONTS = 'https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya+Sans:wght@400;500;700;800&display=swap'
-
-async function storeFonts(cache) {
-  const css = await fetch(FONTS, { mode: 'cors' })
-  if (!css.ok) return
-  await cache.put(FONTS, css.clone())
-  const urls = [...(await css.text()).matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map(m => m[1])
-  await Promise.all(urls.map(u => cache.add(new Request(u, { mode: 'cors' })).catch(() => {})))
-}
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
       // One file that fails to download must not leave the rest unstored
-      .then(cache => Promise.all([...[...SHELL, ...FILES].map(f => cache.add(f).catch(() => {})), storeFonts(cache).catch(() => {})]))
+      .then(cache => Promise.all([...SHELL, ...FILES].map(f => cache.add(f).catch(() => {}))))
       .then(() => self.skipWaiting()),
   )
 })

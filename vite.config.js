@@ -40,6 +40,53 @@ function precacheAll() {
   }
 }
 
+// The Content-Security-Policy of the published page: only the game's own code runs, so text that slipped
+// in as HTML could not do anything. The scripts written in the page are allowed by their hash, worked
+// out here once the page is finished (in the single-file build, the whole game is one of them). The
+// development server goes without it, as it needs scripts of its own
+const POLICY = {
+  'default-src': "'self'",
+  // itch.io adds a script of its own to the games it hosts
+  'script-src': "'self' https://static.itch.io",
+  // Vue and PrimeVue write styles as they go; the last address has the Korean, Japanese and Chinese letters
+  'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com",
+  'font-src': "'self' data: https://fonts.gstatic.com",
+  // The photos of the credits
+  'img-src': "'self' data: blob: https://github.com https://avatars.githubusercontent.com",
+  // The single-file build plays the songs of the published game
+  'media-src': "'self' https://3vynia.github.io",
+  'object-src': "'none'",
+  'base-uri': "'none'",
+  'form-action': "'none'",
+}
+const contentPolicy = () => ({
+  name: 'content-policy',
+  apply: 'build',
+  enforce: 'post',
+  generateBundle: {
+    order: 'post',
+    handler(_, bundle) {
+      const page = bundle['index.html']
+      if (!page) return
+      const html = String(page.source)
+      const hashes = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
+      const policy = Object.entries(POLICY).map(([k, v]) => `${k} ${v}${k === 'script-src' ? ' ' + hashes.join(' ') : ''}`).join('; ')
+      page.source = html.replace('<meta charset="utf-8" />', m => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`)
+    },
+  },
+})
+
+// Keeps the fonts small: woff2 only, which every browser the game runs on reads, and only the alphabets
+// of its languages
+const trimFonts = () => ({
+  name: 'trim-fonts',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!/@fontsource.*\.css/.test(id)) return
+    return code.replace(/@font-face\s*\{[^}]*\}/g, face => (/-(greek|vietnamese)/.test(face) ? '' : face.replace(/,\s*url\([^)]*\.woff\)\s*format\(['"]woff['"]\)/, '')))
+  },
+})
+
 // `npm run build`        -> dist/ (regular deploy with chunks)
 // `npm run build:single` -> dist-single/index.html (one self-contained file)
 // Published builds must seal saves with the real key (a repository secret); without it they would use
@@ -48,7 +95,7 @@ if (process.env.REQUIRE_SAVE_KEY && !process.env.VITE_SAVE_KEY) throw new Error(
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [vue(), ...(mode === 'single' ? [viteSingleFile()] : [precacheAll()])],
+  plugins: [trimFonts(), vue(), ...(mode === 'single' ? [viteSingleFile()] : [precacheAll()]), contentPolicy()],
   optimizeDeps: { include: sourceDeps() },
   build: {
     outDir: mode === 'single' ? 'dist-single' : 'dist',
