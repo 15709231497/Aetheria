@@ -11,7 +11,7 @@ import { weeklyStats } from './data/weekly.js'
 import { makeTask, seeded } from './data/guilds.js'
 import {
   POSTERS, POSTER_EVERY, POSTER_LASTS, BOUNTY_RETRY, STARS, BEAST_TRAITS, TRAIT_IDS, EPITHETS, EPITHET_IDS,
-  ROAMERS, ROAM_EVERY, ROAM_TRACKS, ROAM_HP, ROAM_TIERS, ROAM_KILL, CRAFT_SKILLS, CRAFT_KINDS, CRAFT_SUPERIOR, CRAFT_XP_BONUS, HUNT_PERKS,
+  ROAMERS, ROAM_EVERY, ROAM_TRACKS, ROAM_HP, ROAM_TIERS, ROAM_KILL, CRAFT_SKILLS, CRAFT_KINDS, CRAFT_SUPERIOR, CRAFT_XP_BONUS, CRAFT_SLAYER_SHARE, HUNT_PERKS,
 } from './data/hunt.js'
 import { weekOf, weekStart } from './data/guildHall.js'
 import { cloneNamed } from '../i18n/bind.js'
@@ -224,7 +224,7 @@ export const hunt = {
     const skills = this.craftSkills()
     if (!skills.length) return null
     const skill = pick(rng, skills), k = CRAFT_KINDS[kind]
-    const task = makeTask(this, 'xp:' + skill, k.minutes, rng)
+    const task = makeTask(this, 'xp:' + skill, k.minutes, rng, k.min)
     return { kind, skill, target: task.target, superior: rng() < CRAFT_SUPERIOR.chance }
   },
   craftOffers() {
@@ -250,10 +250,11 @@ export const hunt = {
     return true
   },
   dropCraft() { const c = this.ensureHunt().craft; c.task = null; c.offers = []; c.streak = 0 },
+  // The slayer experience already counts the hero's bonuses, so the screen shows what is really given
   craftReward(task = this.s.lodge?.craft?.task) {
     if (!task) return null
     const k = CRAFT_KINDS[task.kind], mult = task.superior ? CRAFT_SUPERIOR.mult : 1
-    return { pts: Math.round(k.pts * mult), gold: Math.round((150 + this.heroLevel() * 40) * k.gold * mult), xp: Math.round(task.target * CRAFT_XP_BONUS), item: task.superior ? CRAFT_SUPERIOR.item : null }
+    return { pts: Math.round(k.pts * mult), gold: Math.round((150 + this.heroLevel() * 40) * k.gold * mult), xp: Math.round(task.target * CRAFT_XP_BONUS), slayerXp: Math.round(this.slayerTaskXp(task.kind) * this.xpMult('slayer') * CRAFT_SLAYER_SHARE * mult), item: task.superior ? CRAFT_SUPERIOR.item : null }
   },
   // Checked as the game runs: a craft task done pays at once
   tickCraft() {
@@ -267,6 +268,7 @@ export const hunt = {
     this.ensureSlayer().points += r.pts
     const gold = this.addGold(r.gold, true)
     this.addXp(task.skill, r.xp, false)
+    this.addXp('slayer', r.slayerXp, false)
     if (r.item) this.addItem(r.item, 1)
     this.log('hammer-drop', 'log.craftTask', { skill: '@skill:' + task.skill, pts: r.pts })
     this.toast('hammer-drop', 'hunt.craftDone', { pts: r.pts, gold }, 'success')

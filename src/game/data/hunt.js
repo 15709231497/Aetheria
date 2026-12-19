@@ -66,14 +66,15 @@ export const ROAM_KILL = { pts: 400, items: { gem_chest: 3, starlight_shard: 1 }
 
 /* ---------------- craft tasks ---------------- */
 export const CRAFT_SKILLS = ['mining', 'woodcutting', 'fishing', 'farming', 'thieving', 'smithing', 'cooking', 'firemaking', 'fletching', 'crafting', 'herblore', 'runecrafting']
-// size: minutes of work at the hero's pace · pts and gold as for the slayer's tasks
+// minutes: work at the hero's pace · min: the least experience asked, so the sizes differ in a new skill too · pts and gold as for the slayer's tasks
 export const CRAFT_KINDS = {
-  easy: { icon: 'run', minutes: 10, pts: 15, gold: 1 },
-  standard: { icon: 'hammer-drop', minutes: 20, pts: 30, gold: 1.6 },
-  hard: { icon: 'anvil-impact', minutes: 40, pts: 60, gold: 2.8 },
+  easy: { icon: 'run', minutes: 10, min: 100, pts: 15, gold: 1 },
+  standard: { icon: 'hammer-drop', minutes: 20, min: 200, pts: 30, gold: 1.6 },
+  hard: { icon: 'anvil-impact', minutes: 40, min: 400, pts: 60, gold: 2.8 },
 }
 export const CRAFT_SUPERIOR = { chance: 0.05, mult: 2, item: 'gem_chest' }
 export const CRAFT_XP_BONUS = 0.1 // of the experience asked, given on top when done
+export const CRAFT_SLAYER_SHARE = 0.5 // of what a hunting task of the same size pays in slayer experience
 
 /* ---------------- the lodge's perks ---------------- */
 export const HUNT_PERKS = [

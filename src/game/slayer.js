@@ -70,6 +70,15 @@ export const slayer = {
       xp: Math.round(task.total * m.hp * k.xp),
     }
   },
+  // What a task of this size pays in slayer experience on average, whatever creature comes up
+  slayerTaskXp(kind) {
+    const k = TASK_KINDS[kind], pool = this.slayerCandidates()
+    if (!pool.length) return 0
+    const from = Math.floor(k.pick[0] * (pool.length - 1)), to = Math.max(from, Math.ceil(k.pick[1] * (pool.length - 1)))
+    const range = pool.slice(from, to + 1)
+    const hp = range.reduce((n, m) => n + m.hp, 0) / range.length
+    return ((k.size[0] + k.size[1]) / 2 + Math.floor(this.level('slayer') / 5)) * hp * k.xp
+  },
   completeSlayerTask() {
     const sl = this.ensureSlayer()
     const task = sl.task, m = MONSTERS[task.monster]

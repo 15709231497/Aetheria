@@ -40,7 +40,8 @@ function take(i) { if (G.takeCraft(i)) play('quest') }
         <div class="row wrap small" style="gap:6px;margin-top:14px">
           <span class="tag gold">+{{ G.craftReward().pts }} {{ $t('slayer.ptsShort') }}</span>
           <span class="tag"><GameIcon name="two-coins" :size="11" /> {{ fmt(G.craftReward().gold) }}</span>
-          <span class="tag">+{{ fmt(G.craftReward().xp) }} XP</span>
+          <span class="tag"><GameIcon name="death-skull" :size="11" /> {{ $t('hunt.craftXp', { n: fmt(G.craftReward().slayerXp), skill: SKILLS.slayer.name }) }}</span>
+          <span class="tag"><GameIcon :name="SKILLS[task.skill].icon" :size="11" /> {{ $t('hunt.craftXp', { n: fmt(G.craftReward().xp), skill: SKILLS[task.skill].name }) }}</span>
           <span v-if="G.craftReward().item" class="tag arcane"><GameIcon name="locked-chest" :size="11" /> {{ $t('hunt.superiorLoot') }}</span>
         </div>
         <p class="small muted">{{ $t('hunt.craftAuto') }}</p>
@@ -53,8 +54,11 @@ function take(i) { if (G.takeCraft(i)) play('quest') }
             <span class="tag"><GameIcon :name="CRAFT_KINDS[o.kind].icon" :size="11" /> {{ $t(`slayer.kinds.${o.kind}`) }}</span>
             <ItemTile :icon="SKILLS[o.skill].icon" tint="#7a4a1f" size="md" :tip="false" />
             <b>{{ SKILLS[o.skill].name }}</b>
-            <span class="small muted">{{ fmt(o.target) }} XP · ~{{ CRAFT_KINDS[o.kind].minutes }} min</span>
+            <span class="small muted">{{ $t('hunt.craftAsk', { n: fmt(o.target), skill: SKILLS[o.skill].name }) }}</span>
+            <span class="small muted">~{{ CRAFT_KINDS[o.kind].minutes }} min</span>
             <span class="small gold-text">+{{ rewardOf(o).pts }} {{ $t('slayer.ptsShort') }} · {{ fmt(rewardOf(o).gold) }} {{ $t('common.gold') }}</span>
+            <span class="small gold-text">{{ $t('hunt.craftXp', { n: fmt(rewardOf(o).slayerXp), skill: SKILLS.slayer.name }) }}</span>
+            <span class="small gold-text">{{ $t('hunt.craftXp', { n: fmt(rewardOf(o).xp), skill: SKILLS[o.skill].name }) }}</span>
             <span v-if="o.superior" class="tag arcane tiny">{{ $t('hunt.superior') }}</span>
           </button>
         </div>

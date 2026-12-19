@@ -303,8 +303,8 @@ function deliverTarget(G, skill, rng) {
   return { item: o.item, time: o.time / o.per }
 }
 
-// One task; `size` is about how many minutes of play it should take
-export function makeTask(G, ask, size, rng) {
+// One task; `size` is about how many minutes of play it should take, `minXp` the least experience it can ask for
+export function makeTask(G, ask, size, rng, minXp = 200) {
   const [type, arg] = ask.split(':')
   const t = { type }
   if (type === 'kill') { t.monster = huntTarget(G, rng); t.target = Math.max(5, Math.round(size * 2.2)) }
@@ -312,7 +312,7 @@ export function makeTask(G, ask, size, rng) {
   else if (type === 'elite') t.target = Math.max(1, Math.round(size / 25))
   else if (type === 'dungeon') t.target = Math.max(1, Math.round(size / 20))
   else if (type === 'slayer') t.target = Math.max(1, Math.round(size / 25))
-  else if (type === 'xp') { t.skill = arg; t.target = Math.max(200, Math.round(levelGap(G.level(arg)) * size / 60)) }
+  else if (type === 'xp') { t.skill = arg; t.target = Math.max(minXp, Math.round(levelGap(G.level(arg)) * size / 60)) }
   else if (type === 'gold') t.target = Math.max(200, Math.round((300 + G.heroLevel() * 120) * size / 15))
   else if (type === 'fest') t.target = Math.max(30, Math.round(size * 6))
   else if (type === 'deliver') {

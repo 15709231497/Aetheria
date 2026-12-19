@@ -93,6 +93,24 @@ describe('craft tasks', () => {
     expect(state.lodge.craft.done).toBe(1)
   })
 
+  it('pay slayer experience too, about half of a hunting task of the same size', () => {
+    G.takeCraft(0)
+    const task = state.lodge.craft.task, r = G.craftReward(), before = state.skills.slayer.xp
+    expect(r.slayerXp).toBeGreaterThan(0)
+    G.addXp(task.skill, task.target + 10, false)
+    G.tickCraft()
+    expect(state.skills.slayer.xp - before).toBeCloseTo(r.slayerXp)
+    const of = kind => G.craftReward({ kind, skill: 'mining', target: 100 }).slayerXp
+    expect(of('standard')).toBeGreaterThan(of('easy'))
+    expect(of('hard')).toBeGreaterThan(of('standard'))
+    expect(G.craftReward({ kind: 'easy', skill: 'mining', target: 100, superior: true }).slayerXp).toBeCloseTo(of('easy') * 2, -1)
+  })
+
+  it('ask for more the harder they are, also in a skill just started', () => {
+    for (const sk of Object.keys(state.skills)) setLevel(sk, 1)
+    expect(['easy', 'standard', 'hard'].map(k => G.makeCraftOffer(k).target)).toEqual([100, 200, 400])
+  })
+
   it('speed up their skill with the skilled hands perk', () => {
     G.takeCraft(1)
     const skill = state.lodge.craft.task.skill
