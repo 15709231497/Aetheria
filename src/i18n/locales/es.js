@@ -1135,6 +1135,7 @@ export default {
   },
   audio: {
     player: {
+      open: "Abrir el reproductor",
       playing: "Canción {n} de {total}", next: "Después: {title}", lastOne: "Esta es la última",
       ended: "La lista terminó. Dale a reproducir para empezar otra vez.", offline: "No pude cargar las canciones. Revisa tu conexión y dale a reproducir.", off: "La música está apagada",
       play: "Reproducir", pause: "Pausar", prev: "Canción anterior", nextSong: "Canción siguiente", seek: "Posición en la canción",
