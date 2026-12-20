@@ -19,14 +19,15 @@ const HANDOVER_MS = 300
 channel?.addEventListener('message', e => {
   const m = e.data
   if (m?.type !== 'claim' || m.tab === TAB || !session.inGame || session.elsewhere || G.slot !== m.slot) return
-  G.save()
+  // Heard too late (a sleeping tab): the slot already belongs to the other tab, so nothing is written over it
+  if (!(Date.now() - m.at > HANDOVER_MS / 2)) G.save()
   stopLoop()
   session.elsewhere = true
 })
 // Asks any other tab playing this slot to step aside, and gives it a moment to save first
 async function claim(slot) {
   if (!channel) return
-  channel.postMessage({ type: 'claim', slot, tab: TAB })
+  channel.postMessage({ type: 'claim', slot, tab: TAB, at: Date.now() })
   await new Promise(r => setTimeout(r, HANDOVER_MS))
 }
 
@@ -99,8 +100,12 @@ export async function continueGame(slot) {
   return true
 }
 
-export function startNewGame(slot, profile) {
-  channel?.postMessage({ type: 'claim', slot, tab: TAB })
+let starting = false
+export async function startNewGame(slot, profile) {
+  if (starting) return
+  starting = true
+  // Another tab playing this slot saves and lets go of it before the new hero takes its place
+  try { await claim(slot) } finally { starting = false }
   // A hero started over another keeps that one among the slot's backups
   G.keepBefore(slot)
   G.newGame(slot, profile)

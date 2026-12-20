@@ -35,7 +35,11 @@ const backups = ref([])
 const refreshBackups = async () => { backups.value = await listBackups(G.slot) }
 onMounted(refreshBackups)
 const when = fmtDateTime
-async function backupNow() { await G.backupNow(); await refreshBackups(); G.toast('locked-chest', 'backup.made', {}, 'success') }
+async function backupNow() {
+  const ok = await G.backupNow()
+  await refreshBackups()
+  G.toast('locked-chest', ok ? 'backup.made' : 'backup.notMade', {}, ok ? 'success' : 'warn')
+}
 // The game being replaced stays among the backups (read the one to restore first: restoring the
 // "before" copy swaps it with the current game, which is how an import or a restore is undone)
 async function replaceWith(save) {

@@ -8,7 +8,7 @@ const DAY = 86400e3
 
 describe('backups', () => {
   it('quietly does nothing where the browser has no IndexedDB', async () => {
-    expect(await writeBackup(0, '{}', {})).toBe(true)
+    expect(await writeBackup(0, '{}', {})).toBe(false)
     expect(await listBackups(0)).toEqual([])
     expect(await readBackup(0, 'recent')).toBe(null)
     newHero()

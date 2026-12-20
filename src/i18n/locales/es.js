@@ -2446,7 +2446,7 @@ export default {
     failed: "No se pudo leer esa copia.",
     recovered: "{name} ha vuelto a la ranura {n}.",
     recoverSlot: "Recuperar a {name} desde una copia ({when})",
-    made: "Copia hecha",
+    made: "Copia hecha", notMade: "Este navegador no ha podido guardar la copia. Descarga una copia de tu partida.",
     now: "Hacer copia ahora",
     none: "Aún no hay copias: la primera se hace a los pocos segundos de jugar.",
     outsideIntro: "Las copias viven en este navegador. Para estar a salvo si se borra, o para jugar en otro dispositivo, guarda una copia fuera de él.",

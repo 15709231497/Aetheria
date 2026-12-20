@@ -2446,7 +2446,7 @@ export default {
     failed: "That backup could not be read.",
     recovered: "Brought {name} back to slot {n}.",
     recoverSlot: "Recover {name} from a backup ({when})",
-    made: "Backup made",
+    made: "Backup made", notMade: "This browser would not keep the backup. Download a copy of your game instead.",
     now: "Back up now",
     none: "No backups yet: the first one is made a few seconds into play.",
     outsideIntro: "Backups live in this browser. To be safe if it is cleared, or to play on another device, keep a copy outside it.",

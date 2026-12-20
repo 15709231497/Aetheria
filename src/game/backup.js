@@ -57,7 +57,7 @@ export async function listBackups(slot) {
 
 const put = (slot, tier, copy) => run('readwrite', s => s.put({ id: `${slot}:${tier}`, slot, tier, at: copy.at, info: copy.info, data: copy.data }))
 
-// Writes the recent copy. When an older tier is missing or out of date, the copies below it move up a
+// Writes the recent copy; false when the browser could not keep it. When an older tier is missing or out of date, the copies below it move up a
 // step first (the hour copy becomes the day copy, the recent one the hour copy). `info` is the slot summary
 export async function writeBackup(slot, data, info, now = Date.now()) {
   const have = Object.fromEntries((await listBackups(slot)).map(b => [b.tier, b]))
@@ -67,8 +67,7 @@ export async function writeBackup(slot, data, info, now = Date.now()) {
     if (k && have[TIERS[k - 1].id] && (!old || now - old.at >= tier.every)) top = k
   })
   for (let k = top; k > 0; k--) if (have[TIERS[k - 1].id]) await put(slot, TIERS[k].id, have[TIERS[k - 1].id])
-  await put(slot, TIERS[0].id, { at: now, info, data })
-  return true
+  return (await put(slot, TIERS[0].id, { at: now, info, data })) !== null
 }
 
 // Keeps the game a slot holds right before something replaces it
