@@ -14,6 +14,7 @@ import {
   crewSize as crewSizeAt, CREW_LEVEL_EACH, CREW_HAUL_EACH, TRIP_ROLES, TRIP_EVENTS, tripEventCount, HOME_CHANCE, HOME_LOOT,
   TRUST_TRIP, TRUST_TRIP_FAIL, TRUST_SAVE, REPORTS_KEPT, VETERAN_LEVELS, PROMOTIONS, PROMOTE_HOURS, RARITY_ORDER,
 } from './data/tavern.js'
+import { ASKS } from './data/trips.js'
 import { UNIQUE_MERCS, TRUST_MAX, HURT_TIME } from './data/company.js'
 import { PRAYERS, PRAYER_DRAIN, PRAYER_BONES, GRACE_COSTS, GRACE_SPEED } from './data/extras.js'
 import { AVATARS } from './data/character.js'
@@ -38,7 +39,7 @@ export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 
 export const LOADOUT_SLOTS = 5
 export const extraState = () => ({
-  tavern: { level: 1, board: [], boardAt: 0, workers: [], trips: [], tokens: 0, orders: [], ordersDay: '', drink: null, uid: 0, reports: [], dice: { played: 0, won: 0, net: 0 }, patrons: [], patronAt: 0, rep: 0, desk: null },
+  tavern: { level: 1, board: [], boardAt: 0, workers: [], trips: [], tokens: 0, orders: [], ordersDay: '', drink: null, uid: 0, reports: [], dice: { played: 0, won: 0, net: 0 }, patrons: [], patronAt: 0, rep: 0, desk: null, offers: null, grand: null, known: {} },
   queue: [],
   locked: {},
   loadouts: Array(LOADOUT_SLOTS).fill(null),
@@ -284,11 +285,12 @@ export const systems = {
     if (!Array.isArray(crew)) crew = [{ k: 'w', uid: crew.uid }]
     if (!crew.length) return 0
     const b = this.crewBonus(crew, ex)
-    return clamp(0.55 + (b.level - ex.power) * 0.02 + b.chance + extra, 0.05, 0.97)
+    return clamp(0.55 + (b.level - ex.power) * 0.02 + b.chance + (ex.fx?.chance || 0) + extra, 0.05, 0.97)
   },
   // Gold a trip would bring back if it goes well
-  tripGold(crew, ex, durIdx) { return Math.round(ex.gold * EXPEDITION_DURATIONS[durIdx].mult * (1 + CREW_HAUL_EACH * Math.max(0, crew.length - 1))) },
-  sendExpedition(crew, expId, durIdx, repeat = false) {
+  tripGold(crew, ex, durIdx) { return Math.round(ex.gold * (ex.pay || 1) * Math.max(0.2, 1 + (ex.fx?.gold || 0)) * EXPEDITION_DURATIONS[durIdx].mult * (1 + CREW_HAUL_EACH * Math.max(0, crew.length - 1))) },
+  // offer: what the board adds to the place (trips.js); those are not repeated
+  sendExpedition(crew, expId, durIdx, repeat = false, offer = null) {
     if (!Array.isArray(crew)) crew = [{ k: 'w', uid: crew }]
     const tv = this.s.tavern
     const ex = EXPEDITIONS.find(x => x.id === expId)
@@ -298,9 +300,9 @@ export const systems = {
     if (!crew.every(r => this.handFree(r) && (r.k === 'c' || this.hand(r).spec === 'adventurer'))) return false
     if (ex.map) { if (this.qty('treasure_map') <= 0) return false; this.removeItem('treasure_map', 1) }
     this.ensureTrips()
-    const trip = { uid: (tv.uid = (tv.uid || 0) + 1), exp: expId, hours: dur.hours, mult: dur.mult, durIdx, t: dur.hours * 3600, total: dur.hours * 3600, crew: crew.map(r => ({ ...r })), repeat: !!repeat }
+    const trip = { uid: (tv.uid = (tv.uid || 0) + 1), exp: expId, hours: dur.hours, mult: dur.mult, durIdx, t: dur.hours * 3600, total: dur.hours * 3600, crew: crew.map(r => ({ ...r })), repeat: !!repeat && !offer, offer, ask: this.rollAsk(dur.hours * 3600) }
     tv.trips.push(trip)
-    tv.lastTrip = { exp: expId, durIdx, crew: crew.map(r => ({ ...r })) }
+    if (!offer) tv.lastTrip = { exp: expId, durIdx, crew: crew.map(r => ({ ...r })) }
     for (const r of crew) if (r.k === 'w') { const w = this.hand(r); w.task = null; w.exp = { trip: trip.uid }; w.status = 'expedition' }
     return trip
   },
@@ -330,7 +332,7 @@ export const systems = {
   },
   // Back compatibility: recall the trip an adventurer is on
   recallExpedition(uid) { const trip = this.tripOf({ k: 'w', uid }); return trip ? this.recallTrip(trip.uid) : false },
-  setTripRepeat(uid, on) { const trip = this.s.tavern.trips?.find(t => t.uid === uid); if (trip) trip.repeat = !!on },
+  setTripRepeat(uid, on) { const trip = this.s.tavern.trips?.find(t => t.uid === uid); if (trip) trip.repeat = !!on && !trip.offer },
   endTrip(trip) {
     const tv = this.s.tavern
     tv.trips = tv.trips.filter(t => t.uid !== trip.uid)
@@ -364,17 +366,21 @@ export const systems = {
     })
   },
   resolveTrip(trip, events = this.rollTripEvents(trip)) {
-    const ex = EXPEDITIONS.find(x => x.id === trip.exp)
+    const ex = this.tripEx(trip.exp, trip.offer)
     const crew = trip.crew.filter(r => this.hand(r))
     this.endTrip(trip)
     if (!ex || !crew.length) return null
     const b = this.crewBonus(crew, ex)
     const fx = { chance: 0, loot: 0, gold: 0, rare: 0, xp: 0 }
     for (const e of events) if (!e.saved) for (const k of Object.keys(fx)) fx[k] += TRIP_EVENTS[e.id][k] || 0
+    // The answer sent to the crew, or the careful way if none came
+    const asked = trip.ask && ASKS[trip.ask.id] ? { id: trip.ask.id, pick: trip.ask.pick || 'b', alone: !trip.ask.pick } : null
+    if (asked) for (const k of Object.keys(fx)) fx[k] += ASKS[asked.id][asked.pick][k] || 0
     const ok = Math.random() < this.expeditionChance(crew, ex, fx.chance)
+    for (const k of ['loot', 'gold', 'rare', 'xp']) fx[k] += ex.fx[k]
     const haul = 1 + CREW_HAUL_EACH * (crew.length - 1)
     const items = {}
-    const rolls = Math.round(trip.hours * 3 * haul * (ok ? 1 : 0.25))
+    const rolls = Math.round(trip.hours * 3 * haul * ex.pay * (ok ? 1 : 0.25))
     const lootMult = Math.max(0.2, 1 + b.loot + fx.loot)
     const rarest = Math.min(...ex.loot.map(l => l.chance))
     const find = l => { const n = rand(l.qty[0], l.qty[1]); items[l.item] = (items[l.item] || 0) + n }
@@ -385,7 +391,7 @@ export const systems = {
     // Old ruins always hold one of the rarest finds of the place
     if (ok) for (let i = 0; i < fx.rare; i++) find(ex.loot.find(l => l.chance === rarest))
     Object.entries(items).forEach(([k, n]) => this.addItem(k, n))
-    const gold = this.addGold(ex.gold * trip.mult * haul * (ok ? 1 : 0.3) * Math.max(0.2, 1 + fx.gold), true)
+    const gold = this.addGold(ex.gold * ex.pay * trip.mult * haul * (ok ? 1 : 0.3) * Math.max(0.2, 1 + fx.gold), true)
     const xpBase = 150 * trip.mult * (1 + ex.power / 10) * (ok ? 1 : 0.5) * (1 + fx.xp)
     const hurt = !ok && !b.shield
     const saves = {}
@@ -409,6 +415,7 @@ export const systems = {
     const rep = {
       t: Date.now(), name: crewParam, exp: ex.id, icon: ex.icon, ok, gold, items, hours: trip.hours,
       crew: crew.map(r => ({ ...r, name: this.handName(r) })), events, home: b.home, hurt,
+      offer: trip.offer || null, asked, prize: ok && trip.offer ? this.payOffer(trip.offer) : null, known: ok ? this.knowPlace(ex.id, trip.hours) : 0,
     }
     const tv = this.s.tavern
     tv.reports.unshift(rep)

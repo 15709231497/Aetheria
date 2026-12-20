@@ -87,6 +87,32 @@ export const EXPEDITIONS = [
 // Following a treasure map: it costs the map, and pays like few other trips
 EXPEDITIONS.push({ id: 'treasure', icon: 'treasure-map', power: 30, gold: 1500, map: true,
   loot: [L('gem_chest', 0.35), L('coin_pouch', 0.6, 2, 5), L('uncut_ruby', 0.2), L('uncut_diamond', 0.1), L('starlight_shard', 0.05), L('stardust', 0.5, 10, 30)] })
+// The rest of the known world, for crews of every level
+EXPEDITIONS.push(
+  { id: 'coast', icon: 'seagull', power: 5, gold: 50,
+    loot: [L('raw_shrimp', 0.6, 4, 10), L('raw_sardine', 0.5, 3, 8), L('feathers', 0.4, 4, 10), L('casket', 0.05)] },
+  { id: 'mill', icon: 'grain', power: 15, gold: 110,
+    loot: [L('egg', 0.5, 2, 6), L('flax_seed', 0.35, 1, 4), L('potato_seed', 0.35, 2, 5), L('tomato_seed', 0.2, 1, 2), L('seed_pouch', 0.06)] },
+  { id: 'oldruins', icon: 'castle-ruins', power: 32, gold: 240,
+    loot: [L('rune_essence', 0.6, 5, 15), L('mind_rune', 0.4, 8, 20), L('gold_ore', 0.3, 1, 4), L('coin_pouch', 0.12), L('uncut_emerald', 0.05)] },
+  { id: 'shipwreck', icon: 'empty-wood-bucket', power: 36, gold: 290,
+    loot: [L('raw_lobster', 0.5, 2, 6), L('raw_tuna', 0.5, 2, 6), L('gold_ore', 0.25, 1, 3), L('casket', 0.1), L('uncut_sapphire', 0.08)] },
+  { id: 'cursed', icon: 'cursed-star', power: 50, gold: 430,
+    loot: [L('ectoplasm', 0.4, 1, 3), L('big_bones', 0.5, 1, 4), L('death_rune', 0.2, 2, 6), L('irit_seed', 0.06), L('uncut_ruby', 0.04)] },
+  { id: 'desert', icon: 'sands-of-time', power: 55, gold: 520,
+    loot: [L('gold_ore', 0.5, 2, 6), L('venom_sac', 0.3, 1, 3), L('chaos_rune', 0.3, 8, 20), L('geode', 0.15), L('uncut_ruby', 0.05)] },
+  { id: 'elderwood', icon: 'evil-tree', power: 66, gold: 720,
+    loot: [L('yew_logs', 0.5, 3, 8), L('nature_rune', 0.3, 3, 10), L('bird_nest', 0.2, 1, 2), L('kwuarm_seed', 0.06), L('uncut_diamond', 0.02)] },
+  { id: 'volcano', icon: 'peaks', power: 72, gold: 900,
+    loot: [L('coal', 0.6, 8, 20), L('adamantite_ore', 0.4, 2, 5), L('runite_ore', 0.1), L('fire_rune', 0.5, 20, 60), L('uncut_diamond', 0.04)] },
+  { id: 'deepsea', icon: 'kraken-tentacle', power: 76, gold: 1050,
+    loot: [L('raw_shark', 0.5, 3, 8), L('raw_anglerfish', 0.25, 1, 4), L('casket', 0.15, 1, 2), L('treasure_map', 0.02), L('gem_chest', 0.05)] },
+  { id: 'demongate', icon: 'daemon-skull', power: 90, gold: 1700,
+    loot: [L('demon_ashes', 0.5, 1, 3), L('blood_rune', 0.35, 4, 12), L('soul_rune', 0.15, 2, 6), L('runite_ore', 0.2, 1, 3), L('gem_chest', 0.08)] },
+  { id: 'spires', icon: 'floating-crystal', power: 100, gold: 2400,
+    loot: [L('void_essence', 0.3, 1, 2), L('aetherium_ore', 0.25, 1, 2), L('astral_bones', 0.4, 1, 2), L('stardust', 0.3, 5, 15), L('starlight_shard', 0.03)] },
+)
+EXPEDITIONS.sort((a, b) => a.power - b.power)
 EXPEDITIONS.forEach(e => named(e, `expeditions.${e.id}`))
 export const INJURY_TIME = 1800
 
@@ -117,6 +143,21 @@ export const TRIP_EVENTS = {
   wolves:   { icon: 'wolf-head',     loot: -0.25,   by: ['archer', 'adventurer'] },
   spirits:  { icon: 'floating-ghost', gold: -0.35,  by: ['mage'] },
   fever:    { icon: 'herbs-bundle',  chance: -0.08, by: ['cleric'] },
+  spring:   { icon: 'well',            good: true, chance: 0.06 },
+  scrap:    { icon: 'treasure-map',    good: true, rare: 1 },
+  stars:    { icon: 'star-swirl',      good: true, xp: 0.4 },
+  wagon:    { icon: 'caravan',         good: true, gold: 0.4 },
+  orchard:  { icon: 'basket',          good: true, loot: 0.2 },
+  bard:     { icon: 'lyre',            good: true, xp: 0.3 },
+  pilgrims: { icon: 'prayer',          good: true, chance: 0.06 },
+  rockfall: { icon: 'stone-pile',    chance: -0.1,  by: ['squire', 'adventurer'] },
+  thieves:  { icon: 'robber',        gold: -0.3,    by: ['archer'] },
+  lost:     { icon: 'compass',       loot: -0.2,    by: ['adventurer', 'mage'] },
+  curse:    { icon: 'cursed-star',   chance: -0.1,  by: ['mage', 'cleric'] },
+  bog:      { icon: 'swamp',         loot: -0.2,    by: ['squire'] },
+  swarm:    { icon: 'bat',           chance: -0.08, by: ['mage'] },
+  storm:    { icon: 'lightning-bow', chance: -0.08, by: ['adventurer'] },
+  snakes:   { icon: 'snake',         chance: -0.08, by: ['cleric', 'archer'] },
 }
 export const tripEventCount = hours => Math.max(1, Math.round(hours / 4))
 // A companion on the ground they know best does better there

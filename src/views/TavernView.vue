@@ -65,7 +65,8 @@ let timer
 onMounted(() => {
   G.refreshBoard()
   G.ensureOrders()
-  timer = setInterval(() => { now.value = Date.now(); G.refreshBoard(); G.ensureOrders() }, 1000)
+  G.ensureTripBoard()
+  timer = setInterval(() => { now.value = Date.now(); G.refreshBoard(); G.ensureOrders(); G.ensureTripBoard() }, 1000)
 })
 onUnmounted(() => clearInterval(timer))
 
@@ -207,7 +208,7 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
     <Tabs v-model:value="tab" style="margin-top:18px">
       <TabList>
         <Tab value="staff">{{ $t('tavern.tabs.staff') }}</Tab>
-        <Tab value="expeditions">{{ $t('tavern.tabs.expeditions') }} <Badge v-if="tripsOut" :value="tripsOut" size="small" severity="secondary" style="margin-inline-start:6px" /></Tab>
+        <Tab value="expeditions">{{ $t('tavern.tabs.expeditions') }} <Badge v-if="tripsOut" :value="tripsOut" size="small" :severity="G.tripsAsking() ? 'warn' : 'secondary'" style="margin-inline-start:6px" /></Tab>
         <Tab value="orders">{{ $t('tavern.tabs.orders') }} <Badge v-if="readyOrders" :value="readyOrders" size="small" style="margin-inline-start:6px" /></Tab>
         <Tab value="bar">{{ $t('tavern.tabs.bar') }} <Badge v-if="readyPatrons" :value="readyPatrons" size="small" severity="danger" style="margin-inline-start:6px" /></Tab>
         <Tab value="games">{{ $t('tavern.tabs.games') }}</Tab>

@@ -7,6 +7,7 @@ import ToggleSwitch from 'primevue/toggleswitch'
 import { G, state } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'
 import { EXPEDITIONS, EXPEDITION_DURATIONS, RARITIES, TRIP_EVENTS, tripEventCount, HOME_CHANCE } from '../game/data/tavern.js'
+import { BOARD_HOURS, GOALS, CONDITIONS, ASKS, FX, GRAND_STAGES, GRAND_PRIZE, KNOWN_CHANCE, KNOWN_LOOT } from '../game/data/trips.js'
 import { UNIQUE_MERCS, mercIcon, mercTint } from '../game/data/company.js'
 import { mercName } from '../ui/company.js'
 import { fmt, fmtClock, fmtHour, pct } from '../game/format.js'
@@ -46,7 +47,14 @@ const dest = ref('forest')
 const durIdx = ref(1)
 const repeat = ref(false)
 const crew = ref([])
-const ex = computed(() => EXPEDITIONS.find(e => e.id === dest.value))
+const offerId = ref(null) // an offer of the board or 'grand'; null plans an ordinary trip
+const offer = computed(() => (void props.now, offerId.value && G.offerById(offerId.value)))
+const ex = computed(() => (offer.value ? G.tripEx(offer.value.place, offer.value) : G.tripEx(dest.value)))
+const dur = computed(() => (offer.value ? offer.value.durIdx : durIdx.value))
+// An offer taken or gone leaves the planner on the ordinary trip
+watch(offer, o => { if (!o) offerId.value = null })
+function pickDest(id) { offerId.value = null; dest.value = id }
+function pickOffer(id) { offerId.value = id; document.querySelector('.planner')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
 const size = computed(() => G.crewSize())
 const choices = computed(() => (void tv.value.workers.length, void state.company.members.length, G.crewChoices()))
 const picked = r => crew.value.some(c => key(c) === key(r))
@@ -59,8 +67,8 @@ function togglePick(r) {
 const durOpts = computed(() => EXPEDITION_DURATIONS.map((d, i) => ({ label: t('time.hours', { n: d.hours }), value: i })))
 const chance = computed(() => (crew.value.length ? G.expeditionChance(crew.value, ex.value) : 0))
 const bonus = computed(() => G.crewBonus(crew.value, ex.value))
-const gold = computed(() => G.tripGold(crew.value.length ? crew.value : [null], ex.value, durIdx.value))
-const events = computed(() => tripEventCount(EXPEDITION_DURATIONS[durIdx.value].hours))
+const gold = computed(() => G.tripGold(crew.value.length ? crew.value : [null], ex.value, dur.value))
+const events = computed(() => tripEventCount(EXPEDITION_DURATIONS[dur.value].hours))
 // What each trade in the crew brings, said plainly
 const notes = computed(() => {
   const out = []
@@ -75,15 +83,18 @@ const notes = computed(() => {
 })
 const blocker = computed(() => {
   if (!crew.value.length) return 'tavern.trip.pickCrew'
+  if (offer.value?.kind === 'grand' && G.grandOut()) return 'tavern.trip.grandOut'
   if (ex.value.map && !G.qty('treasure_map')) return 'tavern.trip.noMap'
   return null
 })
 function send() {
   if (blocker.value) return
   const names = crew.value.map(nameOf).join(', ')
-  if (G.sendExpedition(crew.value, ex.value.id, durIdx.value, repeat.value)) {
+  const going = ex.value
+  if (offer.value ? G.sendOffer(crew.value, offer.value.id) : G.sendExpedition(crew.value, going.id, durIdx.value, repeat.value)) {
     play('quest')
-    G.toast(ex.value.icon, 'tavern.departs', { name: names, exp: '@exp:' + ex.value.id }, 'success')
+    G.toast(going.icon, 'tavern.departs', { name: names, exp: '@exp:' + going.id }, 'success')
+    offerId.value = null
     crew.value = []
   }
 }
@@ -93,6 +104,7 @@ const best = computed(() => (void props.now, void choices.value, G.bestCrew(ex.v
 const last = computed(() => (tv.value.lastTrip && EXPEDITIONS.some(e => e.id === tv.value.lastTrip.exp) ? tv.value.lastTrip : null))
 const lastFree = computed(() => (void props.now, (last.value?.crew || []).filter(r => handOf(r) && G.handFree(r)).slice(0, size.value)))
 function likeLast() {
+  offerId.value = null
   dest.value = last.value.exp
   durIdx.value = EXPEDITION_DURATIONS[last.value.durIdx] ? last.value.durIdx : 1
   crew.value = lastFree.value.map(r => ({ ...r }))
@@ -102,7 +114,27 @@ const homeOf = id => Object.keys(UNIQUE_MERCS).filter(u => UNIQUE_MERCS[u].home 
 const expName = id => EXPEDITIONS.find(e => e.id === id)?.name || id
 const chanceCls = v => (v >= 0.7 ? 'ok' : v < 0.4 ? 'bad' : '')
 
+/* ---------- the board and the grand expedition ---------- */
+const FX_KEY = { chance: 'fxChance', loot: 'fxLoot', gold: 'fxGold', xp: 'fxXp' }
+const signed = v => (v > 0 ? '+' : '') + Math.round(v * 100)
+const fxText = fx => FX.filter(k => fx?.[k]).map(k => (k === 'rare' ? t('tavern.trip.fxRare', { n: fx.rare }) : t('tavern.trip.' + FX_KEY[k], { v: signed(fx[k]) }))).join(' · ')
+const offers = computed(() => (void props.now, tv.value.offers?.list || []))
+const boardLeft = computed(() => Math.max(0, ((Math.floor(props.now / (BOARD_HOURS * 3600e3)) + 1) * BOARD_HOURS * 3600e3 - props.now) / 1000))
+const grand = computed(() => tv.value.grand)
+const stageNow = computed(() => (void tv.value.grand?.stage, G.grandOffer()))
+const placeName = id => t(`tavern.trip.places.${id}`)
+const offerName = o => (o.kind === 'grand' ? t('tavern.trip.grandStage', { n: o.stage + 1, max: GRAND_STAGES.length }) : t(`tavern.trip.goals.${o.goal}`)) + ' · ' + placeName(o.place)
+const offerGold = o => G.tripGold(crew.value.length ? crew.value : [null], G.tripEx(o.place, o), o.durIdx)
+const knownTip = computed(() => t('tavern.trip.knownTip', { c: KNOWN_CHANCE * 100, l: KNOWN_LOOT * 100 }))
+// The places a crew could dare go to; the rest wait behind a button
+const allPlaces = ref(false)
+const near = computed(() => { void choices.value; const ids = new Set(G.placesInReach(20).map(e => e.id)); return EXPEDITIONS.filter(e => e.map || ids.has(e.id)) })
+const places = computed(() => (allPlaces.value ? EXPEDITIONS : near.value))
+
 /* ---------- trips under way ---------- */
+const askedWay = a => t(`tavern.trip.ask.${a.id}.${a.pick}`)
+function answer(trip, w) { if (G.answerTrip(trip.uid, w)) play('quest') }
+const asksNow = trip => (void props.now, G.asking(trip))
 function recall(trip) { G.recallTrip(trip.uid) }
 const tripHands = trip => trip.crew.filter(r => handOf(r))
 
@@ -123,7 +155,7 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
           <div class="row">
             <ItemTile :icon="EXPEDITIONS.find(e => e.id === trip.exp)?.icon" tint="#3f7a6a" size="md" :tip="false" />
             <div class="grow" style="min-width:0">
-              <div class="card-name">{{ expName(trip.exp) }}</div>
+              <div class="card-name">{{ trip.offer ? offerName({ ...trip.offer, place: trip.exp }) : expName(trip.exp) }}</div>
               <div class="card-sub tnum">{{ $t('tavern.trip.back', { time: fmtClock(Math.max(0, trip.t)) }) }} · {{ $t('tavern.trip.backAt', { time: fmtHour(now + Math.max(0, trip.t) * 1000) }) }}</div>
             </div>
             <span v-if="trip.repeat" class="tag arcane" v-tooltip.top="$t('tavern.trip.repeatTip')"><i class="pi pi-replay" /> {{ $t('tavern.trip.repeating') }}</span>
@@ -134,11 +166,20 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
           <div class="row wrap crew-line">
             <span v-for="r in tripHands(trip)" :key="key(r)" class="hand-chip"><ItemTile :icon="iconOf(r)" :tint="tintOf(r)" size="xs" :tip="false" /> {{ nameOf(r) }}</span>
           </div>
+          <div v-if="asksNow(trip)" class="ask">
+            <div class="ask-h"><GameIcon :name="ASKS[trip.ask.id].icon" :size="18" /> <b>{{ $t(`tavern.trip.ask.${trip.ask.id}.name`) }}</b><span class="tag gold">{{ $t('tavern.trip.asks') }}</span></div>
+            <p class="small">{{ $t(`tavern.trip.ask.${trip.ask.id}.text`) }}</p>
+            <div class="ways">
+              <button v-for="w in ['a', 'b']" :key="w" type="button" class="way" @click="answer(trip, w)"><b>{{ $t(`tavern.trip.ask.${trip.ask.id}.${w}`) }}</b><small>{{ fxText(ASKS[trip.ask.id][w]) }}</small></button>
+            </div>
+            <small class="faint">{{ $t('tavern.trip.askTip') }}</small>
+          </div>
+          <p v-else-if="trip.ask?.pick" class="small muted" style="margin:0"><i class="pi pi-send" /> {{ $t('tavern.trip.askSent', { way: askedWay(trip.ask) }) }}</p>
           <div class="row trip-actions">
-            <label class="row small grow" :for="'rep-' + trip.uid" style="gap:8px;cursor:pointer">
+            <label v-if="!trip.offer" class="row small grow" :for="'rep-' + trip.uid" style="gap:8px;cursor:pointer">
               <ToggleSwitch :modelValue="trip.repeat" :inputId="'rep-' + trip.uid" @update:modelValue="v => G.setTripRepeat(trip.uid, v)" /> {{ $t('tavern.trip.repeat') }}
             </label>
-            <Button :label="$t('tavern.trip.recall')" icon="pi pi-undo" size="small" text severity="secondary" v-tooltip.top="$t('tavern.trip.recallTip')" @click="recall(trip)" />
+            <Button :label="$t('tavern.trip.recall')" icon="pi pi-undo" size="small" text severity="secondary" class="recall" v-tooltip.top="$t('tavern.trip.recallTip')" @click="recall(trip)" />
           </div>
         </div>
       </div>
@@ -147,16 +188,55 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
     <div class="plan-grid">
       <!-- Where to go -->
       <section>
-        <div class="section-title" style="margin-top:0">{{ $t('tavern.trip.destinations') }} <HelpTip k="sections.expeditions" /></div>
+        <div v-if="grand" class="grand" :class="{ on: offerId === 'grand', won: !stageNow }">
+          <ItemTile :icon="EXPEDITIONS.find(e => e.id === grand.place)?.icon" tint="#a8741c" size="lg" :tip="false" />
+          <div class="grow grand-text">
+            <div class="small gold-text" tabindex="0" v-tooltip.top="$t('tavern.trip.grandTip')">{{ $t('tavern.trip.grand') }}</div>
+            <div class="grand-name">{{ placeName(grand.place) }}</div>
+            <div class="stages"><i v-for="(x, i) in GRAND_STAGES" :key="i" :class="{ done: grand.stage > i, now: grand.stage === i }">{{ i + 1 }}</i>
+              <span v-if="stageNow" class="small muted">{{ $t('tavern.power', { n: G.tripEx(grand.place, stageNow).power }) }} · {{ $t(`tavern.trip.conds.${stageNow.conds[0]}`) }} · {{ $t('time.hours', { n: EXPEDITION_DURATIONS[stageNow.durIdx].hours }) }}</span>
+              <span v-else class="small ok-text">{{ $t('tavern.trip.grandDone') }}</span></div>
+          </div>
+          <div class="grand-prize"><span class="small muted">{{ $t('tavern.trip.grandPrize') }}</span>
+            <div class="row loot"><ItemTile v-for="(n, k) in GRAND_PRIZE.items" :key="k" :item="k" :qty="n" size="sm" /><span class="tag gold">{{ $t('tower.tokens', { n: GRAND_PRIZE.tokens }) }}</span></div></div>
+          <Button v-if="stageNow" :label="G.grandOut() ? $t('tavern.trip.grandOut') : $t('tavern.trip.chooseOffer')" size="small" :disabled="G.grandOut()" @click="pickOffer('grand')" />
+        </div>
+
+        <div class="section-title board-title">{{ $t('tavern.trip.board') }} <span class="small muted tnum board-time" tabindex="0" v-tooltip.top="$t('tavern.trip.boardTip', { n: BOARD_HOURS })"><i class="pi pi-clock" /> {{ $t('tavern.trip.boardNew', { time: fmtClock(boardLeft) }) }}</span></div>
+        <p v-if="!offers.length" class="small muted">{{ $t('tavern.trip.boardEmpty', { time: fmtClock(boardLeft) }) }}</p>
+        <div class="dests offers">
+          <button v-for="o in offers" :key="o.id" type="button" class="dest offer" :class="['of-' + o.kind, { on: offerId === o.id }]" :aria-pressed="offerId === o.id" @click="pickOffer(o.id)">
+            <div class="row">
+              <ItemTile :icon="GOALS[o.goal].icon" :tint="o.kind === 'rare' ? '#7a4fb0' : o.kind === 'sky' ? '#3a6fa8' : '#3f7a6a'" size="md" :tip="false" />
+              <div class="grow" style="min-width:0">
+                <div class="card-name">{{ offerName(o) }}</div>
+                <div class="card-sub">{{ $t('tavern.power', { n: G.tripEx(o.place, o).power }) }} · {{ $t('time.hours', { n: EXPEDITION_DURATIONS[o.durIdx].hours }) }}</div>
+              </div>
+              <span v-if="o.kind !== 'board'" class="tag kind-tag">{{ $t(o.kind === 'rare' ? 'tavern.trip.rare' : 'tavern.trip.skyTag') }}</span>
+            </div>
+            <div class="row wrap loot">
+              <span v-for="c in o.conds" :key="c" class="tag" v-tooltip.top="fxText(CONDITIONS[c].fx)"><GameIcon :name="CONDITIONS[c].icon" :size="12" /> {{ $t(`tavern.trip.conds.${c}`) }}</span>
+            </div>
+            <div class="small muted">{{ fxText(G.tripEx(o.place, o).fx) }}</div>
+            <div class="row wrap loot offer-foot">
+              <span class="tag gold">{{ $t('inventory.goldAmount', { n: fmt(offerGold(o)) }) }}</span>
+              <span v-if="crew.length" class="tag" :class="chanceCls(G.expeditionChance(crew, G.tripEx(o.place, o)))">{{ pct(G.expeditionChance(crew, G.tripEx(o.place, o))) }}</span>
+              <span v-if="o.kind === 'rare'" class="small bad-text tnum" style="margin-inline-start:auto"><i class="pi pi-clock" /> {{ $t('tavern.trip.leaves', { time: fmtClock(Math.max(0, (o.until - now) / 1000)) }) }}</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="section-title">{{ $t('tavern.trip.destinations') }} <HelpTip k="sections.expeditions" /></div>
         <div class="dests" role="radiogroup" :aria-label="$t('tavern.trip.destinations')">
-          <button v-for="e in EXPEDITIONS" :key="e.id" type="button" role="radio" class="dest" :class="{ on: dest === e.id }" :aria-checked="dest === e.id" @click="dest = e.id">
+          <button v-for="e in places" :key="e.id" type="button" role="radio" class="dest" :class="{ on: !offer && dest === e.id }" :aria-checked="!offer && dest === e.id" @click="pickDest(e.id)">
             <div class="row">
               <ItemTile :icon="e.icon" tint="#3f7a6a" size="md" :tip="false" />
               <div class="grow" style="min-width:0">
                 <div class="card-name">{{ e.name }}</div>
                 <div class="card-sub">{{ $t('tavern.power', { n: e.power }) }}<template v-if="e.map"> · {{ $t('tavern.needsMap', { n: G.qty('treasure_map') }) }}</template></div>
+                <div class="known small muted" v-tooltip.top="knownTip"><span>{{ $t('tavern.trip.known', { n: G.placeKnown(e.id) }) }}</span><div class="bar thin"><i :style="{ width: G.placeProgress(e.id) * 100 + '%' }" /></div></div>
               </div>
-              <span v-if="crew.length" class="tag" :class="chanceCls(G.expeditionChance(crew, e))">{{ pct(G.expeditionChance(crew, e)) }}</span>
+              <span v-if="crew.length" class="tag" :class="chanceCls(G.expeditionChance(crew, G.tripEx(e.id)))">{{ pct(G.expeditionChance(crew, G.tripEx(e.id))) }}</span>
             </div>
             <div class="row wrap loot">
               <span class="tag gold">{{ $t('inventory.goldAmount', { n: fmt(G.tripGold(crew.length ? crew : [null], e, durIdx)) }) }}</span>
@@ -165,6 +245,7 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
             <div v-if="homeOf(e.id).length" class="small gold-text home-line"><GameIcon name="laurel-crown" :size="12" /> {{ $t('tavern.trip.knows', { name: homeOf(e.id).map(u => $t(`company.uniques.${u}.name`)).join(', ') }) }}</div>
           </button>
         </div>
+        <Button v-if="near.length < EXPEDITIONS.length" class="more" :label="allPlaces ? $t('tavern.trip.showNear') : $t('tavern.trip.showAll', { n: EXPEDITIONS.length })" :icon="allPlaces ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" size="small" severity="secondary" text @click="allPlaces = !allPlaces" />
       </section>
 
       <!-- The crew and the trip -->
@@ -173,7 +254,8 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
           <ItemTile :icon="ex.icon" tint="#3f7a6a" size="lg" :tip="false" />
           <div class="grow" style="min-width:0">
             <div class="small muted">{{ $t('tavern.trip.planner') }}</div>
-            <h3 class="plan-title">{{ ex.name }}</h3>
+            <h3 class="plan-title">{{ offer ? offerName(offer) : ex.name }}</h3>
+            <div v-if="offer" class="small muted">{{ fxText(ex.fx) }}</div>
           </div>
         </div>
 
@@ -210,7 +292,8 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
           </button>
         </div>
 
-        <div>
+        <div v-if="offer" class="small muted"><i class="pi pi-clock" /> {{ $t('time.hours', { n: EXPEDITION_DURATIONS[offer.durIdx].hours }) }}</div>
+        <div v-else>
           <div class="small muted" id="trip-dur">{{ $t('inventory.duration') }}</div>
           <SelectButton v-model="durIdx" :options="durOpts" optionLabel="label" optionValue="value" :allowEmpty="false" aria-labelledby="trip-dur" class="durs" />
         </div>
@@ -227,7 +310,7 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
         </ul>
         <p v-if="crew.length && !bonus.shield" class="small faint" style="margin:0">{{ $t('tavern.trip.risk') }}</p>
 
-        <label class="row small" for="trip-repeat" style="gap:8px;cursor:pointer">
+        <label v-if="!offer" class="row small" for="trip-repeat" style="gap:8px;cursor:pointer">
           <ToggleSwitch v-model="repeat" inputId="trip-repeat" /> {{ $t('tavern.trip.repeat') }}
         </label>
         <Button :label="blocker ? $t(blocker) : $t('tavern.trip.send', { n: crew.length })" icon="pi pi-send" fluid :disabled="!!blocker" @click="send" />
@@ -242,7 +325,7 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
         <div class="row">
           <ItemTile :icon="r.icon" tint="#3f7a6a" size="sm" :tip="false" />
           <div class="grow" style="min-width:0">
-            <div class="card-name">{{ expName(r.exp) }}</div>
+            <div class="card-name">{{ r.offer ? offerName({ ...r.offer, place: r.exp }) : expName(r.exp) }}</div>
             <div class="card-sub">{{ fmtHour(r.t) }}<template v-if="r.hours"> · {{ $t('time.hours', { n: r.hours }) }}</template></div>
           </div>
           <span class="tag" :class="r.ok ? 'ok' : 'bad'">{{ r.ok ? $t('tavern.success') : $t('tavern.failure') }}</span>
@@ -250,13 +333,17 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
         <div class="row wrap crew-line">
           <span v-for="(c, j) in repCrew(r)" :key="j" class="hand-chip">{{ repName(c) }}</span>
         </div>
-        <ul v-if="r.events?.length || r.home?.length" class="chronicle">
+        <ul v-if="r.events?.length || r.home?.length || r.asked" class="chronicle">
           <li v-for="(e, j) in r.events || []" :key="j" class="small" :class="TRIP_EVENTS[e.id]?.good ? 'good' : e.saved ? 'saved' : 'bad'">
             <GameIcon :name="TRIP_EVENTS[e.id]?.icon || 'scroll-unfurled'" :size="14" />
             <span>{{ e.saved ? $t(`tavern.trip.events.${e.id}.saved`, { who: savedBy(r, e) }) : $t(`tavern.trip.events.${e.id}.text`) }}</span>
           </li>
+          <li v-if="r.asked && ASKS[r.asked.id]" class="small told"><GameIcon :name="ASKS[r.asked.id].icon" :size="14" /> <span><b>{{ $t(`tavern.trip.ask.${r.asked.id}.name`) }}.</b> {{ $t(r.asked.alone ? 'tavern.trip.askAlone' : 'tavern.trip.askTold', { way: askedWay(r.asked) }) }}</span></li>
+          <li v-if="r.known" class="small good"><GameIcon name="compass" :size="14" /> <span>{{ $t('tavern.trip.knownUp', { n: r.known }) }}</span></li>
           <li v-for="id in r.home || []" :key="id" class="small good"><GameIcon name="laurel-crown" :size="14" /> <span>{{ $t(`company.uniques.${id}.trip`) }}</span></li>
         </ul>
+        <p v-if="r.prize" class="small gold-text" style="margin:0"><b v-if="r.prize.grand">{{ $t('tavern.trip.grandWon') }} </b>{{ $t('tavern.trip.prize', { n: r.prize.tokens }) }}
+          <span v-for="(n, k) in r.prize.items" :key="k" class="tag gold"><ItemTile :item="k" size="xs" :tip="false" /> {{ n }}</span></p>
         <p v-if="r.hurt" class="small bad-text" style="margin:0">{{ $t('tavern.trip.cameHurt') }}</p>
         <div class="row wrap loot">
           <span class="tag gold">+{{ $t('inventory.goldAmount', { n: fmt(r.gold) }) }}</span>
@@ -328,5 +415,37 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
   .dests, .reports, .trips { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .dest { transition: none; } }
+.dest .card-name { overflow-wrap: anywhere; }
+.dest { align-content: start; }
+.known { display: flex; align-items: center; gap: 8px; cursor: help; white-space: nowrap; font-size: 12px; }
+.known .bar { flex: 1; margin: 0; --c: #6fc3b8; }
+.recall { margin-inline-start: auto; }
+.more { margin-top: 10px; }
+.board-title { align-items: baseline; }
+.board-time { margin-inline-start: 10px; text-transform: none; letter-spacing: 0; font-weight: 400; cursor: help; }
+.offer-foot { margin-top: auto; align-items: center; }
+.offer.of-rare { --o: #a678e0; } .offer.of-sky { --o: #6aa6e0; }
+.offer.of-rare, .offer.of-sky { border-color: color-mix(in srgb, var(--o) 55%, var(--line)); background: linear-gradient(140deg, color-mix(in srgb, var(--o) 14%, transparent), transparent 55%), var(--panel); }
+.offer.on { border-color: var(--gold); }
+.kind-tag { align-self: flex-start; border-color: color-mix(in srgb, var(--o) 60%, transparent); }
+.grand { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 16px; margin-bottom: 18px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line));
+  background: linear-gradient(110deg, color-mix(in srgb, var(--gold) 13%, transparent), transparent 55%), var(--panel); }
+.grand.on { border-color: var(--gold); box-shadow: 0 0 22px -12px var(--gold); }
+.grand-text { display: grid; gap: 3px; min-width: 210px; }
+.grand-name { font-family: var(--font-display); font-size: 19px; }
+.stages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.stages i { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--tint-2); border: 1px solid var(--line-hi); }
+.stages i.now { border-color: var(--gold); color: var(--gold-hi); }
+.stages i.done { background: var(--ok); border-color: var(--ok); color: #10180f; }
+.grand-prize { display: grid; gap: 4px; }
+.ask { display: grid; gap: 8px; padding: 11px 12px; border-radius: 11px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+.ask p { margin: 0; }
+.ask-h { display: flex; align-items: center; gap: 8px; } .ask-h b { flex: 1; } .ask-h .gi { color: var(--gold); }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.way { display: grid; gap: 2px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line-hi); background: var(--panel-solid); color: var(--ink); font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
+.way small { color: var(--muted); font-size: 11.5px; }
+.way:hover { border-color: var(--gold); }
+.way:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.chronicle .told .gi { color: var(--gold); }
 .crew-tools { gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 </style>
