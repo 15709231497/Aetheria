@@ -86,13 +86,36 @@ describe('tactics', () => {
 
   it('stop the hunt when the slayer task is done', () => {
     armed()
-    state.tactics.stopOnTask = true
     state.slayer.task = { monster: 'chicken', total: 1, left: 1, kind: 'easy' }
     fixRandom(0)
     G.startCombat('area', 'chicken')
     run(30, 0.1)
     expect(state.slayer.task).toBe(null)
     expect(state.activity).toBe(null)
+  })
+
+  it('go on with the queue after the slayer task', () => {
+    armed()
+    state.slayer.task = { monster: 'chicken', total: 1, left: 1, kind: 'easy' }
+    fixRandom(0)
+    G.startCombat('area', 'chicken')
+    G.enqueue('mining', 'copper_ore', 500)
+    run(30, 0.1)
+    expect(state.slayer.task).toBe(null)
+    expect(state.activity).toMatchObject({ type: 'skill', skill: 'mining' })
+  })
+
+  it('switch stopping at the task on once in older saves, then keep the choice', () => {
+    newHero()
+    state.tactics.stopOnTask = false
+    delete state.tactics.taskStops
+    G.save()
+    expect(G.loadSlot(0)).toBe(true)
+    expect(state.tactics.stopOnTask).toBe(true)
+    state.tactics.stopOnTask = false
+    G.save()
+    expect(G.loadSlot(0)).toBe(true)
+    expect(state.tactics.stopOnTask).toBe(false)
   })
 })
 

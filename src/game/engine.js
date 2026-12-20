@@ -196,6 +196,8 @@ function replaceState(next) {
     else if (fresh[k] && typeof fresh[k] === 'object' && !Array.isArray(fresh[k]) && v && typeof v === 'object') state[k] = { ...fresh[k], ...v }
     else state[k] = v
   }
+  // Hunts now end with their slayer task by default: switched on once in older saves, and off again is kept
+  if (!next.tactics?.taskStops) state.tactics.stopOnTask = true
   Object.keys(SKILLS).forEach(id => (state.skills[id] ||= { xp: 0 }))
   state.hero.attrs = { ...fresh.hero.attrs, ...(state.hero.attrs || {}) }
   state.hero.talents ||= {}

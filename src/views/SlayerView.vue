@@ -8,6 +8,7 @@ import { MONSTERS, AREAS, SLAYER_SHOP, monsterLevel } from '../game/data/combat.
 import { TASK_KINDS, SLAYER_PERKS, REROLL_COST, BLOCK_COST, BLOCK_MAX, STREAK_CHEST_EVERY } from '../game/data/slayer.js'
 import { fmt, pct } from '../game/format.js'
 import { play } from '../game/sound.js'
+import PrepButton from '../components/PrepButton.vue'
 import SkillBanner from '../components/SkillBanner.vue'
 import ItemTile from '../components/ItemTile.vue'
 import GameIcon from '../components/GameIcon.vue'
@@ -69,6 +70,7 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
               @click="G.startCombat('area', m.id)" />
             <Button :label="$t('slayer.block', { n: BLOCK_COST })" icon="pi pi-ban" severity="secondary" outlined
               :disabled="state.slayer.points < BLOCK_COST || sl.blocked.length >= BLOCK_MAX" v-tooltip.top="$t('slayer.blockTip')" @click="block(m.id)" />
+            <PrepButton class="prep" />
           </div>
           <p class="small muted" style="margin-bottom:0">{{ $t('slayer.explain') }}</p>
         </template>
@@ -86,8 +88,11 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
             </button>
           </div>
           <p v-if="!offers.length" class="small bad-text">{{ $t('slayer.noTargets') }}</p>
-          <Button :label="$t('slayer.reroll', { n: REROLL_COST })" icon="pi pi-refresh" size="small" severity="secondary" outlined style="margin-top:12px"
-            :disabled="state.slayer.points < REROLL_COST" @click="G.rerollOffers()" />
+          <div class="row wrap" style="margin-top:14px">
+            <Button :label="$t('slayer.reroll', { n: REROLL_COST })" icon="pi pi-refresh" size="small" severity="secondary" outlined
+              :disabled="state.slayer.points < REROLL_COST" @click="G.rerollOffers()" />
+            <PrepButton class="prep" />
+          </div>
         </template>
       </div>
 
@@ -151,6 +156,8 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
 </template>
 
 <style scoped>
+.row :deep(.prep) { flex: 1 1 240px; }
+.row :deep(.prep-text) { flex: 1; }
 .reward { gap: 6px; margin-top: 14px; }
 .offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .offer { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 10px; border-radius: var(--radius); text-align: center;

@@ -23,11 +23,12 @@ const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
 // bar: the abilities chosen for each style, in priority order; auto: whether they fire on their own
 // hunt: kills in a row without dying, and the best run ever
 // stances: the last stance picked for each kind of fight · tactics: when to pull out of a fight, and
+// taskStops marks the saves where stopping at the end of a slayer task is already the default
 // the rules abilities follow (interrupt a creature's move, defend at low health, break a healing)
 export const fightingState = () => ({
   abilities: { bar: defaultBar(), auto: true }, hunt: { streak: 0, best: 0 },
   stances: { melee: 'attack', ranged: 'ranged', magic: 'magic' },
-  tactics: { retreat: false, retreatPct: 25, stopOnTask: false, brace: true, interrupt: true, lowHp: true, lowHpPct: 40, breakHeal: true },
+  tactics: { retreat: false, retreatPct: 25, stopOnTask: true, taskStops: true, brace: true, interrupt: true, lowHp: true, lowHpPct: 40, breakHeal: true },
 })
 // Combat XP per point of damage: melee and ranged, and magic (whose spells also pay a little per cast)
 const XP_PER_DMG = { melee: 4, ranged: 4, magic: 2 }

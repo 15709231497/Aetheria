@@ -365,8 +365,11 @@ export const combat = {
     this.omenKill(m)
     if (act.kind === 'festival') this.festivalCreatureKilled()
     this.emit('kill', { monster: m, gold, loot })
-    // Tactics: a finished slayer task can end the hunt in the open field
-    if (taskDone && this.s.tactics?.stopOnTask && act.kind === 'area') this.stop(msg('tactics.taskDone', { monster: '@monster:' + m.id }))
+    // Tactics: a finished slayer task ends the hunt in the open field, and the queue goes on
+    if (taskDone && this.s.tactics?.stopOnTask && act.kind === 'area') {
+      this.stop(msg('tactics.taskDone', { monster: '@monster:' + m.id }))
+      if (this.s.queue.length) this.startNext()
+    }
   },
 
   die(m) {
