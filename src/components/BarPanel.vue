@@ -10,6 +10,7 @@ import { fmt, fmtClock } from '../game/format.js'
 import { play } from '../game/sound.js'
 import { chanceNote } from '../ui/tips.js'
 import { sourceRows } from '../ui/itemSources.js'
+import { tokensText } from '../ui/tokens.js'
 import ItemTile from './ItemTile.vue'
 import GameIcon from './GameIcon.vue'
 import HelpTip from './HelpTip.vue'
@@ -143,8 +144,7 @@ function mystery() {
       </div>
     </div>
 
-    <div class="bar-lower">
-      <section>
+    <section>
         <div class="section-title" style="margin-top:0">{{ $t('tavern.drinks') }} <HelpTip k="sections.drinks" /></div>
         <div class="drinks">
           <div v-for="d in DRINKS" :key="d.id" class="card drink" :class="{ active: tv.drink?.id === d.id, shut: !G.drinkOpen(d) }">
@@ -158,20 +158,21 @@ function mystery() {
             </div>
             <div class="row drink-buy">
               <Button v-if="!G.drinkOpen(d)" :label="$t('tavern.barNew.cellarNeeds', { n: d.cellar })" icon="pi pi-lock" size="small" severity="secondary" outlined disabled class="grow" />
-              <Button v-else :label="d.price.gold ? $t('inventory.goldAmount', { n: fmt(d.price.gold) }) : $t('tower.tokens', { n: d.price.tokens })" icon="pi pi-shopping-cart" size="small" class="grow" :disabled="!G.canAffordCost(d.price)" @click="buyDrink(d)" />
+              <Button v-else :label="d.price.gold ? $t('inventory.goldAmount', { n: fmt(d.price.gold) }) : tokensText(d.price.tokens)" icon="pi pi-shopping-cart" size="small" class="grow" :disabled="!G.canAffordCost(d.price)" @click="buyDrink(d)" />
               <Button v-if="G.brewFor(d.id)" :label="$t('tavern.drinkOwn', { item: ITEMS[G.brewFor(d.id).id].name, n: G.qty(G.brewFor(d.id).id) })" size="small" severity="secondary" outlined class="grow" :disabled="!G.qty(G.brewFor(d.id).id)" @click="drinkOwn(d)" />
             </div>
           </div>
         </div>
-        <p class="small faint">{{ $t('tavern.oneDrink') }}</p>
-      </section>
-      <div class="panel pad mystery">
+        <p class="small faint" style="margin-bottom:0">{{ $t('tavern.oneDrink') }}</p>
+    </section>
+
+    <div class="panel pad mystery">
+      <div class="m-text">
         <h3 class="panel-title"><GameIcon name="open-treasure-chest" /> {{ $t('tavern.mysteryTitle') }} <HelpTip k="sections.mystery" /></h3>
-        <p class="small muted" style="margin-top:0">{{ $t('tavern.mysteryIntro', { n: MYSTERY_CHEST.tokens }) }}</p>
-        <div class="row wrap" style="gap:5px;margin-bottom:12px"><ItemTile v-for="l in MYSTERY_CHEST.loot" :key="l.item" :item="l.item" size="sm" :note="chanceNote(l.chance)" /></div>
-        <Button :label="$t('tavern.mysteryOpen', { n: MYSTERY_CHEST.tokens })" icon="pi pi-box" fluid :disabled="tv.tokens < MYSTERY_CHEST.tokens" @click="mystery" />
-        <p class="small faint" style="margin-bottom:0">{{ $t('tavern.tokensHint') }}</p>
+        <p class="small muted" style="margin:0">{{ $t('tavern.mysteryIntro', { n: MYSTERY_CHEST.tokens }) }} {{ $t('tavern.tokensHint') }}</p>
       </div>
+        <div class="row wrap m-loot"><ItemTile v-for="l in MYSTERY_CHEST.loot" :key="l.item" :item="l.item" size="sm" :note="chanceNote(l.chance)" /></div>
+        <Button :label="$t('tavern.mysteryOpen', { n: MYSTERY_CHEST.tokens })" icon="pi pi-box" :disabled="tv.tokens < MYSTERY_CHEST.tokens" @click="mystery" />
     </div>
   </div>
 </template>
@@ -185,7 +186,8 @@ function mystery() {
 .pips { display: flex; gap: 4px; margin-top: 5px; }
 .pips i { width: 16px; height: 5px; border-radius: 3px; background: var(--tint-2); border: 1px solid var(--line); }
 .pips i.on { background: var(--gold); border-color: var(--gold); }
-.patrons { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.patrons { display: flex; flex-wrap: wrap; gap: 12px; }
+.patrons > * { flex: 1 1 280px; min-width: 0; }
 .patron { display: flex; flex-direction: column; gap: 9px; }
 .patron.guest { border-color: rgba(123, 95, 209, 0.6); background: linear-gradient(140deg, rgba(123, 95, 209, 0.16), transparent 55%), var(--panel); }
 .patron.ready { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
@@ -205,11 +207,17 @@ function mystery() {
 .up { display: flex; flex-direction: column; gap: 10px; }
 .up-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
 .up-foot .pips { margin: 0; }
-.bar-lower { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
-.drinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.mystery { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.m-text { flex: 1 1 300px; }
+.m-loot { gap: 5px; }
+/* Ten drinks: five across, two or one, so no row is left short */
+.bar-tab { container-type: inline-size; }
+.drinks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@container (max-width: 1020px) { .drinks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 540px) { .drinks { grid-template-columns: minmax(0, 1fr); } }
 .drink { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 12px; }
 .drink.active { border-color: var(--gold); box-shadow: 0 0 18px -9px var(--gold); }
 .drink.shut { opacity: 0.6; }
 .drink-buy { gap: 6px; flex-wrap: wrap; }
-@media (max-width: 1000px) { .bar-lower { grid-template-columns: 1fr; } }
+@container (min-width: 1021px) { .drink-buy > * { flex: 1 1 100%; } }
 </style>

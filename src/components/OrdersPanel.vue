@@ -12,6 +12,7 @@ import {
 import { fmt, fmtClock, fmtTime } from '../game/format.js'
 import { play } from '../game/sound.js'
 import { sourceRows } from '../ui/itemSources.js'
+import { tokensText } from '../ui/tokens.js'
 import ItemTile from './ItemTile.vue'
 import GameIcon from './GameIcon.vue'
 
@@ -38,6 +39,8 @@ const filters = computed(() => [
 // A kind that ran out falls back to the whole desk
 const current = computed(() => (filters.value.some(f => f.id === filter.value) ? filter.value : 'all'))
 const shown = computed(() => all.value.filter(x => current.value === 'all' || (current.value === 'ready' ? x.ready : !x.o.done && x.o.kind === current.value)))
+// Places with no order yet, shown with the whole desk
+const places = computed(() => (current.value === 'all' ? Math.max(0, ORDER_SLOTS - all.value.length) : 0))
 
 // Where the first thing still missing comes from
 function missing(o) {
@@ -135,7 +138,7 @@ const clientTip = computed(() => t('tavern.desk.clientTip', { v: pct(CLIENT_PAY)
         </router-link>
         <div class="pay">
           <span class="tag gold">{{ $t('inventory.goldAmount', { n: fmt(o.done && o.paid ? o.paid : G.orderPay(o)) }) }}</span>
-          <span class="tag gold">{{ $t('tower.tokens', { n: o.tokens }) }}</span>
+          <span class="tag gold">{{ tokensText(o.tokens) }}</span>
           <span v-for="(n, sk) in o.xps" :key="sk" class="tag">{{ $t('quests.xp', { n: fmt(n), skill: SKILLS[sk].name }) }}</span>
           <ItemTile v-for="(n, k) in o.reward || {}" :key="k" :item="k" :qty="n" size="sm" />
         </div>
@@ -147,6 +150,8 @@ const clientTip = computed(() => t('tavern.desk.clientTip', { v: pct(CLIENT_PAY)
         </footer>
         <footer v-else class="o-foot ok-text small"><i class="pi pi-check-circle" /> {{ $t('tavern.deliveredShort') }}</footer>
       </article>
+      <div v-for="n in places" :key="'f' + n" class="free"><GameIcon name="scroll-unfurled" :size="26" /><span>{{ $t('tavern.desk.freePlace') }}</span>
+        <small v-if="n === 1" class="tnum">{{ arrival }}</small></div>
     </div>
   </div>
 </template>
@@ -174,7 +179,13 @@ const clientTip = computed(() => t('tavern.desk.clientTip', { v: pct(CLIENT_PAY)
 .f:hover { color: var(--ink); border-color: var(--line-hi); }
 .f.on { color: var(--ink); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--panel)); }
 .f:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+/* Four across or two: the eight places always fill their rows */
+.desk { container-type: inline-size; }
+.orders { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@container (max-width: 1020px) { .orders { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 540px) { .orders { grid-template-columns: minmax(0, 1fr); } }
+.free { display: grid; place-content: center; justify-items: center; text-align: center; gap: 4px; min-height: 130px; border-radius: 14px; border: 1px dashed var(--line-hi); color: var(--muted); font-size: 13px; }
+.free .gi { opacity: 0.5; }
 .order { --k: var(--line-hi); display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
 .k-urgent { --k: #e0793f; } .k-bulk { --k: #b0894f; } .k-combo { --k: #5fa8c9; } .k-hunt { --k: #cf5f5f; } .k-luxury { --k: #b58af0; }
 .order.ready { border-color: color-mix(in srgb, var(--ok) 60%, transparent); box-shadow: 0 0 18px -10px var(--ok); }
@@ -191,8 +202,8 @@ const clientTip = computed(() => t('tavern.desk.clientTip', { v: pct(CLIENT_PAY)
 .from { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 9px; background: var(--tint-1); border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; }
 .from:hover { border-color: var(--line-hi); color: var(--ink); }
 .pay { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.o-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line); min-height: 42px; }
-.left { margin-inline-end: auto; font-size: 12px; color: var(--muted); }
+.o-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line); min-height: 42px; }
+.left { margin-inline-end: auto; white-space: nowrap; font-size: 12px; color: var(--muted); }
 .left.soon { color: var(--danger); }
 @media (max-width: 1640px) { .clients { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .clients { grid-template-columns: 1fr 1fr; } .client { padding: 8px; } .client .tile { display: none; } }

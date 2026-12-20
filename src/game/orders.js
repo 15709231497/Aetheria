@@ -7,7 +7,7 @@ import { outputsOf } from './data/actions.js'
 import { AREAS, monsterLevel } from './data/combat.js'
 import { dayKey, seeded } from './systems.js'
 import {
-  ORDER_SLOTS, ORDERS_A_DAY, ORDER_EVERY, ORDER_KINDS, ORDER_LOAD, ORDER_VALUE, ORDER_XP, HUNT_KILLS, LUXURY_CLIENT, ORDER_SKILLS,
+  ORDER_SLOTS, ORDERS_A_DAY, ORDER_EVERY, ORDER_KINDS, ORDER_LOAD, ORDER_VALUE, ORDER_XP, orderBudget, HUNT_KILLS, LUXURY_CLIENT, ORDER_SKILLS,
   CLIENTS, clientFor, clientLevel, clientNeeds, CLIENT_MAX, CLIENT_PAY, CLIENT_GIFTS, STREAK_ORDERS, STREAK_PAY, STREAK_MAX, orderParts,
 } from './data/orders.js'
 
@@ -128,7 +128,9 @@ export const orders = {
       }
       order.client = clientFor(picked[0].skill)
       for (const g of picked) {
-        const qty = Math.max(5, Math.round((clamp((ORDER_LOAD / g.time) * g.per, 10, 300) * def.qty) / 5) * 5)
+        const most = (orderBudget(this.level(g.skill)) * def.qty) / Math.max(1, ITEMS[g.item].value)
+        const load = Math.min(clamp((ORDER_LOAD / g.time) * g.per, 10, 300) * def.qty, most)
+        const qty = load < 10 ? Math.max(1, Math.round(load)) : Math.round(load / 5) * 5
         order.items.push({ item: g.item, qty, given: 0 })
         order.xps[g.skill] = (order.xps[g.skill] || 0) + Math.round((g.xp * qty * ORDER_XP) / g.per)
         worth += ITEMS[g.item].value * qty

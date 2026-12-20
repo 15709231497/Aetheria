@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { G, state, newHero, setLevel } from './helpers.js'
 import { ITEMS } from '../src/game/data/items.js'
-import { ORDER_SLOTS, ORDERS_A_DAY, ORDER_EVERY, ORDER_KINDS, CLIENTS, STREAK_MAX, CLIENT_MAX, clientLevel, clientNeeds } from '../src/game/data/orders.js'
+import { ORDER_SLOTS, ORDERS_A_DAY, ORDER_EVERY, ORDER_KINDS, orderBudget, CLIENTS, STREAK_MAX, CLIENT_MAX, clientLevel, clientNeeds } from '../src/game/data/orders.js'
 
 const NOON = new Date(2027, 1, 10, 12).getTime(), DAY = 86400e3
 const hero = (lvl = 40) => { newHero(); for (const s of Object.keys(state.skills)) setLevel(s, lvl); state.tavern.orders = []; state.tavern.desk = null }
@@ -64,6 +64,20 @@ describe('the order desk', () => {
     expect(o.done || state.tavern.orders[0].done).toBe(true)
     expect(G.qty(p.item)).toBe(4)
     expect(state.gold).toBeGreaterThan(gold)
+  })
+
+  it('asks for few of the dear goods, and always pays more than the shop', () => {
+    for (const lvl of [1, 35, 50, 90]) {
+      hero(lvl)
+      for (let i = 0; i < 300; i++) {
+        state.tavern.orders = []
+        const o = G.makeOrder()
+        const worth = o.items.reduce((n, p) => n + p.qty * ITEMS[p.item].value, 0)
+        expect(o.items.every(p => p.qty >= 1)).toBe(true)
+        expect(o.gold).toBeGreaterThan(worth)
+        if (o.kind !== 'hunt') expect(worth).toBeLessThanOrEqual(orderBudget(lvl) * ORDER_KINDS[o.kind].qty * o.items.length * 1.5)
+      }
+    }
   })
 
   it('drops the ones that waited too long', () => {

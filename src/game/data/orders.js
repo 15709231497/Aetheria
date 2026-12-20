@@ -21,6 +21,8 @@ export const ORDER_KINDS = {
 export const ORDER_LOAD = 240       // a normal load is this many seconds of work
 export const ORDER_VALUE = 1.4      // and pays this many times what it is worth
 export const ORDER_XP = 0.2
+// The most a normal load can be worth for a skill level: dear goods are asked for in smaller numbers
+export const orderBudget = lvl => 300 + 2.6 * lvl * lvl
 export const HUNT_KILLS = 25        // a hunting order asks for about what this many kills drop
 export const LUXURY_CLIENT = 3      // only clients this close ask for fine goods
 

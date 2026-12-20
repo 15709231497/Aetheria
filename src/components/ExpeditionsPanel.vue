@@ -13,6 +13,7 @@ import { mercName } from '../ui/company.js'
 import { fmt, fmtClock, fmtHour, pct } from '../game/format.js'
 import { chanceNote } from '../ui/tips.js'
 import { play } from '../game/sound.js'
+import { tokensText } from '../ui/tokens.js'
 import ItemTile from './ItemTile.vue'
 import GameIcon from './GameIcon.vue'
 import HelpTip from './HelpTip.vue'
@@ -198,7 +199,7 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
               <span v-else class="small ok-text">{{ $t('tavern.trip.grandDone') }}</span></div>
           </div>
           <div class="grand-prize"><span class="small muted">{{ $t('tavern.trip.grandPrize') }}</span>
-            <div class="row loot"><ItemTile v-for="(n, k) in GRAND_PRIZE.items" :key="k" :item="k" :qty="n" size="sm" /><span class="tag gold">{{ $t('tower.tokens', { n: GRAND_PRIZE.tokens }) }}</span></div></div>
+            <div class="row loot"><ItemTile v-for="(n, k) in GRAND_PRIZE.items" :key="k" :item="k" :qty="n" size="sm" /><span class="tag gold">{{ tokensText(GRAND_PRIZE.tokens) }}</span></div></div>
           <Button v-if="stageNow" :label="G.grandOut() ? $t('tavern.trip.grandOut') : $t('tavern.trip.chooseOffer')" size="small" :disabled="G.grandOut()" @click="pickOffer('grand')" />
         </div>
 
@@ -363,8 +364,9 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
 .hand-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 999px; background: var(--tint-1); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
 .report .hand-chip { padding-left: 9px; }
 .plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
-.dests { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-.dest { display: grid; gap: 10px; text-align: start; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer;
+/* The last row stretches to the edge */
+.dests { display: flex; flex-wrap: wrap; gap: 12px; }
+.dest { flex: 1 1 280px; min-width: 0; display: grid; gap: 10px; text-align: start; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
 .dest:hover { border-color: var(--line-hi); }
 .dest.on { border-color: var(--gold); box-shadow: 0 0 22px -12px var(--gold); transform: translateY(-1px); }
@@ -412,7 +414,7 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
   .planner { position: static; order: -1; }
 }
 @media (max-width: 600px) {
-  .dests, .reports, .trips { grid-template-columns: 1fr; }
+  .reports, .trips { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .dest { transition: none; } }
 .dest .card-name { overflow-wrap: anywhere; }

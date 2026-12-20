@@ -7,12 +7,12 @@ import { TOWER_SHOP, monsterLevel } from '../game/data/combat.js'
 import { TOWER_AFFIXES, AFFIX_TOKENS, affixOf, guardianOf, guardianReward } from '../game/data/tower.js'
 import { ROLE_ICONS } from '../game/data/guilds.js'
 import { ITEMS } from '../game/data/items.js'
-import { fmt } from '../game/format.js'
 import { tip } from '../ui/tips.js'
 import { guildName } from '../i18n/names.js'
 import Arena from '../components/Arena.vue'
 import PrepButton from '../components/PrepButton.vue'
 import ItemTile from '../components/ItemTile.vue'
+import { tokensText } from '../ui/tokens.js'
 import GameIcon from '../components/GameIcon.vue'
 import HelpTip from '../components/HelpTip.vue'
 
@@ -38,7 +38,7 @@ const rivals = computed(() => {
   return top.includes(me) ? top : [...top, me]
 })
 const affixTip = id => tip(t(`tower.affixes.${id}.name`), t(`tower.affixes.${id}.desc`) + ' ' + t('tower.affixTokens', { n: Math.round((AFFIX_TOKENS - 1) * 100) }))
-const rewardText = r => [t('tower.tokens', { n: r.tokens }), ...Object.entries(r.items).map(([id, n]) => `${n}× ${ITEMS[id].name}`)].join(' · ')
+const rewardText = r => [tokensText(r.tokens), ...Object.entries(r.items).map(([id, n]) => `${n}× ${ITEMS[id].name}`)].join(' · ')
 function buy(it) {
   if (G.buyTower(it.id)) G.toast(it.icon, 'common.bought', { name: it.name }, 'success')
 }
@@ -55,7 +55,7 @@ function buy(it) {
         <div class="row wrap">
           <span class="tag gold">{{ $t('tower.best', { n: state.tower.best }) }}</span>
           <span class="tag">{{ $t('tower.startAt', { n: startFloor }) }}</span>
-          <span class="tag gold"><GameIcon name="two-coins" :size="12" /> {{ $t('tower.tokens', { n: fmt(state.tower.tokens) }) }}</span>
+          <span class="tag gold"><GameIcon name="two-coins" :size="12" /> {{ tokensText(state.tower.tokens) }}</span>
         </div>
       </div>
       <div class="stack tower-actions">
@@ -115,7 +115,7 @@ function buy(it) {
           <ItemTile :icon="it.icon" :item="it.item || null" tint="#c9a04a" size="md" />
           <div class="grow"><div class="card-name">{{ it.name }}</div><div class="card-sub">{{ it.desc }}</div></div>
         </div>
-        <Button :label="$t('tower.tokens', { n: it.cost })" icon="pi pi-shopping-cart" fluid style="margin-top:14px" :disabled="state.tower.tokens < it.cost" @click="buy(it)" />
+        <Button :label="tokensText(it.cost)" icon="pi pi-shopping-cart" fluid style="margin-top:14px" :disabled="state.tower.tokens < it.cost" @click="buy(it)" />
       </div>
     </div>
   </div>
