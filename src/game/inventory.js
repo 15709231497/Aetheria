@@ -10,7 +10,7 @@ import { FRAIL_HP } from './data/trials.js'
 const ELIXIR_DURATION = 1800
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
 // The most containers opened with one press of Open all, so a huge pile never stalls the page
-const OPEN_MAX = 5000
+export const OPEN_MAX = 5000
 
 export const inventory = {
   /* ================= inventory ================= */
@@ -27,7 +27,11 @@ export const inventory = {
     else this.s.inventory[id] = q
     if (this.tracker) this.tracker.items[id] = (this.tracker.items[id] || 0) - n
     if (q <= 0) {
-      if (this.s.food === id) this.s.food = null
+      // The chosen food ran out: on to the best food left in the bag, so the hero keeps eating
+      if (this.s.food === id) {
+        const next = this.s.food = this.bestFood()
+        if (next) this.toast(ITEMS[next].icon, 'msg.foodSwitched', { item: '@item:' + next }, 'info')
+      }
       if (this.s.potion === id) this.s.potion = null
       if (this.s.equipment.ammo === id) this.s.equipment.ammo = null
     }

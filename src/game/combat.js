@@ -183,6 +183,7 @@ export const combat = {
     const act = this.s.activity
     const m = this.getMonster(act)
     if (!m) return this.stop()
+    if (act.kind === 'festival' && act.respawn > 0 && !this.canFightWraith()) return this.stop(msg('festival.closed'))
     if (act.respawn > 0) {
       act.respawn -= dt
       if (act.respawn <= 0) this.spawn(act)

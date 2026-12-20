@@ -6,6 +6,7 @@ import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import { useConfirm } from 'primevue/useconfirm'
 import { G, state } from '../game/engine.js'
+import { OPEN_MAX } from '../game/inventory.js'
 import { ITEMS, SLOTS, STAT_LABELS, POTION_DURATION } from '../game/data/items.js'
 import { SET_OF } from '../game/data/sets.js'
 import { SKILLS } from '../game/data/skills.js'
@@ -41,8 +42,10 @@ const missingReq = computed(() => Object.entries(it.value?.req || {}).filter(([s
 // One container, a chosen number of them or all at once, with a single message adding up what came out
 const SHOWN = 6
 const openQty = ref(1)
+// The most that can be opened in one go
+const openable = computed(() => Math.min(have.value, OPEN_MAX))
 watch(selected, () => { openQty.value = 1 })
-watch(have, q => { if (openQty.value > q) openQty.value = Math.max(1, q) })
+watch(openable, q => { if (openQty.value > q) openQty.value = Math.max(1, q) })
 function open(n = 1) {
   const res = G.openChests(selected.value, n)
   if (!res) return
@@ -143,10 +146,10 @@ const sellAtShop = () => router.push({ path: '/shop', query: { sell: selected.va
           </template>
           <Button v-if="it.type === 'chest' && have <= 1" :label="$t('inventory.open')" icon="pi pi-box" @click="open(1)" />
           <div v-if="it.type === 'chest' && have > 1" class="open-many">
-            <InputNumber v-model="openQty" :min="1" :max="have" showButtons buttonLayout="horizontal" size="small" inputClass="open-qty"
-              :ariaLabel="$t('inventory.openHowMany')" @update:modelValue="v => (openQty = Math.min(have, Math.max(1, v || 1)))" />
+            <InputNumber v-model="openQty" :min="1" :max="openable" showButtons buttonLayout="horizontal" size="small" inputClass="open-qty"
+              :ariaLabel="$t('inventory.openHowMany')" @update:modelValue="v => (openQty = Math.min(openable, Math.max(1, v || 1)))" />
             <Button :label="$t('inventory.openN', { n: fmt(openQty) })" icon="pi pi-box" @click="open(openQty)" />
-            <Button :label="$t('inventory.openAll', { n: fmt(have) })" icon="pi pi-th-large" severity="secondary" @click="open(Infinity)" />
+            <Button :label="$t('inventory.openAll', { n: fmt(openable) })" icon="pi pi-th-large" severity="secondary" @click="open(Infinity)" />
           </div>
           <Button :label="G.isLocked(selected) ? $t('inventory.locked') : $t('inventory.lock')" :icon="G.isLocked(selected) ? 'pi pi-lock' : 'pi pi-lock-open'" severity="secondary" :outlined="!G.isLocked(selected)"
             v-tooltip.top="$t('inventory.lockTip')" @click="G.toggleLock(selected)" />

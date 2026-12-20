@@ -9,12 +9,15 @@ import { fmt, fmtClock } from '../game/format.js'
 import { ITEMS } from '../game/data/items.js'
 import { FAVOUR_LEVELS } from '../game/data/church.js'
 import { play } from '../game/sound.js'
+import { throttled } from '../ui/throttled.js'
 import ItemTile from '../components/ItemTile.vue'
 import GameIcon from '../components/GameIcon.vue'
 import HelpTip from '../components/HelpTip.vue'
 
 // The Order of the Dawn: favour, today's offering and what each level of favour brings
-const ch = computed(() => G.ensureChurch())
+// Looks again every few seconds, so a new day brings its offering with the page open
+const now = throttled(() => (void state.lastTick, Date.now()), 2000)
+const ch = computed(() => (void now.value, G.ensureChurch()))
 const priest = computed(() => G.journalNames().priest)
 const level = computed(() => G.favourLevel())
 const next = computed(() => G.nextFavour())

@@ -811,7 +811,12 @@ export const G = {
         run.time += step
         const idle = !raw.activity && raw.hp >= this.maxHp() && !this.farmBusy() && !raw.buffs.potion && raw.buffs.elixir <= 0
           && Object.values(raw.blessings).every(v => v <= 0) && !this.systemsBusy()
-        if (idle) run.time = run.total
+        if (idle) {
+          // Nothing left to work out step by step: the pet and the companions at home get the rest at once
+          const rest = run.total - run.time
+          if (rest > 0) { this.updateCompanion(rest); this.updateHome(rest) }
+          run.time = run.total
+        }
         else if ((n & 63) === 63 && performance.now() > deadline) break
       }
     } finally {

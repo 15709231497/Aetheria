@@ -108,7 +108,7 @@ function fire(w) {
   })
 }
 const taskOptions = w => G.workerActions(w).map(a => ({
-  value: a.id, label: `${a.name} · ${$tr('common.lvlShort', { n: a.lvl })}`, disabled: G.workerLevel(w) < a.lvl,
+  value: a.id, label: `${a.name} · ${$tr('common.lvlShort', { n: a.lvl })}`, disabled: G.workerLevel(w) < a.lvl || !G.festivalOpen(a),
 }))
 function setTask(w, id) { if (id) G.assign(w.uid, id); else G.unassign(w.uid) }
 const taskAction = w => (w.task ? G.getAction(SPECIALTIES[w.spec].skill, w.task.action) : null)

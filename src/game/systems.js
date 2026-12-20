@@ -157,7 +157,7 @@ export const systems = {
     const w = this.s.tavern.workers.find(x => x.uid === uid)
     if (!w || w.exp || w.injured > 0) return false
     const a = findAction(SPECIALTIES[w.spec].skill, actionId)
-    if (!a || this.workerLevel(w) < a.lvl) return false
+    if (!a || this.workerLevel(w) < a.lvl || !this.festivalOpen(a)) return false
     w.task = { action: actionId, progress: 0 }
     w.status = 'working'
     return true
@@ -189,7 +189,8 @@ export const systems = {
       if (!w.task) continue
       const skill = SPECIALTIES[w.spec].skill
       const a = findAction(skill, w.task.action)
-      if (!a) { w.task = null; w.status = 'idle'; continue }
+      // Work of a festival ends with it
+      if (!a || !this.festivalOpen(a)) { w.task = null; w.status = 'idle'; continue }
       if (!this.hasItems(a.in)) { w.status = 'nomat'; continue }
       const cost = (this.workerWage(w) / 3600) * dt
       if (this.s.gold < cost) {

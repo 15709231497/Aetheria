@@ -569,6 +569,7 @@ export const fighting = {
             if (side === 'monster') {
               const dealt = Math.min(dmg, act.mHp)
               act.mHp -= dealt
+              if (act.kind === 'beast') this.beastHit(act)
               this.track(act, 'dealt', dealt)
               if (act.mech?.charge) act.mech.charge.dealt += dealt
               this.dotXp(dealt)

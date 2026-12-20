@@ -62,6 +62,8 @@ export const festivals = {
     if (!n || !this.activeFestival()) return
     const st = this.festivalState()
     st.points = (st.points || 0) + Math.round(n * (1 + this.mod('festPoints')))
+    // The place reached counts for the champion's achievement, looked at or not
+    if (this.s.stats.festBestPlace !== 1) this.festivalRanking()
   },
   festivalAction(time) { if (this.activeFestival() && Math.random() < TOKENS.actionChance * this.festTokenMult() * time / 3) this.addFestivalTokens(1) },
   festivalKill(m) {

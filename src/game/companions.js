@@ -192,7 +192,7 @@ export const companions = {
     if (this.isFed(id)) {
       const care = this.ensureCare(id)
       care.time += dt
-      if (care.time >= BOND_TIME) { care.time -= BOND_TIME; this.addBond(id, 1) }
+      while (care.time >= BOND_TIME) { care.time -= BOND_TIME; this.addBond(id, 1) }
     }
     giftTimer += dt
     if (giftTimer >= 5) { giftTimer = 0; this.processGifts() }

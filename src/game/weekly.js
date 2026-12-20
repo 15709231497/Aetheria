@@ -65,6 +65,8 @@ export const weekly = {
       s.max = Math.round(weeklyStats(s.cl).hp * this.diff().monster)
       s.hp = s.max
     }
+    // A boss left at no health by an older version falls to the next blow
+    s.hp = Math.max(1, s.hp)
     s.attempts++
     Object.assign(act, { t: 0, mt: 0, tt: 0, hard: 0, slowT: 0, thrall: 0, recent: 0, dealt: 0 })
     act.mHp = s.hp
@@ -84,7 +86,8 @@ export const weekly = {
     if (act.hard > 0) mult *= MECHANICS.harden.mult
     return Math.max(1, Math.round(dmg * mult))
   },
-  // Book the damage into the week; returns true if the hero fell to a reflected blow
+  // Book the damage into the week; returns true if the hero fell to a reflected blow. The blow that
+  // slays the boss reflects nothing: taking its last health is a win
   weeklyDealt(act, dealt) {
     const s = this.s.weekly
     s.hp = act.mHp
@@ -92,7 +95,7 @@ export const weekly = {
     act.dealt += dealt
     act.recent += dealt
     s.best = Math.max(s.best, act.dealt)
-    if (this.weeklyBoss().mechanic === 'reflect' && dealt > 0) {
+    if (this.weeklyBoss().mechanic === 'reflect' && dealt > 0 && act.mHp > 0) {
       const back = Math.round(dealt * MECHANICS.reflect.share)
       if (back > 0) return this.weeklyHurt(back, this.weeklyMonster(act))
     }
