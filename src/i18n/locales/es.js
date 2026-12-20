@@ -3576,6 +3576,21 @@ export default {
     sum: { working: 'trabajando', idle: 'sin tarea', stuck: 'parados', away: 'de viaje', injured: 'heridos', wages: 'oro/h en sueldos' },
     nextVet: 'Se curte al nivel {n}', veteran: 'Veterano curtido',
     promote: 'Ascender a {rarity}', promoted: '<b>{name}</b> asciende a {rarity}', promoteNeeds: 'Requiere nivel {lvl}, {tokens} fichas y {gold} de oro.', promoteTavern: 'La taberna debe ser antes {name}.',
+    barNew: {
+      moods: {
+        hurried: { name: "Con prisa", says: "¡Rápido, rápido! El carruaje no espera.", tip: "Se va pronto, pero da muy buena propina." },
+        generous: { name: "Generoso", says: "La buena comida se paga con buen oro.", tip: "Da buena propina." },
+        thrifty: { name: "Ahorrador", says: "¿Cuánto? …Bueno. Se lo contaré a mis amigos.", tip: "Paga menos, pero deja el doble de reputación." },
+        glutton: { name: "Glotón", says: "Trae de todo. Y luego, un poco más.", tip: "Pide mucha cantidad." },
+        gourmet: { name: "Exigente", says: "Solo lo mejor de la casa, por favor.", tip: "Quiere tus mejores platos y paga un 25% más." },
+        patient: { name: "Sin prisa", says: "Con calma, que aquí se está muy a gusto.", tip: "Espera el doble." },
+        thirsty: { name: "Sediento", says: "Camino largo, garganta seca.", tip: "Pide sobre todo bebida." },
+        chatty: { name: "Parlanchín", says: "¡No te vas a creer lo que vi por ahí!", tip: "Deja el triple de reputación." },
+      },
+      nights: { bards: { name: "Noche de bardos", desc: "Propinas un 50% mayores y el doble de reputación." }, tournament: { name: "Torneo de dardos", desc: "Llegan clientes mucho más a menudo." }, banquet: { name: "Banquete", desc: "Todos pagan un 30% más." }, moon: { name: "Luna llena", desc: "Los huéspedes especiales llegan el triple." } },
+      ups_: { tables: { name: "Mesas", desc: "+1 cliente a la vez" }, kitchen: { name: "Cocina", desc: "Los clientes pagan +4%" }, stage: { name: "Escenario", desc: "Los clientes llegan un 8% antes" }, cellar: { name: "Bodega", desc: "Las bebidas duran un 10% más, y una nueva" } },
+      dish: "Plato del día", dishPay: "Se paga +50%", tonight: "Esta noche", nightNow: "Ahora mismo, hasta medianoche", nightAt: "Empieza a las {h}:00", quiet: "Noche tranquila", quietText: "Hoy no hay nada especial.", row: "Seguidos: {n}", rowNone: "Sirve seguido", rowText: "+{v}% de paga", rowTip: "Cada cliente que sirvas antes de 5 minutos desde el anterior sube la paga un {v}%, hasta un {max}%.", quick: "Sirve pronto: más propina", free: "Mesa libre", nextIn: "Llega alguien en {time}", ups: "Mejorar el bar", upMax: "Al máximo", upCost: "{n} fichas", upDone: "El bar mejora: {name}", cellarNeeds: "Bodega {n}", guestTag: "Huésped especial",
+    },
     trip: {
       places: { meadows: "Los prados", forest: "El Bosque Sombrío", caves: "Las cavernas", swamp: "El pantano", peaks: "Los Picos Helados", dragons: "Tierras de dragones", coast: "La costa", mill: "El viejo molino", oldruins: "Las ruinas antiguas", shipwreck: "El naufragio", cursed: "Las Ruinas Malditas", desert: "El desierto", elderwood: "El Bosque Ancestral", volcano: "El volcán", deepsea: "Alta mar", demongate: "La Puerta Demoníaca", spires: "Las Agujas de Éter" },
       goals: { rescue: "Rescate", hunt: "Cacería", explore: "Exploración", escort: "Escolta", relic: "Reliquia perdida" },
@@ -3664,6 +3679,11 @@ export default {
     wine: { name: 'Vino de la fortuna', desc: '+5% recursos dobles y +10% botín' },
     grog: { name: 'Grog del guerrero', desc: '+10% daño con todos los estilos' },
     special: { name: 'Reserva del tabernero', desc: '+20% XP y +10% velocidad' },
+    cider: { name: "Sidra de la cosecha", desc: "+12% oro" },
+    tea: { name: "Té de enfermería", desc: "+20% curación y +6% defensa" },
+    moonshine: { name: "Licor de luna", desc: "+25% probabilidad de mascotas y +8% botín" },
+    stout: { name: "Cerveza negra", desc: "+4% probabilidad de crítico y +10% daño crítico" },
+    dragonfire: { name: "Fuego de dragón", desc: "+18% daño con todos los estilos" },
   },
 
   prayers: {

@@ -26,3 +26,43 @@ export const GUESTS = [
   { id: 'frost_pilgrim', icon: 'ice-spell-cast', reward: { holy_water: 2 }, festival: 'winter', festTokens: 25 },
 ]
 export const GUEST_MAP = Object.fromEntries(GUESTS.map(g => [g.id, g]))
+
+// What a patron is like. weight: how often · stay and qty: multipliers on the wait and the amount ·
+// pay: on the price · tip: added to the tip · rep: reputation left behind
+export const MOODS = {
+  hurried:  { icon: 'run',               weight: 14, stay: 0.4, tip: 0.35 },
+  generous: { icon: 'coins',             weight: 12, tip: 0.3 },
+  thrifty:  { icon: 'wallet',            weight: 12, pay: 0.8, stay: 1.5, rep: 2 },
+  glutton:  { icon: 'meat',              weight: 12, qty: 1.8, pay: 1.05 },
+  gourmet:  { icon: 'cooking-pot',       weight: 12, pay: 1.25, best: true },
+  patient:  { icon: 'hourglass',         weight: 14, stay: 2 },
+  thirsty:  { icon: 'beer-horn',         weight: 12, pay: 1.1, drinks: true },
+  chatty:   { icon: 'talk',              weight: 12, rep: 3 },
+}
+// How many different things they ask for: the chance of a second and of a third, once the tavern has grown
+export const MORE_CHANCE = [0.35, 0.12]
+// Served quickly, the tip counts up to twice; patrons served in a row raise the pay
+export const ROW_TIME = 5 * 60e3
+export const ROW_PAY = 0.03
+export const ROW_MAX = 5
+export const DISH_PAY = 1.5
+
+// Some evenings the tavern has something on, from five until midnight
+export const NIGHT_FROM = 17
+export const NIGHT_CHANCE = 0.5
+export const NIGHTS = {
+  bards:      { icon: 'lyre',              tip: 1.5, rep: 2 },
+  tournament: { icon: 'archery-target',    every: 1.6 },
+  banquet:    { icon: 'glass-celebration', pay: 1.3 },
+  moon:       { icon: 'moon',              guests: 3 },
+}
+
+// Improvements bought with tavern tokens
+export const BAR_UP_COST = [10, 25, 50, 90, 150]
+export const BAR_UPS = {
+  tables:  { icon: 'wood-cabin',  each: 1 },    // one more patron each
+  kitchen: { icon: 'cooking-pot', each: 0.04 }, // better pay
+  stage:   { icon: 'harp',        each: 0.08 }, // patrons come sooner
+  cellar:  { icon: 'bubbling-flask', each: 0.1 }, // drinks last longer, and a new one each level
+}
+export const patronParts = p => [{ item: p.item, qty: p.qty }, ...(p.more || [])]

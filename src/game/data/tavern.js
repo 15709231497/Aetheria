@@ -190,6 +190,12 @@ export const DRINKS = [
   { id: 'wine',    icon: 'glass-celebration', price: { gold: 800 },  mods: { double: 0.05, loot: 0.1 } },
   { id: 'grog',    icon: 'fire-bottle',       price: { gold: 600 },  mods: { meleeDmg: 0.1, rangedDmg: 0.1, magicDmg: 0.1 } },
   { id: 'special', icon: 'bubbling-flask',    price: { tokens: 5 },  mods: { xp: 0.2, speed: 0.1 } },
+  // From the cellar, one for each of its levels
+  { id: 'cider',      icon: 'strawberry',   price: { gold: 900 },  mods: { gold: 0.12 }, cellar: 1 },
+  { id: 'tea',        icon: 'herbs-bundle', price: { gold: 900 },  mods: { heal: 0.2, defense: 0.06 }, cellar: 2 },
+  { id: 'moonshine',  icon: 'moon',         price: { gold: 2500 }, mods: { petChance: 0.25, loot: 0.08 }, cellar: 3 },
+  { id: 'stout',      icon: 'fire-bottle',  price: { gold: 3000 }, mods: { crit: 0.04, critDmg: 0.1 }, cellar: 4 },
+  { id: 'dragonfire', icon: 'dragon-breath', price: { tokens: 8 }, mods: { meleeDmg: 0.18, rangedDmg: 0.18, magicDmg: 0.18 }, cellar: 5 },
 ]
 DRINKS.forEach(d => named(d, `drinks.${d.id}.name`, `drinks.${d.id}.desc`))
 export const MYSTERY_CHEST = { tokens: 10, loot: [L('gem_chest', 0.25), L('coin_pouch', 0.3, 2, 4), L('wisdom_elixir', 0.15), L('ranarr_seed', 0.2, 2, 4), L('death_rune', 0.2, 20, 50), L('uncut_diamond', 0.05)] }

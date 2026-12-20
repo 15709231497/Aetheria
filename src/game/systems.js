@@ -10,7 +10,7 @@ import { ACTIONS, findAction } from './data/actions.js'
 import { DUNGEONS } from './data/combat.js'
 import {
   SPECIALTIES, RARITIES, TRAITS, WORKER_NAMES, WAGE_BASE, HIRE_FEE_HOURS, BOARD_REFRESH, TAVERN_LEVELS,
-  EXPEDITIONS, EXPEDITION_DURATIONS, INJURY_TIME, DRINKS, DRINK_DURATION, MYSTERY_CHEST,
+  EXPEDITIONS, EXPEDITION_DURATIONS, INJURY_TIME, DRINKS, MYSTERY_CHEST,
   crewSize as crewSizeAt, CREW_LEVEL_EACH, CREW_HAUL_EACH, TRIP_ROLES, TRIP_EVENTS, tripEventCount, HOME_CHANCE, HOME_LOOT,
   TRUST_TRIP, TRUST_TRIP_FAIL, TRUST_SAVE, REPORTS_KEPT, VETERAN_LEVELS, PROMOTIONS, PROMOTE_HOURS, RARITY_ORDER,
 } from './data/tavern.js'
@@ -39,7 +39,7 @@ export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 
 export const LOADOUT_SLOTS = 5
 export const extraState = () => ({
-  tavern: { level: 1, board: [], boardAt: 0, workers: [], trips: [], tokens: 0, orders: [], ordersDay: '', drink: null, uid: 0, reports: [], dice: { played: 0, won: 0, net: 0 }, patrons: [], patronAt: 0, rep: 0, desk: null, offers: null, grand: null, known: {} },
+  tavern: { level: 1, board: [], boardAt: 0, workers: [], trips: [], tokens: 0, orders: [], ordersDay: '', drink: null, uid: 0, reports: [], dice: { played: 0, won: 0, net: 0 }, patrons: [], patronAt: 0, rep: 0, desk: null, offers: null, grand: null, known: {}, bar: null },
   queue: [],
   locked: {},
   loadouts: Array(LOADOUT_SLOTS).fill(null),
@@ -500,9 +500,9 @@ export const systems = {
   /* ---------- bar ---------- */
   buyDrink(id) {
     const d = DRINKS.find(x => x.id === id)
-    if (!d || !this.canAffordCost(d.price)) return false
+    if (!d || !this.drinkOpen(d) || !this.canAffordCost(d.price)) return false
     this.payCost(d.price)
-    this.s.tavern.drink = { id, t: DRINK_DURATION }
+    this.s.tavern.drink = { id, t: this.drinkTime() }
     return true
   },
   maxBet() { return Math.min(this.tavernInfo().maxBet, Math.floor(this.s.gold)) },

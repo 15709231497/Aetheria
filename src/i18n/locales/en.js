@@ -3576,6 +3576,21 @@ export default {
     sum: { working: 'working', idle: 'idle', stuck: 'stalled', away: 'away', injured: 'hurt', wages: 'gold/h in wages' },
     nextVet: 'Grows seasoned at level {n}', veteran: 'Seasoned veteran',
     promote: 'Promote to {rarity}', promoted: '<b>{name}</b> is promoted to {rarity}', promoteNeeds: 'Needs level {lvl}, {tokens} tokens and {gold} gold.', promoteTavern: 'The tavern must first be {name}.',
+    barNew: {
+      moods: {
+        hurried: { name: "In a hurry", says: "Quick, quick! The coach will not wait.", tip: "Leaves soon, tips very well." },
+        generous: { name: "Generous", says: "Good food deserves good coin.", tip: "Tips well." },
+        thrifty: { name: "Thrifty", says: "How much? ...Fine. I will tell my friends.", tip: "Pays less, but leaves double reputation." },
+        glutton: { name: "Glutton", says: "Bring it all. And then bring some more.", tip: "Asks for a lot." },
+        gourmet: { name: "Gourmet", says: "Only the best of the house, please.", tip: "Wants your best dishes and pays 25% more." },
+        patient: { name: "In no rush", says: "Take your time, the fire is lovely.", tip: "Waits twice as long." },
+        thirsty: { name: "Thirsty", says: "Long road, dry throat.", tip: "Asks for drinks first." },
+        chatty: { name: "Chatty", says: "You will not believe what I saw out there!", tip: "Leaves triple reputation." },
+      },
+      nights: { bards: { name: "Bards night", desc: "Tips are half as big again and reputation doubles." }, tournament: { name: "Darts tournament", desc: "Patrons come much more often." }, banquet: { name: "Banquet", desc: "Everyone pays 30% more." }, moon: { name: "Full moon", desc: "Special guests come three times as often." } },
+      ups_: { tables: { name: "Tables", desc: "+1 patron at once" }, kitchen: { name: "Kitchen", desc: "Patrons pay +4%" }, stage: { name: "Stage", desc: "Patrons come 8% sooner" }, cellar: { name: "Cellar", desc: "Drinks last 10% longer, and a new one" } },
+      dish: "Dish of the day", dishPay: "Pays +50%", tonight: "Tonight", nightNow: "On now, until midnight", nightAt: "Starts at {h}:00", quiet: "A quiet night", quietText: "Nothing special on today.", row: "In a row: {n}", rowNone: "Serve in a row", rowText: "+{v}% pay", rowTip: "Each patron served within 5 minutes of the last raises the pay by {v}%, up to {max}%.", quick: "Serve soon: a bigger tip", free: "Free table", nextIn: "Someone arrives in {time}", ups: "Improve the bar", upMax: "At its best", upCost: "{n} tokens", upDone: "The bar is better: {name}", cellarNeeds: "Cellar {n}", guestTag: "Special guest",
+    },
     trip: {
       places: { meadows: "The meadows", forest: "Shadow Wood", caves: "The caverns", swamp: "The swamp", peaks: "The Frozen Peaks", dragons: "Dragon lands", coast: "The coast", mill: "The old mill", oldruins: "The old ruins", shipwreck: "The shipwreck", cursed: "The Cursed Ruins", desert: "The desert", elderwood: "The Elderwood", volcano: "The volcano", deepsea: "The deep sea", demongate: "The Demon Gate", spires: "The Aether Spires" },
       goals: { rescue: "Rescue", hunt: "Hunt", explore: "Exploration", escort: "Escort", relic: "Lost relic" },
@@ -3664,6 +3679,11 @@ export default {
     wine: { name: 'Wine of Fortune', desc: '+5% double resources and +10% loot' },
     grog: { name: "Warrior's Grog", desc: '+10% damage with every style' },
     special: { name: "Barkeep's Reserve", desc: '+20% XP and +10% speed' },
+    cider: { name: "Harvest cider", desc: "+12% gold" },
+    tea: { name: "Healer's tea", desc: "+20% healing and +6% defense" },
+    moonshine: { name: "Moonshine", desc: "+25% pet chance and +8% loot" },
+    stout: { name: "Black stout", desc: "+4% critical chance and +10% critical damage" },
+    dragonfire: { name: "Dragonfire", desc: "+18% damage with every style" },
   },
 
   prayers: {

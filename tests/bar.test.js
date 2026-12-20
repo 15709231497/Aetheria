@@ -1,9 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { G, state, newHero } from './helpers.js'
 import { ITEMS, BREWS } from '../src/game/data/items.js'
 import { DRINKS, EXPEDITIONS } from '../src/game/data/tavern.js'
 import { findAction } from '../src/game/data/actions.js'
-import { maxPatrons, patronEvery, PATRON_STAY, GUESTS } from '../src/game/data/bar.js'
+import { maxPatrons, patronEvery, PATRON_STAY, GUESTS, MOODS, NIGHTS, BAR_UPS, BAR_UP_COST, patronParts } from '../src/game/data/bar.js'
+
+afterEach(() => vi.useRealTimers())
 
 describe('tavern bar', () => {
   it('fills the bar with patrons over time, up to the tavern\'s limit', () => {
@@ -83,5 +85,65 @@ describe('tavern bar', () => {
     expect(G.qty('treasure_map')).toBe(0)
     // Maps turn up while thieving from the better-off
     expect(findAction('thieving', 'guard').extra.some(e => e.item === 'treasure_map')).toBe(true)
+  })
+})
+
+describe('a livelier bar', () => {
+  const patron = (x = {}) => ({ id: 'p', at: Date.now(), until: Date.now() + 3600e3, name: 'Bel', guest: null, mood: 'patient', item: 'shrimp', qty: 2, tip: 0.2, ...x })
+
+  it('gives every patron a temper and takes everything they asked for', () => {
+    newHero()
+    state.tavern.level = 4
+    for (let i = 0; i < 200; i++) {
+      const p = G.makePatron()
+      expect(p.guest ? p.mood === null : !!MOODS[p.mood]).toBe(true)
+      expect(new Set(patronParts(p).map(x => x.item)).size).toBe(patronParts(p).length)
+      expect(p.qty).toBeGreaterThan(0)
+    }
+    state.tavern.patrons = [patron({ more: [{ item: 'sardine', qty: 3 }] })]
+    state.inventory.shrimp = 2
+    expect(G.serve('p')).toBe(null)
+    state.inventory.sardine = 3
+    expect(G.serve('p')).toBeTruthy()
+    expect(G.qty('shrimp') + G.qty('sardine')).toBe(0)
+  })
+
+  it('pays more for the dish of the day, for speed and for serving in a row', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2027, 1, 10, 10)); newHero()
+    const dish = G.dishOfDay()
+    expect(G.dishOfDay()).toBe(dish)
+    const p = patron({ qty: 50, item: dish }), now = Date.now()
+    const full = G.patronPay(p, now)
+    expect(G.patronPay(p, now + 3000e3)).toBeLessThan(full)
+    state.tavern.bar.dish = null
+    expect(G.patronPay(p, now)).toBeLessThan(full)
+    state.tavern.bar.row = 3; state.tavern.bar.rowAt = now
+    expect(G.barRow()).toBe(3)
+    expect(G.barRow(now + 3600e3)).toBe(0)
+  })
+
+  it('has something on some evenings, never in the morning', () => {
+    newHero()
+    const seen = new Set()
+    for (let d = 1; d < 60; d++) {
+      expect(G.barNight(new Date(2027, 1, d, 10).getTime())).toBe(null)
+      const n = G.barNight(new Date(2027, 1, d, 20).getTime())
+      if (n) seen.add(n.id)
+    }
+    expect([...seen].sort()).toEqual(Object.keys(NIGHTS).sort())
+  })
+
+  it('improves with tokens up to its best, and the cellar opens drinks', () => {
+    newHero()
+    const last = DRINKS.find(d => d.cellar === 5)
+    expect(G.upgradeBar('cellar')).toBe(false)
+    state.tavern.tokens = 2000
+    expect(G.buyDrink(last.id)).toBe(false)
+    const seats = G.barSeats(), time = G.drinkTime()
+    for (const id of Object.keys(BAR_UPS)) for (let i = 0; i < BAR_UP_COST.length; i++) expect(G.upgradeBar(id)).toBe(true)
+    expect(G.upgradeBar('cellar')).toBe(false)
+    expect(G.barSeats()).toBe(seats + 5)
+    expect(G.drinkTime()).toBeGreaterThan(time)
+    expect(G.buyDrink(last.id)).toBe(true)
   })
 })

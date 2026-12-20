@@ -15,11 +15,9 @@ import { useConfirm } from 'primevue/useconfirm'
 import { G, state } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'
 import { SKILLS } from '../game/data/skills.js'
-import { SPECIALTIES, RARITIES, TRAITS, TAVERN_LEVELS, EXPEDITIONS, DRINKS, MYSTERY_CHEST, VETERAN_LEVELS } from '../game/data/tavern.js'
+import { SPECIALTIES, RARITIES, TRAITS, TAVERN_LEVELS, EXPEDITIONS, VETERAN_LEVELS } from '../game/data/tavern.js'
 import { fmt, fmtTime, fmtClock } from '../game/format.js'
 import { play } from '../game/sound.js'
-import { chanceNote } from '../ui/tips.js'
-import { GUEST_MAP, REP_STEP, repMult, PATRON_STAY } from '../game/data/bar.js'
 import ItemTile from '../components/ItemTile.vue'
 import GameIcon from '../components/GameIcon.vue'
 import HelpTip from '../components/HelpTip.vue'
@@ -37,6 +35,7 @@ import KeeperTalk from '../components/KeeperTalk.vue'
 import TavernStranger from '../components/TavernStranger.vue'
 import ExpeditionsPanel from '../components/ExpeditionsPanel.vue'
 import OrdersPanel from '../components/OrdersPanel.vue'
+import BarPanel from '../components/BarPanel.vue'
 
 const { t: $tr } = useI18n()
 const confirm = useConfirm()
@@ -141,31 +140,6 @@ const taskProgress = w => {
   return a ? Math.min(1, w.task.progress / (a.time / G.workerEff(w))) : 0
 }
 
-/* ---------------- Bar ---------------- */
-// The bar: patrons waiting to be served, and the hero's own brews
-const patrons = computed(() => (now.value, [...G.ensurePatrons()].sort((a, b) => a.until - b.until)))
-const patience = p => Math.max(0, Math.min(1, (p.until - now.value) / PATRON_STAY))
-const repInto = computed(() => (t.value.rep || 0) % REP_STEP)
-const repMaxed = computed(() => repMult(t.value.rep || 0) >= repMult(1e9))
-const repLevel = computed(() => Math.floor((t.value.rep || 0) / REP_STEP))
-const repBonus = computed(() => Math.round((repMult(t.value.rep || 0) - 1) * 100))
-const patronName = p => (p.guest ? $tr(`tavern.guests.${p.guest}`) : p.name)
-const patronIcon = p => (p.guest ? GUEST_MAP[p.guest].icon : 'hood')
-function serve(p) {
-  const r = G.serve(p.id)
-  if (!r) return
-  play('coin')
-  G.toast(ITEMS[p.item].icon, r.reward ? 'tavern.servedGuest' : 'tavern.served', { name: patronName(p), gold: fmt(r.gold) }, r.reward ? 'rare' : 'success')
-}
-function serveAll() { const r = G.serveAll(); if (r.n) { play('coin'); G.toast('beer-horn', 'tavern.servedAll', { n: r.n, gold: fmt(r.gold) }, 'success') } }
-function drinkOwn(d) { if (G.drinkOwn(d.id)) { play('coin'); G.toast(d.icon, 'tavern.drank', { drink: '@drink:' + d.id }, 'success') } }
-function buyDrink(d) { if (G.buyDrink(d.id)) { play('coin'); G.toast(d.icon, 'tavern.drank', { drink: '@drink:' + d.id }, 'success') } }
-function mystery() {
-  const got = G.openMystery()
-  if (!got) return
-  play('rare')
-  G.toast('open-treasure-chest', 'tavern.mysteryGot', { items: Object.entries(got).map(([k, n]) => `${n}× ${ITEMS[k].name}`).join(', ') }, 'success')
-}
 const expName = id => EXPEDITIONS.find(e => e.id === id)?.name || id
 // The expedition tab shows a count of crews out
 const tripsOut = computed(() => t.value.trips?.length || 0)
@@ -319,81 +293,7 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
 
         <!-- BAR -->
         <TabPanel value="bar">
-          <div class="row" style="margin-bottom:12px">
-            <div class="section-title grow" style="margin:0">{{ $t('tavern.patrons') }} <HelpTip k="sections.patrons" /></div>
-            <div class="rep" v-tooltip.top="$t('tavern.repTip', { v: repBonus })">
-              <span class="small gold-text"><GameIcon name="laurel-crown" :size="12" /> {{ $t('tavern.rep', { n: repLevel, v: repBonus }) }}</span>
-              <span class="bar thin" style="--c:var(--gold)"><i :style="{ width: (repInto / REP_STEP) * 100 + '%' }" /></span>
-              <span class="faint rep-next">{{ repMaxed ? $t('tavern.repMax') + ' · ' : '' }}{{ $t('tavern.repNext', { n: repInto, max: REP_STEP }) }}</span>
-            </div>
-            <Button :label="$t('tavern.serveAll')" icon="pi pi-check" size="small" severity="secondary" outlined :disabled="!G.patronsReady()" @click="serveAll" />
-          </div>
-          <div v-if="!patrons.length" class="panel pad small muted" style="margin-bottom:16px">{{ $t('tavern.noPatrons') }}</div>
-          <div class="grid-wide" style="margin-bottom:20px">
-            <div v-for="p in patrons" :key="p.id" class="card patron" :class="{ guest: p.guest }">
-              <div class="row">
-                <ItemTile :icon="patronIcon(p)" :tint="p.guest ? '#7b5fd1' : '#6b4a2a'" size="md" :tip="false" />
-                <div class="grow" style="min-width:0">
-                  <div class="card-name">{{ patronName(p) }}</div>
-                  <div class="card-sub">{{ $t('tavern.leavesIn', { time: fmtClock(Math.max(0, (p.until - now) / 1000)) }) }}</div>
-                </div>
-              </div>
-              <div class="bar thin patience" :class="{ low: patience(p) < 0.25 }" role="progressbar" :aria-label="$t('tavern.patienceLeft')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(patience(p) * 100)">
-                <i :style="{ width: patience(p) * 100 + '%' }" />
-              </div>
-              <div class="row small" style="margin-top:10px">
-                <ItemTile :item="p.item" size="xs" />
-                <span class="grow">{{ $t('tavern.wants', { n: p.qty, item: ITEMS[p.item].name }) }}</span>
-                <b class="tnum" :class="{ 'bad-text': G.qty(p.item) < p.qty }">{{ fmt(G.qty(p.item)) }} / {{ p.qty }}</b>
-              </div>
-              <router-link v-if="!G.canServe(p) && madeAt(p.item, 'cooking')" :to="madeAt(p.item, 'cooking').to || ''" class="from small">
-                <span class="faint">{{ $t('tavern.getsFrom') }}</span>
-                <ItemTile :icon="madeAt(p.item, 'cooking').icon" :tint="madeAt(p.item, 'cooking').tint" size="xs" :tip="false" />
-                <span class="grow">{{ madeAt(p.item, 'cooking').name }}</span>
-                <span v-if="madeAt(p.item, 'cooking').req" :class="madeAt(p.item, 'cooking').req.ok ? 'faint' : 'bad-text'">{{ madeAt(p.item, 'cooking').req.text }}</span>
-              </router-link>
-              <div class="row wrap small" style="gap:6px;margin-top:8px">
-                <span class="tag gold"><GameIcon name="two-coins" :size="11" /> {{ fmt(G.patronPay(p)) }}</span>
-                <template v-if="p.guest"><span v-for="(n, k) in GUEST_MAP[p.guest].reward" :key="k" class="tag arcane"><ItemTile :item="k" size="xs" :tip="false" /> {{ n }}× {{ ITEMS[k].name }}</span></template>
-              </div>
-              <Button :label="$t('tavern.serve')" icon="pi pi-check" size="small" fluid style="margin-top:10px" :disabled="!G.canServe(p)" @click="serve(p)" />
-            </div>
-          </div>
-
-          <div class="bar-lower">
-            <section>
-              <div class="section-title" style="margin-top:0">{{ $t('tavern.drinks') }} <HelpTip k="sections.drinks" /></div>
-              <div class="drinks">
-                <div v-for="d in DRINKS" :key="d.id" class="card drink" :class="{ active: t.drink?.id === d.id }" style="--c:#e2b65a">
-                  <div class="row">
-                    <ItemTile :icon="d.icon" tint="#a0662a" size="sm" :tip="false" />
-                    <div class="grow" style="min-width:0">
-                      <div class="row" style="gap:6px"><span class="card-name">{{ d.name }}</span>
-                        <span v-if="t.drink?.id === d.id" class="tag gold tnum">{{ $t('tavern.drinkActive') }} · {{ fmtClock(t.drink.t) }}</span></div>
-                      <div class="card-sub">{{ d.desc }} · {{ $t('tavern.minutes', { n: 30 }) }}</div>
-                    </div>
-                  </div>
-                  <div class="row drink-buy">
-                    <Button :label="d.price.gold ? $t('inventory.goldAmount', { n: fmt(d.price.gold) }) : $t('tower.tokens', { n: d.price.tokens })" icon="pi pi-shopping-cart" size="small" class="grow"
-                      :disabled="!G.canAffordCost(d.price)" @click="buyDrink(d)" />
-                    <Button v-if="G.brewFor(d.id)" :label="$t('tavern.drinkOwn', { item: ITEMS[G.brewFor(d.id).id].name, n: G.qty(G.brewFor(d.id).id) })" size="small" severity="secondary" outlined class="grow"
-                      :disabled="!G.qty(G.brewFor(d.id).id)" @click="drinkOwn(d)" />
-                  </div>
-                </div>
-              </div>
-              <p class="small faint">{{ $t('tavern.oneDrink') }}</p>
-            </section>
-
-            <div class="panel pad mystery">
-              <h3 class="panel-title"><GameIcon name="open-treasure-chest" /> {{ $t('tavern.mysteryTitle') }} <HelpTip k="sections.mystery" /></h3>
-              <p class="small muted" style="margin-top:0">{{ $t('tavern.mysteryIntro', { n: MYSTERY_CHEST.tokens }) }}</p>
-              <div class="row wrap" style="gap:5px;margin-bottom:12px">
-                <ItemTile v-for="l in MYSTERY_CHEST.loot" :key="l.item" :item="l.item" size="sm" :note="chanceNote(l.chance)" />
-              </div>
-              <Button :label="$t('tavern.mysteryOpen', { n: MYSTERY_CHEST.tokens })" icon="pi pi-box" fluid :disabled="t.tokens < MYSTERY_CHEST.tokens" @click="mystery" />
-              <p class="small faint" style="margin-bottom:0">{{ $t('tavern.tokensHint') }}</p>
-            </div>
-          </div>
+          <BarPanel :now="now" />
         </TabPanel>
 
         <!-- GAMES -->
@@ -434,7 +334,6 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
 </template>
 
 <style scoped>
-.patron.guest { border-color: rgba(123, 95, 209, 0.5); box-shadow: 0 0 18px -10px #7b5fd1; }
 .up-card { display: flex; flex-direction: column; gap: 8px; width: 290px; padding: 14px; }
 .cost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; }
 .cost-i { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
@@ -454,17 +353,6 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
 .w-task { flex-wrap: wrap; }
 .w-foot { gap: 5px 8px; align-items: center; }
 .w-actions { gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
-.rep { display: grid; gap: 3px; min-width: 190px; cursor: help; }
-.rep .bar { margin: 0; }
-.rep-next { font-size: 11px; }
-.patience { margin-top: 8px; --c: #6fc3b8; }
-.patience.low { --c: var(--danger); }
-.bar-lower { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
-.drinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.drink { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
-.drink.active { border-color: var(--gold); box-shadow: 0 0 18px -9px var(--gold); }
-.drink-buy { gap: 6px; flex-wrap: wrap; }
-@media (max-width: 1000px) { .bar-lower { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .staff-head > .section-title { flex-basis: 100%; } }
 .w-full { width: 100%; }
 .staff-head { gap: 10px 16px; margin-bottom: 14px; }
