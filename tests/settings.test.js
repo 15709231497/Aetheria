@@ -7,12 +7,12 @@ import { i18n } from '../src/i18n/index.js'
 const DAY = 86400e3
 
 describe('backups', () => {
-  it('quietly does nothing where the browser has no IndexedDB', async () => {
+  it('says so where the browser has no IndexedDB', async () => {
     expect(await writeBackup(0, '{}', {})).toBe(false)
     expect(await listBackups(0)).toEqual([])
     expect(await readBackup(0, 'recent')).toBe(null)
     newHero()
-    await expect(G.backupNow()).resolves.toBe(true)
+    await expect(G.backupNow()).resolves.toBe(false)
   })
 
   it('reminds to keep a copy outside the browser only after long play, a week without one, and not too often', () => {
