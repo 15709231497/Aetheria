@@ -20,7 +20,6 @@ import { fmt, fmtTime, fmtClock } from '../game/format.js'
 import { play } from '../game/sound.js'
 import { chanceNote } from '../ui/tips.js'
 import { GUEST_MAP, REP_STEP, repMult, PATRON_STAY } from '../game/data/bar.js'
-import { sourceRows } from '../ui/itemSources.js'
 import ItemTile from '../components/ItemTile.vue'
 import GameIcon from '../components/GameIcon.vue'
 import HelpTip from '../components/HelpTip.vue'
@@ -37,6 +36,7 @@ import BardsGame from '../components/BardsGame.vue'
 import KeeperTalk from '../components/KeeperTalk.vue'
 import TavernStranger from '../components/TavernStranger.vue'
 import ExpeditionsPanel from '../components/ExpeditionsPanel.vue'
+import OrdersPanel from '../components/OrdersPanel.vue'
 
 const { t: $tr } = useI18n()
 const confirm = useConfirm()
@@ -140,19 +140,6 @@ const taskProgress = w => {
   return a ? Math.min(1, w.task.progress / (a.time / G.workerEff(w))) : 0
 }
 
-/* ---------------- Orders ---------------- */
-const nextDay = computed(() => {
-  const d = new Date(now.value); d.setHours(24, 0, 0, 0)
-  return (d - now.value) / 1000
-})
-// Ready orders first, then the nearest to done; the ones handed in last
-const orders = computed(() => t.value.orders.map((o, i) => ({ o, i, p: Math.min(1, G.qty(o.item) / o.qty) }))
-  .sort((a, b) => (a.o.done - b.o.done) || (b.p >= 1) - (a.p >= 1) || b.p - a.p))
-function deliverReady() { const r = G.deliverReady(); if (r.n) { play('quest'); G.toast('scroll-unfurled', 'tavern.deliveredReady', { n: r.n, gold: fmt(r.gold) }, 'success') } }
-// Where an item is made or found: the skill action first, since that is what a worker or the hero can do
-const madeAt = (id, skill) => { const rows = sourceRows(id); return rows.find(r => r.to === '/skill/' + skill) || rows.find(r => r.to?.startsWith('/skill/')) || rows[0] || null }
-function deliver(i) { if (G.deliverOrder(i)) { play('quest'); G.toast('scroll-unfurled', 'tavern.delivered', {}, 'success') } }
-
 /* ---------------- Bar ---------------- */
 // The bar: patrons waiting to be served, and the hero's own brews
 const patrons = computed(() => (now.value, [...G.ensurePatrons()].sort((a, b) => a.until - b.until)))
@@ -181,7 +168,7 @@ function mystery() {
 const expName = id => EXPEDITIONS.find(e => e.id === id)?.name || id
 // The expedition tab shows a count of crews out
 const tripsOut = computed(() => t.value.trips?.length || 0)
-const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o.item) >= o.qty).length)
+const readyOrders = computed(() => G.ordersReady())
 const readyPatrons = computed(() => (now.value, G.patronsReady()))
 </script>
 
@@ -326,39 +313,7 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
 
         <!-- ORDERS -->
         <TabPanel value="orders">
-          <div class="row wrap orders-head">
-            <p class="intro grow" style="margin:0">{{ $t('tavern.ordersIntro', { n: t.orders.length, time: fmtTime(nextDay) }) }}</p>
-            <Button :label="$t('tavern.deliverReady')" icon="pi pi-check-square" size="small" style="margin-inline-start:auto" :disabled="!readyOrders" @click="deliverReady" />
-          </div>
-          <div class="grid-wide" data-focus="orders">
-            <div v-for="{ o, i, p } in orders" :key="i + o.item" class="card order" :class="{ done: o.done, ready: !o.done && p >= 1 }">
-              <div class="row">
-                <ItemTile :item="o.item" size="lg" />
-                <div class="grow">
-                  <div class="card-name">{{ o.qty }}× {{ ITEMS[o.item].name }}</div>
-                  <div class="card-sub">{{ $t('tavern.youHave', { n: fmt(G.qty(o.item)), total: o.qty }) }}</div>
-                </div>
-                <i v-if="o.done" class="pi pi-check-circle ok-text" style="font-size:20px" />
-              </div>
-              <div class="bar thin" style="margin-top:10px"><i :style="{ width: Math.min(1, G.qty(o.item) / o.qty) * 100 + '%' }" /></div>
-              <div class="row wrap" style="gap:5px;margin-top:10px">
-                <span class="tag gold">{{ $t('inventory.goldAmount', { n: fmt(o.gold) }) }}</span>
-                <span class="tag gold">{{ $t('tower.tokens', { n: o.tokens }) }}</span>
-                <span class="tag">{{ $t('quests.xp', { n: fmt(o.xp), skill: SKILLS[o.skill].name }) }}</span>
-              </div>
-              <router-link v-if="!o.done && p < 1 && madeAt(o.item, o.skill)" :to="madeAt(o.item, o.skill).to || ''" class="from small">
-                <span class="faint">{{ $t('tavern.getsFrom') }}</span>
-                <ItemTile :icon="madeAt(o.item, o.skill).icon" :tint="madeAt(o.item, o.skill).tint" size="xs" :tip="false" />
-                <span class="grow">{{ madeAt(o.item, o.skill).name }}</span>
-                <span v-if="madeAt(o.item, o.skill).req" :class="madeAt(o.item, o.skill).req.ok ? 'faint' : 'bad-text'">{{ madeAt(o.item, o.skill).req.text }}</span>
-              </router-link>
-              <div v-if="!o.done" class="row" style="margin-top:12px">
-                <Button :label="$t('tavern.deliver')" icon="pi pi-check" size="small" class="grow" :disabled="G.qty(o.item) < o.qty" @click="deliver(i)" />
-                <Button :label="$t('tavern.rerollOrder')" icon="pi pi-refresh" size="small" severity="secondary" outlined :disabled="t.tokens < 2" @click="G.rerollOrder(i)" />
-              </div>
-              <div v-else class="small ok-text" style="margin-top:12px">{{ $t('tavern.deliveredShort') }}</div>
-            </div>
-          </div>
+          <OrdersPanel :now="now" />
         </TabPanel>
 
         <!-- BAR -->
@@ -498,10 +453,6 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
 .w-task { flex-wrap: wrap; }
 .w-foot { gap: 5px 8px; align-items: center; }
 .w-actions { gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
-.orders-head { gap: 10px 16px; margin-bottom: 14px; }
-.order.ready { border-color: color-mix(in srgb, var(--ok) 60%, transparent); box-shadow: 0 0 18px -10px var(--ok); }
-.from { display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 9px; border-radius: 9px; background: var(--tint-1); border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; }
-.from:hover { border-color: var(--line-hi); color: var(--ink); }
 .rep { display: grid; gap: 3px; min-width: 190px; cursor: help; }
 .rep .bar { margin: 0; }
 .rep-next { font-size: 11px; }

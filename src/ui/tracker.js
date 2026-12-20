@@ -14,6 +14,7 @@ import { REGION_OF, regionPath } from '../game/data/world.js'
 import { UNIQUE_MERCS, mercIcon } from '../game/data/company.js'
 import { mercName } from './company.js'
 import { QUESTS, QUEST_STAT_ICONS, SHOP } from '../game/data/progression.js'
+import { orderParts } from '../game/data/orders.js'
 import { fmt } from '../game/format.js'
 
 const AREA_OF = Object.fromEntries(AREAS.flatMap(a => a.monsters.map(m => [m.id, a])))
@@ -167,10 +168,11 @@ export function trackedGoals() {
   // Tavern orders
   for (const [i, o] of (state.tavern.orders || []).entries()) {
     if (o.done) continue
-    const have = Math.min(G.qty(o.item), o.qty)
-    const ready = have >= o.qty
-    out.push({ key: 'o:' + i, source: 'order', from: t('tracker.sources.order'), item: o.item, text: t('quests.obj.item', { n: o.qty, item: ITEMS[o.item].name }),
-      cur: have, max: o.qty, ready, go: ready ? { to: { path: '/tavern', query: { tab: 'orders' } }, focus: 'orders' } : whereToGet(o.item) })
+    const parts = orderParts(o)
+    const held = p => Math.min(p.qty, (p.given || 0) + G.qty(p.item))
+    const ready = G.orderReady(o), short = parts.find(p => held(p) < p.qty) || parts[0]
+    out.push({ key: 'o:' + (o.id || i), source: 'order', from: t('tracker.sources.order'), item: short.item, text: parts.map(p => t('quests.obj.item', { n: p.qty, item: ITEMS[p.item].name })).join(' + '),
+      cur: parts.reduce((n, p) => n + held(p), 0), max: parts.reduce((n, p) => n + p.qty, 0), ready, go: ready ? { to: { path: '/tavern', query: { tab: 'orders' } }, focus: 'orders' } : whereToGet(short.item) })
   }
   // Daily and weekly tasks
   const d = state.daily

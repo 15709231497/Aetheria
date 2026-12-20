@@ -4529,7 +4529,6 @@ export default {
     noReports: "まだ戻った遠征はありません。",
     success: "成功",
     failure: "失敗",
-    ordersIntro: "毎日、酒場の常連が{n}件の注文を残します。納品するとゴールド、XP、酒場のトークンがもらえます。{time}後に新しい注文。",
     youHave: "所持 {n} / {total}",
     deliver: "納品",
     rerollOrder: "交換 · トークン2",

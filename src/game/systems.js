@@ -1,16 +1,16 @@
 /* =========================================================
-   SYSTEMS — tavern staff, expeditions, daily orders, the bar,
+   SYSTEMS — tavern staff, expeditions, the bar,
    action queue, locked items, loadouts, prayers, grace rewards,
    daily market, random events and stat history.
    Mixed into G (engine.js); `this` is the engine.
    ========================================================= */
 import { XP_TABLE } from './data/skills.js'
 import { ITEMS, SLOTS } from './data/items.js'
-import { ACTIONS, findAction, outputsOf } from './data/actions.js'
+import { ACTIONS, findAction } from './data/actions.js'
 import { DUNGEONS } from './data/combat.js'
 import {
   SPECIALTIES, RARITIES, TRAITS, WORKER_NAMES, WAGE_BASE, HIRE_FEE_HOURS, BOARD_REFRESH, TAVERN_LEVELS,
-  EXPEDITIONS, EXPEDITION_DURATIONS, INJURY_TIME, DRINKS, DRINK_DURATION, MYSTERY_CHEST, ORDERS_PER_DAY, ORDER_SKILLS,
+  EXPEDITIONS, EXPEDITION_DURATIONS, INJURY_TIME, DRINKS, DRINK_DURATION, MYSTERY_CHEST,
   crewSize as crewSizeAt, CREW_LEVEL_EACH, CREW_HAUL_EACH, TRIP_ROLES, TRIP_EVENTS, tripEventCount, HOME_CHANCE, HOME_LOOT,
   TRUST_TRIP, TRUST_TRIP_FAIL, TRUST_SAVE, REPORTS_KEPT, VETERAN_LEVELS, PROMOTIONS, PROMOTE_HOURS, RARITY_ORDER,
 } from './data/tavern.js'
@@ -38,7 +38,7 @@ export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 
 export const LOADOUT_SLOTS = 5
 export const extraState = () => ({
-  tavern: { level: 1, board: [], boardAt: 0, workers: [], trips: [], tokens: 0, orders: [], ordersDay: '', drink: null, uid: 0, reports: [], dice: { played: 0, won: 0, net: 0 }, patrons: [], patronAt: 0, rep: 0 },
+  tavern: { level: 1, board: [], boardAt: 0, workers: [], trips: [], tokens: 0, orders: [], ordersDay: '', drink: null, uid: 0, reports: [], dice: { played: 0, won: 0, net: 0 }, patrons: [], patronAt: 0, rep: 0, desk: null },
   queue: [],
   locked: {},
   loadouts: Array(LOADOUT_SLOTS).fill(null),
@@ -488,59 +488,6 @@ export const systems = {
       else out.idle++
     }
     return out
-  },
-
-  /* ---------- daily orders ---------- */
-  ensureOrders() {
-    const tv = this.s.tavern
-    const day = dayKey()
-    if (tv.ordersDay === day && tv.orders.length) return
-    const rng = seeded(day + (this.s.created || ''))
-    tv.orders = []
-    for (let i = 0; i < ORDERS_PER_DAY; i++) tv.orders.push(this.makeOrder(rng, tv.orders))
-    tv.ordersDay = day
-  },
-  makeOrder(rng = Math.random, existing = []) {
-    const pool = ORDER_SKILLS.flatMap(sk => outputsOf(sk)
-      .filter(o => this.level(sk) >= o.lvl && ['resource', 'food', 'potion', 'rune'].includes(ITEMS[o.item].type) && !existing.some(x => x.item === o.item))
-      .map(o => ({ sk, o })))
-    const { sk, o } = pool[Math.floor(rng() * pool.length)] || { sk: 'mining', o: outputsOf('mining')[0] }
-    const a = { lvl: o.lvl, time: o.time, xp: o.xp }
-    const item = o.item
-    const per = o.per
-    const qty = clamp(Math.round((480 / a.time) * per / 5) * 5, 10, 300)
-    return {
-      item, qty, skill: sk,
-      gold: Math.round(ITEMS[item].value * qty * 2.2 + 60 + a.lvl * 10),
-      tokens: 2 + Math.floor(a.lvl / 20),
-      xp: Math.round((a.xp * qty * 0.3) / per),
-      done: false,
-    }
-  },
-  deliverOrder(i) {
-    const o = this.s.tavern.orders[i]
-    if (!o || o.done || this.qty(o.item) < o.qty) return false
-    this.removeItem(o.item, o.qty)
-    this.addGold(o.gold)
-    this.s.tavern.tokens += o.tokens
-    this.addXp(o.skill, o.xp, false)
-    o.done = true
-    this.s.stats.orders = (this.s.stats.orders || 0) + 1
-    this.log('scroll-unfurled', 'log.order', { n: o.qty, item: '@item:' + o.item })
-    return true
-  },
-  // Hand in every order whose goods are already in the bag
-  deliverReady() {
-    let n = 0, gold = 0
-    this.s.tavern.orders.forEach((o, i) => { const g = o.gold; if (this.deliverOrder(i)) { n++; gold += g } })
-    return { n, gold }
-  },
-  rerollOrder(i) {
-    const tv = this.s.tavern
-    if (tv.tokens < 2 || !tv.orders[i] || tv.orders[i].done) return false
-    tv.tokens -= 2
-    tv.orders[i] = this.makeOrder(Math.random, tv.orders)
-    return true
   },
 
   /* ---------- bar ---------- */

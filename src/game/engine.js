@@ -40,6 +40,7 @@ import { echoes } from './echoes.js'
 import { records, recordsState } from './records.js'
 import { mythics, mythicsState } from './mythics.js'
 import { inventory } from './inventory.js'
+import { orders } from './orders.js'
 import { skilling } from './skilling.js'
 import { combat } from './combat.js'
 import { progress } from './progress.js'
@@ -834,6 +835,6 @@ export const G = {
   },
 }
 
-Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, guildFallen, hunt, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
+Object.assign(G, races, inventory, skilling, combat, progress, systems, orders, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, guildFallen, hunt, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
 
 export { SKILLS, ITEMS }

@@ -3455,7 +3455,6 @@ export default {
     wageHire: '급료 {wage} 골드/시간 · 고용비 {fee} 골드', hire: '고용',
     power: '추천 전투력 {n}', departs: '원정대가 {exp}(으)로 떠나요: <b>{name}</b>', reports: '최근 보고',
     noReports: '아직 돌아온 원정이 없어요.', success: '성공', failure: '실패',
-    ordersIntro: '선술집 단골들이 매일 주문 {n}개를 남겨요. 배달하면 골드, 경험치, 선술집 토큰을 받아요. {time} 후 새 주문.',
     youHave: '보유 {n} / {total}', deliver: '배달', rerollOrder: '바꾸기 · 토큰 2', deliveredShort: '배달함', delivered: '주문을 배달했어요',
     drinks: '음료', underEffect: '<b>{name}</b> 효과 중: {desc}', minutes: '{n}분', drank: '<b>{drink}</b>을(를) 마셔요, 30분',
     oneDrink: '음료는 하나만 효과가 있어요: 다른 걸 시키면 바뀌어요.', diceTitle: '그리핀의 주사위',

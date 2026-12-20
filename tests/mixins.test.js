@@ -33,12 +33,13 @@ import { realm } from '../src/game/realm.js'
 import { unlocks } from '../src/game/unlocks.js'
 import { echoes } from '../src/game/echoes.js'
 import { records } from '../src/game/records.js'
+import { orders } from '../src/game/orders.js'
 import { mythics } from '../src/game/mythics.js'
 
 // Every system is mixed into one engine object: two methods with the same name would silently replace each other
 describe('engine mixins', () => {
   it('never share a method name', () => {
-    const mixins = { systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, guilds, codex, slayer, church, bar, farm, thief, festivals, races, inventory, skilling, combat, progress, company, tavernGames, affairs, crown, routines, techniques, realm, unlocks, echoes, records, mythics }
+    const mixins = { systems, orders, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, guilds, codex, slayer, church, bar, farm, thief, festivals, races, inventory, skilling, combat, progress, company, tavernGames, affairs, crown, routines, techniques, realm, unlocks, echoes, records, mythics }
     // The engine's own methods, read from its source
     const src = readFileSync(new URL('../src/game/engine.js', import.meta.url), 'utf8')
     const body = src.slice(src.indexOf('export const G = {'))

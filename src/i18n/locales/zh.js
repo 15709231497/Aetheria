@@ -2711,7 +2711,6 @@ const messages = {
     noReports: "还没有远征队返回。",
     success: "成功",
     failure: "失败",
-    ordersIntro: "酒馆常客每天会留下 {n} 份订单。交付后可获得金币、经验和酒馆代币。{time}后会刷新订单。",
     youHave: "你拥有 {n}/{total}",
     deliver: "交付",
     rerollOrder: "更换 · 2 个代币",

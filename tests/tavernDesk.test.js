@@ -73,8 +73,7 @@ describe('tavern orders', () => {
     hero()
     G.ensureOrders()
     const [a, b] = state.tavern.orders
-    G.addItem(a.item, a.qty)
-    G.addItem(b.item, b.qty)
+    for (const o of [a, b]) for (const p of o.items) G.addItem(p.item, p.qty)
     const gold = a.gold + b.gold
     const r = G.deliverReady()
     expect(r).toEqual({ n: 2, gold })

@@ -48,6 +48,7 @@ registerNames('guild', id => { const g = G.guildById(id); return g ? guildName(g
 registerNames('slayerPerk', id => t(`slayer.perkList.${id}.name`))
 registerNames('heist', id => t(`thief.heists.${id}.name`))
 registerNames('building', id => t(`farm.buildings.${id}.name`))
+registerNames('client', id => t(`tavern.desk.clients.${id}`))
 registerNames('guest', id => t(`tavern.guests.${id}`))
 registerNames('guardian', id => t(`tower.guardians.${id}`))
 registerNames('codexPage', id => t(`inventory.cats.${id}`))

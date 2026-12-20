@@ -153,10 +153,6 @@ export const DRINKS = [
 DRINKS.forEach(d => named(d, `drinks.${d.id}.name`, `drinks.${d.id}.desc`))
 export const MYSTERY_CHEST = { tokens: 10, loot: [L('gem_chest', 0.25), L('coin_pouch', 0.3, 2, 4), L('wisdom_elixir', 0.15), L('ranarr_seed', 0.2, 2, 4), L('death_rune', 0.2, 20, 50), L('uncut_diamond', 0.05)] }
 
-/* ---------------- Daily orders ---------------- */
-export const ORDERS_PER_DAY = 3
-export const ORDER_SKILLS = ['mining', 'woodcutting', 'fishing', 'cooking', 'smithing', 'fletching', 'crafting', 'herblore', 'runecrafting']
-
 /* ---------- table games ---------- */
 // The King's Twenty-One, the old card game of the realm, against the tavern keeper: a fresh deck of
 // coins, cups, swords and staves each hand, the keeper draws to 17, twenty-one in two cards pays 3 to 2
