@@ -77,7 +77,10 @@ const fightTip = () => tip(t(`power.risk.${risk.value}`), t('power.riskHint'), [
 </template>
 
 <style scoped>
-.fight { margin-top: 14px; }
+/* The button sits at the foot, level with its neighbours */
+.card { display: flex; flex-direction: column; }
+.fight { margin-top: auto; }
+.card > :nth-last-child(2) { margin-bottom: 14px; }
 .place-name { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.04em; color: var(--gold-hi); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 .place-name i { font-size: 12px; color: var(--gold); }
 .drop.rare :deep(.tile) { box-shadow: 0 0 0 1px #b48cff inset, 0 0 12px -2px #8a5cff; }
