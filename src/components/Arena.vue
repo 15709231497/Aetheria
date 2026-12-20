@@ -17,6 +17,8 @@ import SpokenText from './SpokenText.vue'
 import { BOSS_VOICES } from '../game/data/bossLines.js'
 import { speakerOf, mayTalk } from '../ui/bossTalk.js'
 
+// compact: the small preview over the dock, with the essentials and without the boss's voice (the full arena has it)
+const props = defineProps({ compact: { type: Boolean, default: false } })
 const { t } = useI18n()
 const act = computed(() => state.activity)
 const stance = computed(() => (void state.combatStyle, G.stance()))
@@ -94,6 +96,7 @@ function hideTalkIn(ms) {
   talkTimer = setTimeout(() => { if (talk.value?.id === id) talk.value = null }, ms)
 }
 function bossSay(mon, kind) {
+  if (props.compact) return
   const boss = speakerOf(mon)
   if (!boss || !mayTalk(boss, kind)) return
   const text = t(`bossLines.${boss}.${kind}`, G.journalNames())
@@ -136,7 +139,7 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
 </script>
 
 <template>
-  <div v-if="act && m" class="arena" :class="{ 'is-elite': elite }" :style="elite ? { '--elite': elite.color } : null">
+  <div v-if="act && m" class="arena" :class="{ 'is-elite': elite, compact }" :style="elite ? { '--elite': elite.color } : null">
     <div class="fighter">
       <!-- The portrait carries everything that happens to the fighter: numbers, casts, a stun -->
       <div class="portrait" :class="{ stunned: stunned('player') }">
@@ -170,7 +173,7 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
           <span class="small">{{ mercName(p) }}</span>
         </span>
       </div>
-      <div v-else-if="waiting.length" class="party waiting" v-tooltip.top="$t('company.partyWaits')">
+      <div v-else-if="waiting.length && !compact" class="party waiting" v-tooltip.top="$t('company.partyWaits')">
         <span v-for="p in waiting" :key="p.id" class="party-member">
           <ItemTile :icon="mercIcon(p)" :tint="mercTint(p)" size="sm" :tip="false" />
           <span class="small">{{ mercName(p) }}</span>
@@ -243,17 +246,17 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
     </Transition>
 
     <div class="arena-meta">
-      <span class="tag" v-tooltip.top="() => tip(stance.name, stance.desc)"><GameIcon :name="stance.icon" :size="12" /> {{ $t(`combat.typeNames.${stance.type}`) }} · {{ stance.name }}</span>
+      <span v-if="!compact" class="tag" v-tooltip.top="() => tip(stance.name, stance.desc)"><GameIcon :name="stance.icon" :size="12" /> {{ $t(`combat.typeNames.${stance.type}`) }} · {{ stance.name }}</span>
       <span class="tag" v-tooltip.top="() => help('combat.accuracy')">{{ $t('combat.accuracy', { v: pct(G.hitChance(ps.accRoll, mr.defRoll)) }) }}</span>
       <span class="tag" v-tooltip.top="() => help('stats.maxHit')">{{ $t('combat.maxHit', { v: ps.maxHit }) }}</span>
-      <span class="tag" v-tooltip.top="() => help('combat.speed')">{{ $t('fighting.speed', { v: +G.attackSpeed().toFixed(1) }) }}</span>
-      <span class="tag" v-tooltip.top="() => help('combat.crit')">{{ $t('fighting.critChance', { v: pct(G.critChance()) }) }}</span>
+      <span v-if="!compact" class="tag" v-tooltip.top="() => help('combat.speed')">{{ $t('fighting.speed', { v: +G.attackSpeed().toFixed(1) }) }}</span>
+      <span v-if="!compact" class="tag" v-tooltip.top="() => help('combat.crit')">{{ $t('fighting.critChance', { v: pct(G.critChance()) }) }}</span>
       <span class="tag" v-tooltip.top="() => help('combat.hitsYou')">{{ $t('combat.hitsYou', { v: pct(G.hitChance(mr.accRoll, ps.defRoll)) }) }}</span>
-      <span v-if="G.dodgeChance()" class="tag" v-tooltip.top="() => help('combat.dodge')">{{ $t('fighting.dodge', { v: pct(G.dodgeChance()) }) }}</span>
-      <span v-if="G.blockChance()" class="tag" v-tooltip.top="() => help('combat.block')">{{ $t('fighting.block', { v: pct(G.blockChance()) }) }}</span>
+      <span v-if="G.dodgeChance() && !compact" class="tag" v-tooltip.top="() => help('combat.dodge')">{{ $t('fighting.dodge', { v: pct(G.dodgeChance()) }) }}</span>
+      <span v-if="G.blockChance() && !compact" class="tag" v-tooltip.top="() => help('combat.block')">{{ $t('fighting.block', { v: pct(G.blockChance()) }) }}</span>
       <span v-if="m.weak" class="tag" :class="m.weak === G.styleType() ? 'ok' : ''" v-tooltip.top="() => help('combat.weakness')">{{ $t('combat.weakTo', { style: $t(`combat.types.${m.weak}`) }) }}</span>
-      <RegionThreat v-if="act.kind === 'area' && REGION_OF[act.target]" :area="REGION_OF[act.target]" />
-      <span v-if="G.onTask(m)" class="tag arcane" v-tooltip.top="() => help('combat.task')">{{ $t('combat.taskLeft', { n: state.slayer.task.left }) }}</span>
+      <RegionThreat v-if="!compact && act.kind === 'area' && REGION_OF[act.target]" :area="REGION_OF[act.target]" />
+      <span v-if="G.onTask(m) && !compact" class="tag arcane" v-tooltip.top="() => help('combat.task')">{{ $t('combat.taskLeft', { n: state.slayer.task.left }) }}</span>
       <span v-if="dungeon" class="tag arcane">{{ dungeon.name }} · {{ act.room >= dungeon.rooms.length ? $t('combat.boss') : $t('combat.room', { n: act.room + 1, total: dungeon.rooms.length }) }} · {{ $t('combat.clears', { n: act.clears }) }}</span>
       <span v-if="state.prayer" class="tag ok">{{ $t('combat.prayerActive') }}</span>
       <span class="tag gold" v-tooltip.top="() => help('combat.kills')">{{ $t('combat.kills', { n: act.runKills }) }}</span>
@@ -269,7 +272,7 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
       <span>{{ $t('fighting.live.goldH') }}: <b class="tnum">{{ fmt(live.goldH) }}</b></span>
       <span>{{ $t('fighting.live.taken') }}: <b class="tnum bad-text">{{ fmtDec(live.taken) }}</b></span>
     </div>
-    <ul v-if="act.notes?.length" class="notes">
+    <ul v-if="act.notes?.length && !compact" class="notes">
       <li v-for="(n, i) in act.notes" :key="i + '-' + n.at + n.kind"><span class="faint tnum">{{ n.at }} s</span> {{ noteText(n) }}</li>
     </ul>
   </div>
@@ -333,5 +336,14 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
   100% { transform: translate(-30px, 0) scale(0.85); opacity: 0.75; }
 }
 :root[data-motion='reduce'] .stun-ring :deep(svg) { animation: none; }
+/* The small arena keeps both fighters side by side, also on a phone */
+.arena.compact { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; padding: 20px 14px 14px; margin: 0; box-shadow: none; }
+.compact .portrait { width: 68px; }
+.compact .portrait :deep(.tile) { width: 68px !important; height: 68px !important; }
+.compact .fighter-name { font-size: 15px; margin: 8px 0 6px; }
+.compact .vs { font-size: 18px; margin-top: 18px; }
+.compact .fx-row { margin-top: 6px; }
+.compact .arena-meta { gap: 6px; }
+.compact .live { gap: 4px 12px; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .stun-ring :deep(svg) { animation: none; } }
 </style>

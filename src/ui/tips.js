@@ -6,7 +6,7 @@
   The text is escaped here, so callers pass plain strings.
 */
 import { t, te } from '../i18n/index.js'
-import { G } from '../game/engine.js'
+import { G, state } from '../game/engine.js'
 import { ITEMS, STAT_LABELS } from '../game/data/items.js'
 import { SKILLS } from '../game/data/skills.js'
 import { TOOL_TYPES } from '../game/data/character.js'
@@ -41,6 +41,12 @@ export function chanceNote(chance) {
 
 export function help(key, params = {}, lines = []) {
   return tip(t(`help.${key}.title`, params), te(`help.${key}.body`) ? t(`help.${key}.body`, params) : '', lines)
+}
+
+// What is left of the slayer task, when the creature counts for it
+export function taskLeft(m) {
+  const task = G.onTask(m) && state.slayer.task
+  return task ? t('slayer.left', { n: task.left, total: task.total }) : ''
 }
 
 const statText = (k, v) => (k === 'mDmg' ? `+${Math.round(v * 100)}% ${STAT_LABELS[k]}` : `${v >= 0 ? '+' : ''}${v} ${STAT_LABELS[k]}`)

@@ -10,7 +10,10 @@ import { SKILLS } from '../game/data/skills.js'
 import { ITEMS } from '../game/data/items.js'
 import { regionOfActivity, regionPath } from '../game/data/world.js'
 import { tm } from '../i18n/index.js'
+import { taskLeft } from '../ui/tips.js'
 import ItemTile from './ItemTile.vue'
+import GameIcon from './GameIcon.vue'
+import Arena from './Arena.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -23,6 +26,13 @@ const act = computed(() => state.activity)
 const MINI_KEY = 'aetheria-dock-mini'
 const mini = ref((() => { try { return localStorage.getItem(MINI_KEY) === '1' } catch { return false } })())
 watch(mini, v => { try { localStorage.setItem(MINI_KEY, v ? '1' : '0') } catch { /* storage unavailable */ } })
+
+// Resting the mouse (or the keyboard focus) on the picture of a fight previews the arena; a tap goes straight to it
+const preview = ref(false)
+const fighting = computed(() => act.value?.type === 'combat')
+const peek = e => { if (e.type === 'focus' ? e.target.matches(':focus-visible') : e.pointerType === 'mouse') preview.value = true }
+const unpeek = () => { preview.value = false }
+watch([mini, fighting], unpeek)
 
 const KIND = { tower: 'dock.tower', boss: 'dock.boss', dungeon: 'dock.dungeon', area: 'dock.combat', omen: 'dock.omen', weekly: 'dock.weekly' }
 const info = computed(() => {
@@ -42,7 +52,7 @@ const info = computed(() => {
   const m = G.getMonster(a)
   if (!m) return null
   return {
-    icon: m.icon, tint: '#9b2a32', color: '#e0554b',
+    icon: m.icon, tint: '#9b2a32', color: '#e0554b', task: taskLeft(m),
     title: `${t(KIND[a.kind] || 'dock.combat')} · ${m.name}`,
     progress: a.respawn > 0 ? 0 : a.mHp / m.hp,
     to: a.kind === 'tower' ? '/tower' : a.kind === 'omen' ? '/omens' : a.kind === 'weekly' ? '/weekly' : a.kind === 'festival' ? '/festival' : regionOfActivity(a) ? regionPath(regionOfActivity(a)) : '/combat',
@@ -73,9 +83,16 @@ onUnmounted(() => offs.forEach(f => f()))
 
 <template>
   <div class="dock" :class="{ show: !!info || state.queue.length > 0, mini }" role="region" :aria-label="$t('dock.region')">
+    <Transition name="peek">
+      <div v-if="preview && fighting && info" class="peek" aria-hidden="true">
+        <div class="peek-head"><b class="grow ellipsis">{{ info.title }}</b><span v-if="info.task" class="dock-task small tnum"><GameIcon name="death-skull" :size="13" /> {{ info.task }}</span></div>
+        <Arena compact />
+      </div>
+    </Transition>
     <!-- Folded: a bubble with the action, its progress as a ring and the queue size -->
     <button v-if="mini" class="dock-bubble" :style="{ '--c': info?.color || 'var(--gold)', '--p': (info ? Math.min(1, info.progress) * 360 : 0) + 'deg' }"
-      :aria-label="$t('dock.show')" v-tooltip.left="info ? info.title : $t('dock.queueWaiting', { n: state.queue.length })" @click="mini = false">
+      :aria-label="$t('dock.show')" v-tooltip.left="fighting ? null : info ? info.title : $t('dock.queueWaiting', { n: state.queue.length })" @click="mini = false"
+      @pointerenter="peek" @pointerleave="unpeek" @focus="peek" @blur="unpeek">
       <ItemTile v-if="info" :icon="info.icon" :tint="info.tint" size="sm" :tip="false" />
       <i v-else class="pi pi-list" />
       <b v-if="state.queue.length" class="bubble-badge">{{ state.queue.length }}</b>
@@ -87,13 +104,14 @@ onUnmounted(() => offs.forEach(f => f()))
       <Button icon="pi pi-chevron-down" text rounded severity="secondary" :aria-label="$t('dock.hide')" v-tooltip.top="$t('dock.hide')" @click="mini = true" />
     </div>
     <div v-else-if="info" class="dock-inner">
-      <button class="dock-icon" @click="router.push(info.to)" :aria-label="$t('dock.goTo')">
+      <button class="dock-icon" @click="router.push(info.to)" :aria-label="$t('dock.goTo')" @pointerenter="peek" @pointerleave="unpeek" @focus="peek" @blur="unpeek">
         <ItemTile :icon="info.icon" :tint="info.tint" size="md" :tip="false" />
       </button>
       <div class="grow">
         <div class="row" style="margin-bottom:7px">
           <b class="grow ellipsis">{{ info.title }}<span v-if="act.limit" class="muted tnum"> · {{ act.done || 0 }}/{{ act.limit }}</span><span v-if="info.chainFor" class="chain small"> · {{ $t('dock.chainFor', { action: info.chainFor }) }}</span></b>
-          <span class="muted small tnum ellipsis gain">{{ gainText || (act.type === 'combat' ? `${state.hp}/${G.maxHp()} ${$t('common.hp')}` : '') }}</span>
+          <span v-if="info.task" class="dock-task small tnum"><GameIcon name="death-skull" :size="13" /> {{ info.task }}</span>
+          <span class="muted small tnum ellipsis gain" :class="{ 'on-task': info.task }">{{ gainText || (act.type === 'combat' ? `${state.hp}/${G.maxHp()} ${$t('common.hp')}` : '') }}</span>
         </div>
         <div class="bar" :style="{ '--c': info.color }"><i :style="{ width: Math.min(100, info.progress * 100) + '%' }" /></div>
       </div>
@@ -119,9 +137,19 @@ onUnmounted(() => offs.forEach(f => f()))
 </template>
 
 <style scoped>
+/* The preview of the fight: only to look at, so the mouse goes through it */
+.peek { position: absolute; left: 0; bottom: calc(100% + 12px); width: min(480px, calc(100vw - 24px)); padding: 10px; border-radius: 18px; pointer-events: none;
+  background: var(--panel-solid); border: 1px solid var(--line-hi); box-shadow: 0 26px 60px -14px var(--dock-shadow); }
+.mini .peek { left: auto; right: 0; }
+.peek-head { display: flex; align-items: center; gap: 12px; padding: 2px 6px 10px; }
+.peek-enter-active, .peek-leave-active { transition: opacity 0.16s, transform 0.16s; }
+.peek-enter-from, .peek-leave-to { opacity: 0; transform: translateY(8px); }
 .dock-icon { padding: 0; background: none; border: 0; cursor: pointer; }
 .ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gain { max-width: 55%; }
+.dock-task { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: var(--gold-hi); }
+/* On a phone there is room for one of the two: what is left of the task says more than the last loot */
+@media (max-width: 700px) { .gain.on-task { display: none; } }
 .qpanel { width: 340px; max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .qrow { display: flex; align-items: center; gap: 6px; }
 .chain { color: var(--violet); font-weight: 500; }
