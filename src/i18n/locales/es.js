@@ -3822,7 +3822,7 @@ export default {
     noGold: "Necesitas {n} de oro para contratarlo",
     cantPay: "Tu compañía pide {n} de oro de sueldo; se queda atrás",
     full: "Solo pueden ir {n}",
-    regionHint: "Tu compañía va contigo a todo menos a las criaturas de las regiones. Elige quién en Preparación.", partyWaits: "Contra las criaturas de la región luchas sin ellos: te acompañan a jefes, mazmorras, la torre y demás combates.", partyWaitsShort: "Te esperan: solo luchan fuera de las regiones",
+    with: "Te acompañan:", change: "Cambiar", choose: "Elegir", partyWaits: "Contra las criaturas de la región luchas sin ellos: te acompañan a jefes, mazmorras, la torre y demás combates.", partyWaitsShort: "Te esperan: solo luchan fuera de las regiones",
     empty: "Nadie va contigo. Contrata acompañantes en Preparación.",
     met: "Encontrados en el camino", join: "Unirse",
     uniques: {

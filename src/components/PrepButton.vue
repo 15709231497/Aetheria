@@ -28,6 +28,9 @@ const tabs = computed(() => [
   { value: 'loadouts', label: t('prep.tabs.loadouts'), icon: 'pi pi-shield' },
 ])
 
+// Opens on a given tab, for links elsewhere on the page
+defineExpose({ openAt: v => { tab.value = v; open.value = true } })
+
 const TYPE_ICONS = { melee: 'crossed-swords', ranged: 'bow-arrow', magic: 'fire-spell-cast' }
 const type = computed(() => G.styleType())
 const food = computed(() => (void state.inventory, state.food && G.qty(state.food) > 0 ? state.food : null))

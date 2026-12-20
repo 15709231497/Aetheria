@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import { G, state } from '../game/engine.js'
@@ -48,6 +48,7 @@ const dungeonLocked = dg => !!dg.reqQuest && !G.questDone(dg.reqQuest)
 const fightBoss = b => G.startCombat('boss', b.id)
 // The companions set to come along (chosen in Preparation)
 const party = computed(() => state.company.party.map(id => G.companyMember(id)).filter(Boolean))
+const prep = ref(null)
 const pc = v => Math.round(v * 100)
 </script>
 
@@ -77,7 +78,7 @@ const pc = v => Math.round(v * 100)
           <span v-for="k in markList" :key="k" class="tag mark-tag" :class="k"><GameIcon :name="MARK_ICONS[k]" :size="12" /> {{ $t(`world.marks.${k}`, { n: marks[k] }) }}</span>
         </div>
       </div>
-      <PrepButton class="region-prep" />
+      <PrepButton ref="prep" class="region-prep" />
     </div>
 
     <!-- The fight -->
@@ -97,79 +98,72 @@ const pc = v => Math.round(v * 100)
         @fight="G.startCombat('area', m.id)" />
     </div>
 
+    <!-- Who comes along to the dungeon and the bosses -->
+    <div v-if="open && (dungeon || bosses.length)" class="party">
+      <template v-if="party.length">
+        <span class="muted">{{ $t('company.with') }}</span>
+        <span v-for="p in party" :key="p.id" class="mate"><ItemTile :icon="mercIcon(p)" :tint="mercTint(p)" size="xs" :tip="false" /> <b>{{ mercName(p) }}</b>
+          <span v-if="G.mercHurt(p)" class="bad-text">{{ $t('company.hurtShort') }}</span>
+          <span v-else-if="G.memberAway(p.id)" class="muted">{{ $t('company.away') }}</span></span>
+        <span class="muted">{{ $t('company.wagesEach') }} <b class="gold-text">{{ $t('inventory.goldAmount', { n: fmt(G.partyWages()) }) }}</b></span>
+      </template>
+      <span v-else class="muted">{{ $t('company.empty') }}</span>
+      <HelpTip k="sections.mercs" />
+      <button type="button" class="change" @click="prep.openAt('company')">{{ $t(party.length ? 'company.change' : 'company.choose') }}</button>
+    </div>
+
     <!-- The dungeon -->
     <template v-if="dungeon">
       <h2 class="section-title">{{ $t('world.dungeon') }}</h2>
       <div :data-focus="'dungeon:' + dungeon.id" class="card dungeon" :class="{ active: inDungeon(dungeon.id), locked: dungeonLocked(dungeon) }" style="--c:#e0554b">
         <div class="dg-about">
-        <div class="row">
-          <ItemTile :icon="dungeon.icon" tint="#7a2a32" size="lg" :tip="false" />
-          <div class="grow">
-            <div class="card-name">{{ dungeon.name }}</div>
-            <div class="card-sub">{{ dungeon.desc }}</div>
+          <div class="row">
+            <ItemTile :icon="dungeon.icon" tint="#7a2a32" size="lg" :tip="false" />
+            <div class="grow">
+              <div class="card-name">{{ dungeon.name }}</div>
+              <div class="card-sub">{{ dungeon.desc }}</div>
+            </div>
+          </div>
+          <div class="row wrap" style="gap:5px">
+            <span class="tag">{{ $t('combat.recommended', { n: dungeon.recLvl }) }}</span>
+            <span class="tag gold">{{ $t('combat.clears', { n: state.dungeonsBy[dungeon.id] || 0 }) }}</span>
+            <span v-if="dungeonLocked(dungeon)" class="tag bad"><i class="pi pi-lock" /> {{ $t('combat.questReq', { quest: questName(dungeon.reqQuest) }) }}</span>
           </div>
         </div>
-        <div class="row wrap" style="gap:5px">
-          <span class="tag">{{ $t('combat.recommended', { n: dungeon.recLvl }) }}</span>
-          <span class="tag gold">{{ $t('combat.clears', { n: state.dungeonsBy[dungeon.id] || 0 }) }}</span>
-          <span v-if="dungeonLocked(dungeon)" class="tag bad"><i class="pi pi-lock" /> {{ $t('combat.questReq', { quest: questName(dungeon.reqQuest) }) }}</span>
-        </div>
-        </div>
         <div class="dg-inside">
-        <div class="rooms">
-          <span v-for="(r, i) in dungeon.rooms" :key="i" class="room" :class="{ cur: inDungeon(dungeon.id) && state.activity.room === i, past: inDungeon(dungeon.id) && state.activity.room > i }"
-            v-tooltip.top="$t('combat.roomTip', { n: i + 1, monster: MONSTERS[r].name })"><ItemTile :icon="MONSTERS[r].icon" tint="#5a2a32" size="sm" :tip="false" /></span>
-          <i class="pi pi-angle-right faint" />
-          <span class="room boss" :class="{ cur: inDungeon(dungeon.id) && state.activity.room === dungeon.rooms.length }" v-tooltip.top="$t('combat.bossTip', { monster: dungeon.boss.name })">
-            <ItemTile :icon="dungeon.boss.icon" tint="#a0202a" size="sm" :tip="false" />
-          </span>
-        </div>
-        <div class="row wrap" style="gap:5px">
-          <span class="small faint">{{ $t('combat.chest') }}</span>
-          <ItemTile v-for="c in dungeon.chest" :key="c.item" :item="c.item" size="xs" :note="chanceNote(c.chance)" />
-        </div>
+          <div class="rooms">
+            <span v-for="(r, i) in dungeon.rooms" :key="i" class="room" :class="{ cur: inDungeon(dungeon.id) && state.activity.room === i, past: inDungeon(dungeon.id) && state.activity.room > i }"
+              v-tooltip.top="$t('combat.roomTip', { n: i + 1, monster: MONSTERS[r].name })"><ItemTile :icon="MONSTERS[r].icon" tint="#5a2a32" size="sm" :tip="false" /></span>
+            <i class="pi pi-angle-right faint" />
+            <span class="room boss" :class="{ cur: inDungeon(dungeon.id) && state.activity.room === dungeon.rooms.length }" v-tooltip.top="$t('combat.bossTip', { monster: dungeon.boss.name })">
+              <ItemTile :icon="dungeon.boss.icon" tint="#a0202a" size="sm" :tip="false" />
+            </span>
+          </div>
+          <div class="row wrap" style="gap:5px">
+            <span class="small faint">{{ $t('combat.chest') }}</span>
+            <ItemTile v-for="c in dungeon.chest" :key="c.item" :item="c.item" size="xs" :note="chanceNote(c.chance)" />
+          </div>
         </div>
         <Button class="dg-go" :label="inDungeon(dungeon.id) ? $t('combat.retreat') : $t('combat.enter')" :icon="inDungeon(dungeon.id) ? 'pi pi-flag' : 'pi pi-sign-in'" :severity="inDungeon(dungeon.id) ? 'danger' : undefined"
           :disabled="dungeonLocked(dungeon) && !inDungeon(dungeon.id)" @click="inDungeon(dungeon.id) ? G.stop() : G.startCombat('dungeon', dungeon.id)" />
       </div>
     </template>
 
-    <!-- The bosses of the region, with mercenaries to hire for them -->
+    <!-- The bosses of the region, and their echoes -->
     <template v-if="bosses.length">
-      <h2 class="section-title">{{ $t('world.bosses') }}</h2>
-      <div class="boss-layout">
-        <div class="creatures">
-          <MonsterCard v-for="b in bosses" :key="b.id" :monster="b" kind="boss" :locked="!!b.reqQuest && !G.questDone(b.reqQuest)" :lockText="$t('combat.questReq', { quest: questName(b.reqQuest) })" @fight="fightBoss(b)">
-            <div class="small muted" style="margin-top:8px">{{ $t('combat.recommended', { n: b.recLvl }) }} · {{ $t('combat.respawnIn', { n: b.respawn }) }}</div>
-          </MonsterCard>
-          <template v-if="G.echoesOpen()">
-            <MonsterCard v-for="e in echoes" :key="e.id" :monster="e" kind="boss" :locked="!!e.reqQuest && !G.questDone(e.reqQuest)" :lockText="$t('combat.questReq', { quest: questName(e.reqQuest) })" @fight="fightBoss(e)">
-              <div class="row wrap small muted" style="margin-top:8px;gap:6px">
-                <span>{{ $t('combat.recommended', { n: e.recLvl }) }} · {{ $t('combat.respawnIn', { n: e.respawn }) }}</span>
-                <span v-if="G.echoBeaten(e.echoOf)" class="tag ok"><i class="pi pi-check" /> {{ $t('echoes.beaten') }}</span>
-              </div>
-            </MonsterCard>
-          </template>
-        </div>
-        <!-- The company that comes along -->
-        <div class="panel pad mercs">
-          <div class="mercs-about"><h3 class="panel-title">{{ $t('company.title') }} <HelpTip k="sections.mercs" /></h3>
-          <p class="small muted" style="margin:0">{{ $t('company.regionHint') }}</p>
-            <div v-if="party.length" class="small" style="margin-top:6px">{{ $t('company.wagesEach') }} <b class="gold-text">{{ $t('inventory.goldAmount', { n: fmt(G.partyWages()) }) }}</b></div></div>
-          <div v-if="party.length" class="party">
-            <div v-for="p in party" :key="p.id" class="merc row">
-              <ItemTile :icon="mercIcon(p)" :tint="mercTint(p)" size="sm" :tip="false" />
-              <div class="grow">
-                <b>{{ mercName(p) }}</b>
-                <div class="small muted">{{ $t(`company.roles.${p.role}.name`) }} · {{ $t('company.level', { n: p.lvl }) }}</div>
-              </div>
-              <span v-if="G.mercHurt(p)" class="tag bad">{{ $t('company.hurtShort') }}</span>
-              <span v-else-if="G.memberAway(p.id)" class="tag arcane">{{ $t('company.away') }}</span>
+      <h2 class="section-title">{{ $t('world.bosses') }} <HelpTip v-if="G.echoesOpen() && echoes.length" :text="$t('echoes.intro', { xp: ECHO_BONUS.xp * 100, gold: ECHO_BONUS.gold * 100 })" /></h2>
+      <div class="creatures">
+        <MonsterCard v-for="b in bosses" :key="b.id" :monster="b" kind="boss" :locked="!!b.reqQuest && !G.questDone(b.reqQuest)" :lockText="$t('combat.questReq', { quest: questName(b.reqQuest) })" @fight="fightBoss(b)">
+          <div class="small muted" style="margin-top:8px">{{ $t('combat.recommended', { n: b.recLvl }) }} · {{ $t('combat.respawnIn', { n: b.respawn }) }}</div>
+        </MonsterCard>
+        <template v-if="G.echoesOpen()">
+          <MonsterCard v-for="e in echoes" :key="e.id" :monster="e" kind="boss" :locked="!!e.reqQuest && !G.questDone(e.reqQuest)" :lockText="$t('combat.questReq', { quest: questName(e.reqQuest) })" @fight="fightBoss(e)">
+            <div class="row wrap small muted" style="margin-top:8px;gap:6px">
+              <span>{{ $t('combat.recommended', { n: e.recLvl }) }} · {{ $t('combat.respawnIn', { n: e.respawn }) }}</span>
+              <span v-if="G.echoBeaten(e.echoOf)" class="tag ok"><i class="pi pi-check" /> {{ $t('echoes.beaten') }}</span>
             </div>
-          </div>
-          <p v-else class="small faint" style="margin:0">{{ $t('company.empty') }}</p>
-          <p v-if="G.echoesOpen() && echoes.length" class="small faint echo-note">{{ $t('echoes.intro', { xp: ECHO_BONUS.xp * 100, gold: ECHO_BONUS.gold * 100 }) }}</p>
-        </div>
+          </MonsterCard>
+        </template>
       </div>
     </template>
   </div>
@@ -205,11 +199,9 @@ const pc = v => Math.round(v * 100)
 .room { border-radius: 9px; padding: 2px; border: 1px solid transparent; }
 .room.past { opacity: 0.4; }
 .room.cur { border-color: var(--gold); box-shadow: 0 0 12px -2px rgba(226, 182, 90, 0.6); }
-.boss-layout { display: grid; gap: 14px; }
-.mercs { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-.mercs-about { flex: 1 1 260px; }
-.party { flex: 3 1 420px; display: flex; flex-wrap: wrap; gap: 8px; }
-.party .merc { flex: 1 1 190px; }
-.echo-note { flex: 1 1 100%; margin: 0; }
-.merc { padding: 8px 10px; border-radius: 12px; background: var(--tint-1); border: 1px solid var(--line); }
+.party { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 18px; font-size: 13px; }
+.mate { display: inline-flex; align-items: center; gap: 6px; }
+.change { padding: 0; border: 0; background: none; color: var(--gold-hi); font: inherit; font-weight: 700; cursor: pointer; }
+.change:hover { text-decoration: underline; }
+.change:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 </style>

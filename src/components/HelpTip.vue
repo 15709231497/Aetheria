@@ -5,10 +5,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { help } from '../ui/tips.js'
 
-const p = defineProps({ k: { type: String, required: true }, params: { type: Object, default: () => ({}) } })
+// `text` replaces the one from the locale section.
+const p = defineProps({ k: { type: String, default: '' }, text: { type: String, default: '' }, params: { type: Object, default: () => ({}) } })
 const { t, te } = useI18n()
-const value = computed(() => help(p.k, p.params))
-const label = computed(() => [t(`help.${p.k}.title`, p.params), te(`help.${p.k}.body`) ? t(`help.${p.k}.body`, p.params) : ''].filter(Boolean).join('. '))
+const value = computed(() => p.text || help(p.k, p.params))
+const label = computed(() => p.text || [t(`help.${p.k}.title`, p.params), te(`help.${p.k}.body`) ? t(`help.${p.k}.body`, p.params) : ''].filter(Boolean).join('. '))
 const touch = typeof window !== 'undefined' && window.matchMedia?.('(hover: none)').matches
 </script>
 

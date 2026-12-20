@@ -3822,7 +3822,7 @@ export default {
     noGold: "You need {n} gold to hire them",
     cantPay: "Your company wants {n} gold in wages; they stay behind",
     full: "Only {n} can come along",
-    regionHint: "Your company comes along to everything but the creatures of the regions. Choose who in Preparation.", partyWaits: "You fight the creatures of a region without them: they come along to bosses, dungeons, the tower and every other fight.", partyWaitsShort: "Waiting: they fight everywhere but the regions",
+    with: "With you:", change: "Change", choose: "Choose", partyWaits: "You fight the creatures of a region without them: they come along to bosses, dungeons, the tower and every other fight.", partyWaitsShort: "Waiting: they fight everywhere but the regions",
     empty: "Nobody is set to come along. Hire companions in Preparation.",
     met: "Met along the way", join: "Join",
     uniques: {
