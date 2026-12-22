@@ -103,7 +103,7 @@ function hire(i) {
 function fire(w) {
   confirm.require({
     header: $tr('tavern.fireTitle', { name: w.name }), message: $tr('tavern.fireMessage'), icon: 'pi pi-user-minus',
-    acceptLabel: $tr('tavern.fire'), rejectLabel: $tr('common.cancel'), acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    acceptLabel: $tr('tavern.fire'), rejectLabel: $tr('common.cancel'), defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => G.fire(w.uid),
   })
 }

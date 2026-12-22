@@ -109,7 +109,7 @@ function sell(n) {
     header: t('shop.confirmTitle'),
     message: t('shop.confirmMessage', { n: fmt(n), item: ITEMS[id].name, gold: fmt(G.sellPrice(id) * n) }) + ' ' + w.join(' '),
     icon: 'pi pi-exclamation-triangle', acceptLabel: t('inventory.sell'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => doSell(id, n),
   })
 }
@@ -118,7 +118,7 @@ function sellShown() {
     header: t('inventory.sellShownTitle'),
     message: t('inventory.sellShownMessage', { n: sellable.value.length, gold: fmt(sellableValue.value) }),
     icon: 'pi pi-wallet', acceptLabel: t('inventory.sell'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => { const n = G.sellMany(sellable.value); play('coin'); G.toast('two-coins', 'inventory.sold', { gold: fmt(n) }, 'success') },
   })
 }

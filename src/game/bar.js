@@ -129,8 +129,10 @@ export const bar = {
     const t = this.s.tavern
     const i = t.patrons.findIndex(p => p.id === id)
     const p = t.patrons[i]
-    if (!p || !this.canServe(p)) return null
-    const now = Date.now(), b = this.barInfo()
+    const now = Date.now()
+    // One who has just left cannot be served, even from a screen not yet updated
+    if (!p || p.until <= now || !this.canServe(p)) return null
+    const b = this.barInfo()
     for (const x of patronParts(p)) this.removeItem(x.item, x.qty)
     const gold = this.addGold(this.patronPay(p, now))
     b.row = this.barRow(now) + 1

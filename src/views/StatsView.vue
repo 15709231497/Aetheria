@@ -38,9 +38,13 @@ const lastHour = key => computed(() => {
   const h = state.history
   if (h.length < 2) return 0
   const end = h[h.length - 1]
-  const start = [...h].reverse().find(p => end.t - p.t >= 3_600_000) || h[0]
-  const hours = (end.t - start.t) / 3_600_000
-  return hours > 0 ? (end[key] - start[key]) / hours : 0
+  let i = h.length - 1
+  while (i > 0 && end.t - h[i].t < 3_600_000) i--
+  const hours = (end.t - h[i].t) / 3_600_000
+  // Only what was earned counts: a rebirth starts the totals over, it is not a loss
+  let got = 0
+  for (let k = i + 1; k < h.length; k++) got += Math.max(0, h[k][key] - h[k - 1][key])
+  return hours > 0 ? got / hours : 0
 })
 const xpH = lastHour('xp'), goldH = lastHour('gold'), killsH = lastHour('kills'), actionsH = lastHour('actions')
 

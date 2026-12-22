@@ -6,6 +6,7 @@
 import { FAVOUR_LEVELS, favourLevel, OFFERINGS, offeringQty, OFFERING_XP } from './data/church.js'
 import { GRACEFUL } from './data/extras.js'
 import { seeded, dayKey } from './systems.js'
+import { ACTIONS } from './data/actions.js'
 
 export const churchState = () => ({
   // favour: favour with the Order · day / offering / given: today's offering and whether it was made
@@ -19,10 +20,17 @@ export const church = {
     if (c.day !== today) {
       // One offering a day, the same all day; it never asks for what the hero cannot make yet
       const rng = seeded('offering' + today + this.s.created)
-      const o = OFFERINGS[Math.floor(rng() * OFFERINGS.length)]
+      const pool = OFFERINGS.filter(o => this.canMakeOffering(o.item))
+      const list = pool.length ? pool : OFFERINGS
+      const o = list[Math.floor(rng() * list.length)]
       Object.assign(c, { day: today, offering: { item: o.item, qty: offeringQty(o, this.heroLevel()), favour: o.favour }, given: false })
     }
     return c
+  },
+  // Gathered or dropped goods can always be found; made ones only once the hero has the level to make them
+  canMakeOffering(id) {
+    const makers = Object.entries(ACTIONS).flatMap(([sk, list]) => list.filter(a => a.out?.[id]).map(a => [sk, a]))
+    return !makers.length || makers.some(([sk, a]) => this.level(sk) >= a.lvl)
   },
   favourLevel() { return favourLevel(this.s.church?.favour || 0) },
   favourPerk(key) { return FAVOUR_LEVELS[this.favourLevel()][key] || 0 },

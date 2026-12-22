@@ -55,7 +55,7 @@ function restore(b) {
     message: t('backup.restoreMessage', { when: when(b.at), name: b.info?.name || '' }),
     icon: 'pi pi-history',
     acceptLabel: t('backup.restore'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: async () => {
       const save = await readBackup(G.slot, b.tier)
       if (!save) { G.toast('cross-mark', 'backup.failed', {}, 'warn'); return }
@@ -94,7 +94,7 @@ function askReplace(save) {
     message: t('settings.replaceMessage', { name: save.name, n: G.slot + 1, current: state.name }),
     icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('settings.replaceConfirm'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: async () => { await replaceWith(save); saveText.value = ''; G.toast('scroll-unfurled', 'settings.imported', {}, 'success') },
   })
 }

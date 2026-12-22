@@ -82,6 +82,8 @@ export const guildLeague = {
       const end = weekStart(L.week + 1) - 1
       const table = this.leagueTable(L, end)
       const mine = this.leaderOf() && table.find(r => r.g.id === this.leaderOf())
+      // A result not yet claimed is kept, to be paid with the next one
+      if (L.result?.claimed === false && mine) (L.owed ||= []).push(L.result)
       L.result = mine ? { week: L.week, place: mine.place, guild: mine.g.id, claimed: false } : L.result?.claimed === false ? L.result : null
       s.leagueRenown ||= {}
       for (const r of table) if (r.g.id !== this.leaderOf()) s.leagueRenown[r.g.id] = (s.leagueRenown[r.g.id] || 0) + r.gain
@@ -134,11 +136,18 @@ export const guildLeague = {
   claimLeague() {
     const r = this.ensureLeague()?.result
     if (!r || r.claimed) return null
-    const reward = this.leagueReward(r.place)
+    const L = this.s.guilds.league, all = [...(L.owed || []), r]
+    const reward = { marks: 0, items: {} }
+    for (const x of all) {
+      const w = this.leagueReward(x.place)
+      reward.marks += w.marks
+      Object.entries(w.items).forEach(([k, n]) => { reward.items[k] = (reward.items[k] || 0) + n })
+    }
     this.s.guilds.marks += reward.marks
     Object.entries(reward.items).forEach(([k, n]) => this.addItem(k, n))
     r.claimed = true
-    return { place: r.place, ...reward }
+    L.owed = []
+    return { place: r.place, weeks: all.length, ...reward }
   },
 
   /* ---------------- rivals ---------------- */

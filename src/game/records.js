@@ -28,7 +28,9 @@ export const records = {
     const week = weekKey()
     if (r.week !== week) {
       // A new week: last week's totals stay for comparison; a long absence leaves no last week
-      if (r.week) r.last = this.recordsThisWeek()
+      const before = new Date()
+      before.setDate(before.getDate() - 7)
+      r.last = r.week && r.week === weekKey(before) ? this.recordsThisWeek() : null
       r.week = week
       r.start = Object.fromEntries(RECORDS.filter(x => x.snap).map(x => [x.id, x.snap(this)]))
       r.floor = 0

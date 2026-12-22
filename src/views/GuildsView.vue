@@ -99,7 +99,7 @@ function abandon() {
   confirm.require({
     header: t('guilds.trial.abandon'), message: t('guilds.trial.abandonConfirm'), icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('guilds.trial.abandon'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => { G.abandonTrial(); tab.value = 'board' },
   })
 }
@@ -126,7 +126,7 @@ function leave() {
   confirm.require({
     header: t('guilds.leave'), message: t('guilds.leaveConfirm', { guild: guildName(mine.value) }), icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('guilds.leave'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => { G.leaveGuild(); tab.value = 'board' },
   })
 }

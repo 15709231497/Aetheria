@@ -29,6 +29,8 @@ export const weekly = {
     if (s.week === w) return s
     const act = this.s.activity
     if (act?.type === 'combat' && act.kind === 'weekly') this.stop(msg('weekly.newWeek'))
+    // The records close the week first, while the damage dealt to its boss is still there to count
+    if (this.s.records) this.ensureRecords()
     Object.assign(s, { week: w, boss: bossForWeek(w).id, cl: 0, max: 0, hp: 0, dealt: 0, best: 0, attempts: 0, claimed: [], killed: false })
     if (!Array.isArray(s.claimed)) s.claimed = []
     s.slain ||= {}

@@ -52,7 +52,7 @@ const current = computed(() => (asc.value.trial ? TRIAL_MAP[asc.value.trial] : n
 function abandon() {
   confirm.require({
     header: t('trials.abandonTitle'), message: t('trials.abandonMessage', { name: t(`trials.list.${current.value.id}.name`) }), icon: 'pi pi-exclamation-triangle',
-    acceptLabel: t('trials.abandon'), rejectLabel: t('common.cancel'), acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    acceptLabel: t('trials.abandon'), rejectLabel: t('common.cancel'), defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => G.giveUpTrial(),
   })
 }
@@ -66,7 +66,7 @@ function resetTree() {
 function breakPacts() {
   confirm.require({
     header: t('ascension.pacts.breakTitle'), message: t('ascension.pacts.breakMessage'), icon: 'pi pi-exclamation-triangle',
-    acceptLabel: t('ascension.pacts.break'), rejectLabel: t('common.cancel'), acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    acceptLabel: t('ascension.pacts.break'), rejectLabel: t('common.cancel'), defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => G.breakPacts(),
   })
 }
@@ -77,7 +77,7 @@ function ascend() {
       + (nextRace.value !== G.raceId() ? ' ' + t('ascension.confirmRace', { race: RACES[nextRace.value].name }) : ''),
     icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('ascension.ascendNow'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => {
       const n = G.ascend(nextTrial.value, nextRace.value)
       nextTrial.value = null; nextRace.value = G.raceId(); play('rare')

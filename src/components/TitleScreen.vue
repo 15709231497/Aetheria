@@ -100,7 +100,7 @@ function placeImport(i) {
     message: t('title.overwriteMessage', { n: i + 1, name: s.name }),
     icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('title.overwrite'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: write,
   })
 }
@@ -115,7 +115,7 @@ function pickSlot(i) {
     message: t('title.overwriteMessage', { n: i + 1, name: s.name }),
     icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('title.overwrite'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => { createSlot.value = i; mode.value = 'create' },
   })
 }

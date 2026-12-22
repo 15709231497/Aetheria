@@ -149,7 +149,7 @@ function claimAll() {
       <div class="panel pad">
         <h3 class="panel-title"><GameIcon name="trophy" /> {{ $t('guilds.league.title') }}</h3>
         <div v-if="league?.result && !league.result.claimed" class="row wrap result" style="gap:10px">
-          <span class="grow small">{{ $t('guilds.league.lastWeek', { place: league.result.place }) }}</span>
+          <span class="grow small">{{ $t('guilds.league.lastWeek', { place: league.result.place }) }}<template v-if="league.owed?.length"> · {{ $t('guilds.league.owed', { n: league.owed.length }) }}</template></span>
           <Button :label="$t('guilds.league.claim')" size="small" @click="claimLeague" />
         </div>
         <div class="small muted">{{ $t('guilds.league.now', { place: myPlace, time: fmtTime(Math.ceil(G.leagueEndsIn(now) / 1000)) }) }}</div>

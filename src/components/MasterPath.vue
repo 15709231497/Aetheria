@@ -54,7 +54,7 @@ function giveUp() {
   confirm.require({
     header: t('guilds.master.giveUp'), message: t('guilds.master.giveUpConfirm'), icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('guilds.master.giveUp'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => G.giveUpChallenge(),
   })
 }
@@ -62,7 +62,7 @@ function abdicate() {
   confirm.require({
     header: t('guilds.master.abdicate'), message: t('guilds.master.abdicateConfirm', { guild: guildName(g.value) }), icon: 'pi pi-exclamation-triangle',
     acceptLabel: t('guilds.master.abdicate'), rejectLabel: t('common.cancel'),
-    acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
+    defaultFocus: 'reject', acceptProps: { severity: 'danger' }, rejectProps: { severity: 'secondary', outlined: true },
     accept: () => G.abdicate(),
   })
 }
