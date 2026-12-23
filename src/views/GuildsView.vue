@@ -229,7 +229,7 @@ function leave() {
           <span class="small muted"><i class="pi pi-clock" /> {{ $t('guilds.contracts.refresh', { time: refreshIn }) }}</span>
         </div>
         <div class="grid-wide" data-focus="contracts">
-          <div v-for="(c, i) in contracts" :key="i + c.type + c.target" class="card contract" :class="{ done: c.claimed }">
+          <div v-for="(c, i) in contracts" :key="i + c.type + c.target" class="card card-column contract" :class="{ done: c.claimed }">
             <div class="row" style="align-items:flex-start">
               <ItemTile :icon="taskIcon(c)" size="sm" :tip="false" />
               <div class="grow" style="min-width:0">
@@ -244,7 +244,7 @@ function leave() {
               <span class="tag">+{{ c.reward.rep }} {{ $t('guilds.rep').toLowerCase() }}</span>
               <span class="tag"><GameIcon name="two-coins" :size="12" /> {{ fmt(c.reward.gold) }}</span>
             </div>
-            <div class="row" style="margin-top:10px;gap:8px">
+            <div class="row card-footer" style="padding-top:10px;gap:8px">
               <Button v-if="c.claimed" :label="$t('guilds.contracts.claimed')" icon="pi pi-check" size="small" disabled />
               <Button v-else :label="$t('guilds.contracts.claim')" size="small" :disabled="!G.taskMet(c)" @click="claim(i)" />
               <Button v-if="!c.claimed" :label="$t('guilds.contracts.swap')" icon="pi pi-refresh" size="small" severity="secondary" outlined
@@ -255,14 +255,14 @@ function leave() {
 
         <div class="section-title" style="margin-top:24px">{{ $t('guilds.shop.title') }}</div>
         <div class="grid-wide shop-grid">
-          <div v-for="e in G.guildShop()" :key="e.id" class="card shop-item" :class="{ locked: rank < e.rank }">
+          <div v-for="e in G.guildShop()" :key="e.id" class="card card-column shop-item" :class="{ locked: rank < e.rank }">
             <div class="row wrap" style="gap:6px">
               <ItemTile v-for="(n, id) in e.items" :key="id" :item="id" :qty="n" size="sm" />
               <span class="grow" />
               <span class="tag gold tnum"><GameIcon name="star-medal" :size="12" /> {{ e.cost }}</span>
             </div>
             <div class="small muted" style="margin-top:8px">{{ Object.entries(e.items).map(([id, n]) => `${n}× ${ITEMS[id].name}`).join(' · ') }}</div>
-            <div class="row" style="margin-top:10px">
+            <div class="row card-footer" style="padding-top:10px">
               <span v-if="rank < e.rank" class="small bad-text grow">{{ $t('guilds.shop.needRank', { rank: $t(`guilds.ranks.${RANKS[e.rank].id}`) }) }}</span>
               <span v-else class="grow" />
               <Button :label="$t('guilds.shop.buy')" size="small" :disabled="!G.canBuyGuild(e)" @click="buy(e)" />

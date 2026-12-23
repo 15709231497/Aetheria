@@ -17,7 +17,7 @@ import { applyProfile, saveCustomProfile, matchingProfile, resetAudio } from '..
 import GameIcon from './GameIcon.vue'
 import SoundStage from './SoundStage.vue'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const confirm = useConfirm()
 const st = state.settings
 
@@ -58,6 +58,10 @@ const LOOK = {
 }
 const colorsOf = id => LOOK[id] || ['#e2b65a', '#6f5cd2']
 const song = computed(() => TRACK_MAP[nowPlaying.id] || TRACK_MAP[st.musicLast] || TRACKS[0])
+const songTitle = track => {
+  const key = `audio.tracks.${track.id.replaceAll('-', '_')}`
+  return te(key) ? t(key) : track.title
+}
 const wanted = computed(() => musicWanted(st))
 const favs = computed(() => new Set(Array.isArray(st.musicFavs) ? st.musicFavs : []))
 const onlyFavs = computed(() => !!st.musicFavsOnly)
@@ -70,7 +74,7 @@ const line = computed(() => {
   if (nowPlaying.ended) return t('audio.player.ended')
   if (!wanted.value) return t('audio.player.off')
   if (st.musicRepeat === 'one') return t('audio.player.repeat.one')
-  return nowPlaying.next ? t('audio.player.next', { title: TRACK_MAP[nowPlaying.next].title }) : t('audio.player.lastOne')
+  return nowPlaying.next ? t('audio.player.next', { title: songTitle(TRACK_MAP[nowPlaying.next]) }) : t('audio.player.lastOne')
 })
 const cycleRepeat = () => { st.musicRepeat = REPEATS[(REPEATS.indexOf(st.musicRepeat) + 1) % REPEATS.length] }
 // Tapping the song that is playing pauses it
@@ -92,7 +96,7 @@ function reset() {
       <div class="stage-body">
         <div class="stage-kicker">{{ $t('audio.nowPlaying') }} · {{ $t('audio.player.playing', { n: TRACKS.indexOf(song) + 1, total: TRACKS.length }) }}</div>
         <div class="stage-head">
-          <h2 class="stage-title">{{ song.title }}</h2>
+          <h2 class="stage-title">{{ songTitle(song) }}</h2>
           <button class="round" :class="{ lit: favs.has(song.id) }" :aria-pressed="favs.has(song.id)" :aria-label="$t(favs.has(song.id) ? 'audio.player.unfav' : 'audio.player.fav')"
             v-tooltip.top="$t(favs.has(song.id) ? 'audio.player.unfav' : 'audio.player.fav')" @click="toggleFav(st, song.id)"><i class="pi" :class="favs.has(song.id) ? 'pi-heart-fill' : 'pi-heart'" /></button>
         </div>
@@ -130,15 +134,15 @@ function reset() {
       </div>
       <ol class="songs">
         <li v-for="(s, i) in TRACKS" :key="s.id" class="song" :class="{ playing: song.id === s.id, out: !playable.has(s.id) }" :style="{ '--a': colorsOf(s.id)[0], '--b': colorsOf(s.id)[1] }">
-          <button class="song-play" :aria-label="$t('audio.player.playSong', { title: s.title })" :aria-current="song.id === s.id || undefined" @click="tapSong(s.id)">
+          <button class="song-play" :aria-label="$t('audio.player.playSong', { title: songTitle(s) })" :aria-current="song.id === s.id || undefined" @click="tapSong(s.id)">
             <span class="song-mark">
               <span v-if="song.id === s.id && nowPlaying.playing" class="eq" aria-hidden="true"><i /><i /><i /></span>
               <template v-else><span class="song-n tnum">{{ i + 1 }}</span><i class="pi pi-play song-go" /></template>
             </span>
-            <span class="song-title">{{ s.title }}</span>
+            <span class="song-title">{{ songTitle(s) }}</span>
             <span class="song-time tnum">{{ clock(s.secs) }}</span>
           </button>
-          <button class="song-fav" :class="{ on: favs.has(s.id) }" :aria-pressed="favs.has(s.id)" :aria-label="`${$t(favs.has(s.id) ? 'audio.player.unfav' : 'audio.player.fav')}: ${s.title}`" @click="toggleFav(st, s.id)"><i class="pi" :class="favs.has(s.id) ? 'pi-heart-fill' : 'pi-heart'" /></button>
+          <button class="song-fav" :class="{ on: favs.has(s.id) }" :aria-pressed="favs.has(s.id)" :aria-label="`${$t(favs.has(s.id) ? 'audio.player.unfav' : 'audio.player.fav')}: ${songTitle(s)}`" @click="toggleFav(st, s.id)"><i class="pi" :class="favs.has(s.id) ? 'pi-heart-fill' : 'pi-heart'" /></button>
         </li>
       </ol>
     </section>

@@ -72,8 +72,11 @@ onUnmounted(() => clearInterval(timer))
 const t = computed(() => state.tavern)
 const info = computed(() => G.tavernInfo())
 const next = computed(() => G.nextTavern())
-const costList = cost => Object.entries(cost).filter(([, v]) => v > 0)
-const costOk = (k, v) => (k === 'gold' ? state.gold >= v : k === 'tokens' ? t.value.tokens >= v : G.qty(k) >= v)
+const upgradeCosts = computed(() => Object.entries(next.value?.cost || {}).filter(([, need]) => need > 0).map(([id, need]) => {
+  const have = id === 'gold' ? state.gold : id === 'tokens' ? t.value.tokens : G.qty(id)
+  const name = id === 'gold' ? $tr('common.gold') : id === 'tokens' ? $tr('tavern.upgradeTokens') : ITEMS[id].name
+  return { id, name, need, have, missing: Math.max(0, need - have) }
+}))
 function upgrade() { if (G.upgradeTavern()) { play('quest'); G.toast('beer-horn', 'tavern.upgraded', { name: '@tavern:' + state.tavern.level }, 'success') } }
 
 /* ---------------- Staff ---------------- */
@@ -166,11 +169,23 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
         <b>{{ next ? $t('tavern.upgradeTo', { name: next.name }) : $t('tavern.maxLevel') }}</b>
         <template v-if="next">
           <div class="small muted">{{ $t('tavern.upgradeHint') }}</div>
-          <div class="cost">
-            <span v-for="[k, v] in costList(next.cost)" :key="k" class="cost-i" :class="{ miss: !costOk(k, v) }" v-tooltip.top="k === 'gold' ? $t('common.gold') : ITEMS[k].name">
-              <ItemTile v-if="k !== 'gold'" :item="k" size="xs" /><GameIcon v-else name="two-coins" :size="16" />{{ fmt(v) }}
-            </span>
-          </div>
+          <div class="small muted">{{ $t('tavern.upgradeCosts') }}</div>
+          <ul class="upgrade-costs">
+            <li v-for="c in upgradeCosts" :key="c.id" class="upgrade-cost" :class="{ miss: c.missing }">
+              <div class="upgrade-resource">
+                <ItemTile v-if="c.id !== 'gold' && c.id !== 'tokens'" :item="c.id" size="xs" />
+                <GameIcon v-else :name="c.id === 'gold' ? 'two-coins' : 'beer-horn'" :size="18" />
+                <span class="upgrade-name">{{ c.name }}</span>
+              </div>
+              <div class="upgrade-amount small tnum">
+                <span :aria-label="$t('tavern.upgradeStock', { have: fmt(c.have), need: fmt(c.need) })" :title="$t('tavern.upgradeStock', { have: fmt(c.have), need: fmt(c.need) })">{{ fmt(c.have) }} / {{ fmt(c.need) }}</span>
+                <span class="upgrade-status">
+                  <template v-if="c.missing"><i class="pi pi-exclamation-circle" aria-hidden="true" />{{ $t('tavern.upgradeShort', { n: fmt(c.missing) }) }}</template>
+                  <i v-else class="pi pi-check-circle" role="img" :aria-label="$t('tavern.upgradeReady')" :title="$t('tavern.upgradeReady')" />
+                </span>
+              </div>
+            </li>
+          </ul>
           <Button :label="G.tavernUpgradeBlocker() ? $t(G.tavernUpgradeBlocker()) : $t('tavern.upgrade')" icon="pi pi-arrow-up" size="small" :disabled="!!G.tavernUpgradeBlocker()" @click="upgrade" />
         </template>
       </div>
@@ -203,9 +218,9 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
           <div v-if="!t.workers.length" class="panel pad muted">{{ $t('tavern.noStaff') }}</div>
           <div class="grid-wide staff">
             <div v-for="w in workers" :key="w.uid" class="card worker" :class="'st-' + wState(w)" :style="{ '--c': RARITIES[w.rarity].color }">
-              <div class="row w-top">
+              <div class="w-top">
                 <ItemTile :icon="w.avatar" :tint="RARITIES[w.rarity].color" size="md" :tip="false" />
-                <div class="grow" style="min-width:0">
+                <div class="w-identity">
                   <div class="row w-name">
                     <span class="card-name">{{ w.name }}</span>
                     <span class="tag" :class="STATUS_CLS[w.status]">{{ $t('tavern.status.' + w.status) }}</span>
@@ -230,11 +245,11 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
               <template v-else-if="SPECIALTIES[w.spec].skill">
                 <Select :modelValue="w.task?.action || null" @update:modelValue="v => setTask(w, v)" :options="taskOptions(w)" optionLabel="label" optionValue="value"
                   optionDisabled="disabled" showClear filter :placeholder="$t('tavern.assign')" class="w-full" size="small" />
-                <div v-if="taskAction(w)" class="row small w-task">
+                <div v-if="taskAction(w)" class="small w-task">
                   <ItemTile :icon="taskAction(w).icon" :tint="taskAction(w).tint" size="xs" :tip="false" />
                   <span class="bar thin grow"><i :style="{ width: taskProgress(w) * 100 + '%' }" /></span>
-                  <span class="muted tnum">{{ (taskAction(w).time / G.workerEff(w)).toFixed(1) }} s</span>
-                  <span v-if="perHour(w)" class="tag gold tnum">{{ $t('tavern.perHourOf', { item: ITEMS[perHour(w).id].name, n: fmt(perHour(w).n) }) }}</span>
+                  <span class="muted tnum" v-text="$t('common.seconds', { n: (taskAction(w).time / G.workerEff(w)).toFixed(1) })" />
+                  <span v-if="perHour(w)" class="tag gold tnum w-yield">{{ $t('tavern.perHourOf', { item: ITEMS[perHour(w).id].name, n: fmt(perHour(w).n) }) }}</span>
                 </div>
               </template>
               <div v-else class="small muted">{{ $t('tavern.adventurerHint') }}</div>
@@ -261,7 +276,7 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
             <Button :label="$t('tavern.rerollToken')" icon="pi pi-refresh" size="small" severity="secondary" outlined :disabled="t.tokens < 1" @click="G.rerollBoard(true)" />
           </div>
           <div class="grid-cards">
-            <div v-for="(c, i) in t.board" :key="i + c.name" class="card cand" :style="{ '--c': RARITIES[c.rarity].color }">
+            <div v-for="(c, i) in t.board" :key="i + c.name" class="card card-column cand" :style="{ '--c': RARITIES[c.rarity].color }">
               <div class="row">
                 <ItemTile :icon="c.avatar" :tint="RARITIES[c.rarity].color" size="md" :tip="false" />
                 <div class="grow">
@@ -275,8 +290,10 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
                 <span v-for="tr in c.traits" :key="tr" class="tag" :class="TRAITS[tr].good ? 'ok' : 'bad'" v-tooltip.top="TRAITS[tr].desc">{{ TRAITS[tr].name }}</span>
               </div>
               <div v-if="candNote(c)" class="small" :class="candNote(c).cls + '-text'"><i class="pi pi-arrow-up-right" aria-hidden="true" /> {{ candNote(c).text }}</div>
-              <div class="small muted">{{ $t('tavern.wageHire', { wage: fmt(G.workerWage(c)), fee: fmt(G.hireFee(c)) }) }}</div>
-              <Button :label="$t('tavern.hire')" icon="pi pi-user-plus" size="small" fluid :disabled="G.freeSlots() <= 0 || state.gold < G.hireFee(c)" @click="hire(i)" />
+              <div class="card-footer cand-actions">
+                <div class="small muted">{{ $t('tavern.wageHire', { wage: fmt(G.workerWage(c)), fee: fmt(G.hireFee(c)) }) }}</div>
+                <Button :label="$t('tavern.hire')" icon="pi pi-user-plus" size="small" fluid :disabled="G.freeSlots() <= 0 || state.gold < G.hireFee(c)" @click="hire(i)" />
+              </div>
             </div>
           </div>
         </TabPanel>
@@ -334,23 +351,33 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
 </template>
 
 <style scoped>
-.up-card { display: flex; flex-direction: column; gap: 8px; width: 290px; padding: 14px; }
-.cost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; }
-.cost-i { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.cost-i .gi { color: var(--gold); }
-.cost-i.miss { color: var(--danger); }
+.up-card { display: flex; flex-direction: column; gap: 8px; width: 340px; max-width: 100%; padding: 14px; }
+.upgrade-costs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 6px; padding: 0; margin: 0; list-style: none; }
+.upgrade-cost { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--tint-1); }
+.upgrade-resource { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.upgrade-resource > .tile, .upgrade-resource > .gi { flex-shrink: 0; }
+.upgrade-name { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.upgrade-amount { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; color: var(--muted); }
+.upgrade-status { display: inline-flex; align-items: center; gap: 3px; color: var(--tag-ok); }
+.upgrade-cost.miss { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--panel)); }
+.upgrade-cost.miss .upgrade-status, .upgrade-cost.miss .upgrade-amount { color: var(--tag-bad); }
 .worker, .cand { display: flex; flex-direction: column; gap: 10px; }
+.cand-actions { display: grid; gap: 10px; }
 .worker { gap: 8px; }
 .worker.st-idle { border-color: color-mix(in srgb, var(--gold) 38%, var(--line)); }
 .worker.st-stuck { border-color: color-mix(in srgb, var(--danger) 55%, transparent); box-shadow: 0 0 18px -10px var(--danger); }
 .worker.st-away { opacity: 0.85; }
-.w-top { align-items: center; }
+.w-top { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: start; gap: 6px 10px; }
+.w-identity { min-width: 0; }
 .w-name { gap: 8px; flex-wrap: wrap; }
-.w-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin-top: 2px; }
-.w-line .seg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.w-line .seg::before { content: '·'; margin: 0 6px; opacity: 0.6; }
-.w-figs { display: grid; justify-items: end; gap: 1px; white-space: nowrap; }
-.w-task { flex-wrap: wrap; }
+.w-name .card-name { min-width: 0; overflow-wrap: anywhere; }
+.w-name .tag { flex-shrink: 0; }
+.w-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; }
+.w-line .seg { display: inline-flex; align-items: center; gap: 4px; }
+.w-line .seg .gi { flex-shrink: 0; }
+.w-figs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+.w-task { display: grid; grid-template-columns: 22px minmax(0, 1fr) max-content; align-items: center; gap: 6px 10px; }
+.w-yield { grid-column: 1 / -1; justify-self: start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .w-foot { gap: 5px 8px; align-items: center; }
 .w-actions { gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
 @media (max-width: 700px) { .staff-head > .section-title { flex-basis: 100%; } }

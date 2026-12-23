@@ -228,6 +228,9 @@ h1, h2, h3 { text-wrap: balance; }
 /* Generic interactive card */
 .card { position: relative; overflow: hidden; padding: 16px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
   backdrop-filter: blur(12px); transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s, background 0.2s; text-align: left; color: inherit; font: inherit; }
+/* Opt in for cards with variable-length content and a bottom action area. */
+.card-column { display: flex; flex-direction: column; min-width: 0; }
+.card-footer { margin-top: auto; flex-shrink: 0; }
 button.card, .card.clickable { cursor: pointer; width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
 button.card:hover:not(.locked), .card.clickable:hover:not(.locked) { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c, var(--gold)) 45%, transparent);
   box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--c, var(--gold)) 70%, transparent); }

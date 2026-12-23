@@ -87,9 +87,9 @@ function enchant(slot) {
               {{ protect && G.qty(PROTECT_ITEM) > 0 ? $t('forge.protected') : $t('forge.risk') }}
             </span>
           </div>
-          <Button :label="$t('forge.enchant', { n: s.lvl + 1 })" icon="pi pi-bolt" fluid :disabled="!G.canEnchant(s.slot)" @click="enchant(s.slot)" />
+          <Button class="card-footer" :label="$t('forge.enchant', { n: s.lvl + 1 })" icon="pi pi-bolt" fluid :disabled="!G.canEnchant(s.slot)" @click="enchant(s.slot)" />
         </template>
-        <div v-else class="tag ok" style="align-self:flex-start"><i class="pi pi-check" /> {{ $t('forge.maxed') }}</div>
+        <div v-else class="tag ok card-footer" style="align-self:flex-start"><i class="pi pi-check" /> {{ $t('forge.maxed') }}</div>
       </div>
     </div>
     <p class="small faint" style="margin-top:14px">{{ $t('forge.note') }}</p>

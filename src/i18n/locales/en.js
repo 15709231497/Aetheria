@@ -1134,6 +1134,15 @@ export default {
     again: "Read it again",
   },
   audio: {
+    tracks: {
+      glass_lanterns: 'Glass Lanterns', velvet_dusk: 'Velvet Dusk', slow_embers: 'Slow Embers',
+      frostbound_evening: 'Frostbound Evening', paper_moon_harbor: 'Paper Moon Harbor', quiet_orbit: 'Quiet Orbit',
+      snowlight_avenue: 'Snowlight Avenue', copper_skyline: 'Copper Skyline', afterglow_transit: 'Afterglow Transit',
+      neon_orchard: 'Neon Orchard', midnight_ferry: 'Midnight Ferry', static_bloom: 'Static Bloom',
+      lucid_overpass: 'Lucid Overpass', shatter_protocol: 'Shatter Protocol', crimson_margin: 'Crimson Margin',
+      overdrive_cathedral: 'Overdrive Cathedral', last_light_collapse: 'Last Light Collapse', breakpoint_crown: 'Breakpoint Crown',
+      fault_line_waltz: 'Fault Line Waltz', iron_rain_requiem: 'Iron Rain Requiem',
+    },
     player: {
       playing: "Song {n} of {total}", next: "Next: {title}", lastOne: "This is the last one",
       ended: "The list is over. Press play to start again.", offline: "I could not load the songs. Check your connection and press play.", off: "The music is off",
@@ -3512,6 +3521,8 @@ export default {
   },
 
   tavern: {
+    upgradeCosts: 'Upgrade requirements', upgradeStock: 'Have {have} / Need {need}',
+    upgradeShort: 'Missing {n}', upgradeReady: 'Ready', upgradeTokens: 'Tavern tokens',
     workIdle: "Put the idle to work", workIdleTip: "Each idle hand, or one stuck without materials, takes the highest task they know whose materials you have.", workedIdle: "Back to work: {n}", workedNone: "Nobody idle can work now: materials or levels are missing.",
     perHourOf: "{item} per hour: {n}", candNew: "A new specialty for your staff", candFaster: "Faster than {name}", deliverReady: "Deliver all ready", deliveredReady: "Orders delivered: {n} · {gold} gold",
     getsFrom: "From", patienceLeft: "Patience left", repNext: "Next level: {n}/{max}", repMax: "Bonus at its highest", drinkActive: "Active",

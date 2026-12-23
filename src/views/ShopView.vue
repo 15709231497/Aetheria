@@ -167,7 +167,7 @@ function sellJunk() {
       <template v-for="s in buySections" :key="s.cat || 'all'">
         <div v-if="s.cat" class="section-title">{{ $t('shop.cats.' + s.cat) }}</div>
         <div class="grid-cards" :style="s.cat ? '' : 'margin-top:18px'">
-          <div v-for="o in s.items" :key="o.id" :data-focus="'shop:' + o.id" class="card shop-item" :class="{ poor: state.gold < o.price }">
+          <div v-for="o in s.items" :key="o.id" :data-focus="'shop:' + o.id" class="card card-column shop-item" :class="{ poor: state.gold < o.price }">
             <div class="row">
               <ItemTile :item="o.id" size="md" />
               <div class="grow" style="min-width:0">
@@ -176,7 +176,7 @@ function sellJunk() {
                 <div v-if="missing(o.id)" class="small bad-text"><i class="pi pi-lock" style="font-size:11px" /> {{ $t('shop.needs', { req: missing(o.id) }) }}</div>
               </div>
             </div>
-            <div class="row" style="margin-top:12px;gap:6px">
+            <div class="row card-footer" style="padding-top:12px;gap:6px">
               <InputNumber :modelValue="q(o.id)" @update:modelValue="v => (qty[o.id] = v || 1)" :min="1" :max="9999" size="small" inputClass="shop-qty" class="grow" :inputId="'qty-' + o.id" :ariaLabel="$t('inventory.quantity') + ' · ' + ITEMS[o.id].name" />
               <Button :label="$t('shop.max')" size="small" text :disabled="state.gold < o.price" v-tooltip.top="$t('shop.maxTip')" @click="qty[o.id] = maxAfford(o.price)" />
               <Button :label="fmt(o.price * q(o.id))" icon="pi pi-shopping-cart" size="small" :disabled="state.gold < o.price * q(o.id)" @click="buy(o.id, o.price)" />

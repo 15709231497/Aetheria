@@ -1134,6 +1134,16 @@ export default {
     again: "Leer de nuevo",
   },
   audio: {
+    // Original song titles are kept in this locale.
+    tracks: {
+      glass_lanterns: 'Glass Lanterns', velvet_dusk: 'Velvet Dusk', slow_embers: 'Slow Embers',
+      frostbound_evening: 'Frostbound Evening', paper_moon_harbor: 'Paper Moon Harbor', quiet_orbit: 'Quiet Orbit',
+      snowlight_avenue: 'Snowlight Avenue', copper_skyline: 'Copper Skyline', afterglow_transit: 'Afterglow Transit',
+      neon_orchard: 'Neon Orchard', midnight_ferry: 'Midnight Ferry', static_bloom: 'Static Bloom',
+      lucid_overpass: 'Lucid Overpass', shatter_protocol: 'Shatter Protocol', crimson_margin: 'Crimson Margin',
+      overdrive_cathedral: 'Overdrive Cathedral', last_light_collapse: 'Last Light Collapse', breakpoint_crown: 'Breakpoint Crown',
+      fault_line_waltz: 'Fault Line Waltz', iron_rain_requiem: 'Iron Rain Requiem',
+    },
     player: {
       playing: "Canción {n} de {total}", next: "Después: {title}", lastOne: "Esta es la última",
       ended: "La lista terminó. Dale a reproducir para empezar otra vez.", offline: "No pude cargar las canciones. Revisa tu conexión y dale a reproducir.", off: "La música está apagada",
@@ -3512,6 +3522,8 @@ export default {
   },
 
   tavern: {
+    upgradeCosts: 'Requisitos de mejora', upgradeStock: 'Tienes {have} / Necesitas {need}',
+    upgradeShort: 'Faltan {n}', upgradeReady: 'Listo', upgradeTokens: 'Fichas de taberna',
     workIdle: "Poner a trabajar a los parados", workIdleTip: "Cada trabajador parado, o atascado sin materiales, toma la tarea más alta que sepa hacer y de la que tengas materiales.", workedIdle: "A trabajar: {n}", workedNone: "Ningún parado puede trabajar ahora: faltan materiales o nivel.",
     perHourOf: "{item} por hora: {n}", candNew: "Una especialidad nueva para tu personal", candFaster: "Más rápido que {name}", deliverReady: "Entregar todos los listos", deliveredReady: "Pedidos entregados: {n} · {gold} de oro",
     getsFrom: "Se consigue en", patienceLeft: "Paciencia restante", repNext: "Siguiente nivel: {n}/{max}", repMax: "Bonificación al máximo", drinkActive: "Activa",
